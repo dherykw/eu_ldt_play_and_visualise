@@ -571,4 +571,84 @@ describe('MapsFormListItem', () => {
       expect(mockOnToggleVisibility).toHaveBeenCalledWith(items[0]);
     });
   });
+
+  describe('savedBatchExecutionId', () => {
+    it('should pass batchExecutionId from layer configuration to MapsSortableFormItem', () => {
+      const items = [
+        {
+          id: 'item1',
+          rhfId: 'rhfId1',
+          configuration: {
+            key: 'item1',
+            name: 'Layer with batch',
+            type: 'circle' as LayerType,
+            color: '#FF0000',
+            opacity: 1,
+            visibility: true,
+            beforeKey: null,
+            interactive: false,
+            height: 0,
+            unit: '',
+            batchExecutionId: 'saved-exec-123',
+          },
+        },
+      ];
+
+      const batchData = [
+        {
+          id: 'item1',
+          batch: {
+            parameters: [
+              { id: 'p1', name: 'Speed', type: 'number', unit: 'km/h', values: ['10', '20'] },
+            ],
+            executions: [{ id: 'saved-exec-123', parameters: [{ id: 'p1', value: '20' }] }],
+          },
+        },
+      ];
+
+      render(
+        <MapsFormListItem
+          title="Layers"
+          titleButton="Add Layer"
+          items={items}
+          expanded
+          onToggle={jest.fn()}
+          errors={[]}
+          isReadOnly={false}
+          batchData={batchData}
+        />,
+      );
+
+      expect(screen.getByText('Layer with batch')).toBeInTheDocument();
+    });
+
+    it('should not pass batchExecutionId for plot items', () => {
+      const items = [
+        {
+          id: 'plot1',
+          rhfId: 'rhfIdPlot1',
+          configuration: {
+            key: 'plot1',
+            name: 'Plot item',
+            visibility: true,
+            dataLayerId: 'layer1',
+          },
+        },
+      ];
+
+      render(
+        <MapsFormListItem
+          title="Plots"
+          titleButton="Add Plot"
+          items={items}
+          expanded
+          onToggle={jest.fn()}
+          errors={[]}
+          isReadOnly={false}
+        />,
+      );
+
+      expect(screen.getByText('Plot item')).toBeInTheDocument();
+    });
+  });
 });

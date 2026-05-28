@@ -339,6 +339,7 @@
         },
         "options": "Options",
         "visibility": "Activer/désactiver l'affichage",
+        "batch": "Basculer le scénario",
         "zoom": "Zoom sur le calque"
       },
       "mapDetails": {
@@ -677,6 +678,7 @@
     "cancelBody2": "Cette action ne peut pas être annulée."
   },
   "common": {
+    "batch": "Scénarios",
     "actions": "Actions",
     "search": "Recherche",
     "cancel": "Annuler",

@@ -80,7 +80,7 @@ const mockTransaction: Transaction = {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(DataLayer.sequelize!.transaction).mockResolvedValue(
+  vi.mocked((DataLayer.sequelize as any).transaction).mockResolvedValue(
     mockTransaction
   );
 });
@@ -649,6 +649,38 @@ describe('deleteDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
+    });
+  });
+
+  test('should return status 404 when data layer is not found for deletion', async () => {
+    const dataLayerId = VALID_DATA_LAYER_ID;
+    const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
+      createMockRequest({
+        params: { dataLayerId },
+        cookies: { access_token: fakeToken },
+      });
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(deleteDataLayerService).mockResolvedValue(false);
+
+    await deleteDataLayer(mockRequest, mockReply);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(deleteDataLayerService).toHaveBeenCalledWith(
+      dataLayerId,
+      'user-id-123',
+      mockTransaction
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(404);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error deleting data layer',
+      details: 'Data layer not found',
     });
   });
 });

@@ -339,6 +339,7 @@
         },
         "options": "Opciones",
         "visibility": "Alternar visibilidad",
+        "batch": "Alternar escenario",
         "zoom": "Acercar a la capa"
       },
       "mapDetails": {
@@ -678,6 +679,7 @@
     "cancelBody2": "Esta acción no se puede deshacer."
   },
   "common": {
+    "batch": "Escenarios",
     "actions": "Acciones",
     "search": "Buscar",
     "cancel": "Cancelar",

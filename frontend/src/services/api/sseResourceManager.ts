@@ -4,13 +4,19 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { IApiService, CustomError } from './IApiService';
 import { MapError } from '../../components/Maps/maps.interfaces';
+import { CustomError, IApiService } from './IApiService';
+
+export interface SseBatchData {
+  parameters: { id: string; name: string; type: string; unit: string; values: string[] }[];
+  executions: { id: string; parameters: { id: string; value: string }[] }[];
+}
 
 export interface SseResource {
   id: string;
   data: unknown;
   attribution?: string;
+  batch?: SseBatchData | null;
 }
 
 export interface SseCallbacks {
@@ -24,15 +30,26 @@ export class SseResourceManager {
 
   private readonly activeConnections: Map<string, EventSource>;
 
+  private readonly activeBids: Map<string, string | undefined>;
+
+  private readonly activeCallbacks: Map<string, SseCallbacks>;
+
+  private readonly pendingConnections: Map<string, EventSource>;
+
   constructor(apiService: IApiService) {
     this.apiService = apiService;
     this.activeConnections = new Map();
+    this.activeBids = new Map();
+    this.activeCallbacks = new Map();
+    this.pendingConnections = new Map();
   }
 
-  public startFetching(resourceIds: string[], callbacks: SseCallbacks): void {
+  public startFetching(resourceIds: string[], callbacks: SseCallbacks, bid?: string): void {
     resourceIds.forEach((id) => {
       if (!this.activeConnections.has(id)) {
-        this.createConnectionForResource(id, callbacks);
+        this.activeCallbacks.set(id, callbacks);
+        this.activeBids.set(id, bid);
+        this.createConnectionForResource(id, callbacks, bid);
       }
     });
   }
@@ -42,15 +59,42 @@ export class SseResourceManager {
       this.activeConnections.get(resourceId)?.close();
       this.activeConnections.delete(resourceId);
     }
+    if (this.pendingConnections.has(resourceId)) {
+      this.pendingConnections.get(resourceId)?.close();
+      this.pendingConnections.delete(resourceId);
+    }
   }
 
   public abort(): void {
     this.activeConnections.forEach((conn) => conn.close());
     this.activeConnections.clear();
+    this.pendingConnections.forEach((conn) => conn.close());
+    this.pendingConnections.clear();
+    this.activeBids.clear();
+    this.activeCallbacks.clear();
   }
 
-  private createConnectionForResource(resourceId: string, callbacks: SseCallbacks): void {
-    const resourceName = `dataLayers/${resourceId}/updateLayer?type=geo`;
+  public updateResourceBid(resourceId: string, bid?: string): void {
+    if (this.activeBids.get(resourceId) === bid) {
+      return;
+    }
+
+    const callbacks = this.activeCallbacks.get(resourceId);
+    if (!callbacks) {
+      return;
+    }
+
+    this.activeBids.set(resourceId, bid);
+    this.createConnectionForResource(resourceId, callbacks, bid);
+  }
+
+  private createConnectionForResource(
+    resourceId: string,
+    callbacks: SseCallbacks,
+    bid?: string,
+  ): void {
+    const bidParam = bid ? `&bid=${bid}` : '';
+    const resourceName = `dataLayers/${resourceId}/updateLayer?type=geo${bidParam}`;
     let retryCount = 0;
     const maxRetries = 3;
     const baseRetryDelay = 3000;
@@ -62,7 +106,12 @@ export class SseResourceManager {
           callbacks.onError({ id: resourceId, type: 'layer', error });
         }
         callbacks.onComplete(resourceId);
-        this.close(resourceId);
+        if (this.activeConnections.has(resourceId)) {
+          this.close(resourceId);
+        }
+        if (this.pendingConnections.has(resourceId)) {
+          this.pendingConnections.delete(resourceId);
+        }
       };
 
       const handleMessage = (event: MessageEvent) => {
@@ -71,6 +120,15 @@ export class SseResourceManager {
           const responseData = JSON.parse(event.data);
 
           if (responseData.message === 'done') {
+            if (this.pendingConnections.has(resourceId)) {
+              const oldConnection = this.activeConnections.get(resourceId);
+              oldConnection?.close();
+              const newConnection = this.pendingConnections.get(resourceId);
+              if (newConnection) {
+                this.activeConnections.set(resourceId, newConnection);
+              }
+              this.pendingConnections.delete(resourceId);
+            }
             cleanupAndComplete();
             return;
           }
@@ -89,6 +147,7 @@ export class SseResourceManager {
               id: resourceId,
               data: responseData.data,
               attribution: responseData.attribution,
+              batch: responseData.batch ?? null,
             });
           }
         } catch (e: unknown) {
@@ -116,7 +175,11 @@ export class SseResourceManager {
       };
 
       eventSource = this.apiService.subscribeToSse(resourceName, handleMessage, handleError);
-      this.activeConnections.set(resourceId, eventSource);
+      if (this.activeConnections.has(resourceId)) {
+        this.pendingConnections.set(resourceId, eventSource);
+      } else {
+        this.activeConnections.set(resourceId, eventSource);
+      }
     };
 
     connect();

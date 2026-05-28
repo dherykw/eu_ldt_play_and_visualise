@@ -4,10 +4,11 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { render, screen } from '@testing-library/react';
 import { useSortable } from '@dnd-kit/sortable';
-import MapsSortableFormItem from '../../../../../src/pages/Maps/MapsForms/MapsSortableFormItem';
+import { render, screen } from '@testing-library/react';
+import { BatchExecutionsProvider } from '../../../../../src/components/PVBatchGeneral/BatchExecutionsContext';
 import { MapLayer } from '../../../../../src/models/maps.model';
+import MapsSortableFormItem from '../../../../../src/pages/Maps/MapsForms/MapsSortableFormItem';
 
 jest.mock('@dnd-kit/sortable', () => ({
   useSortable: jest.fn(),
@@ -180,5 +181,33 @@ describe('MapsSortableFormItem', () => {
       .closest('[data-dnd-kit-draggable="true"]');
     expect(sortableBox).toHaveAttribute('tabindex', '0');
     expect(sortableBox).not.toHaveAttribute('role', 'button');
+  });
+
+  it('should pass batchData prop to MapsFormItem', () => {
+    const batchData = [
+      {
+        id: '1234',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+
+    render(
+      <BatchExecutionsProvider>
+        <MapsSortableFormItem
+          id="sortable-item-batch"
+          name="Batch Test Item"
+          errors={[]}
+          record={layer as MapLayer}
+          actions={[]}
+          isReadOnly={false}
+          batchData={batchData}
+        />
+      </BatchExecutionsProvider>,
+    );
+    expect(screen.getByText('Batch Test Item')).toBeInTheDocument();
+    expect(screen.getByAltText('sliders')).toBeInTheDocument();
   });
 });

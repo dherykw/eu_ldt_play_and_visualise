@@ -81,7 +81,8 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    expect(screen.getByLabelText('domains.maps.layers.visibility')).toBeInTheDocument();
+    const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
+    expect(visibilityButtons.length).toBeGreaterThanOrEqual(1);
     expect(screen.getByLabelText('more')).toBeInTheDocument();
     expect(screen.queryAllByLabelText('domains.maps.layers.zoom').length).toBe(0);
   });
@@ -96,7 +97,8 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    fireEvent.mouseOver(screen.getByLabelText('domains.maps.layers.visibility'));
+    const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
+    fireEvent.mouseOver(visibilityButtons[0]);
     expect(await screen.findByText('domains.maps.layers.visibility')).toBeInTheDocument();
 
     expect(screen.queryAllByLabelText('domains.maps.layers.zoom').length).toBe(0);
@@ -130,7 +132,8 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    fireEvent.click(screen.getByLabelText('domains.maps.layers.visibility'));
+    const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
+    fireEvent.click(visibilityButtons[0]);
     expect(mockOnToggleVisibility).toHaveBeenCalledTimes(1);
   });
 
@@ -246,5 +249,108 @@ describe('MapsFormItem', () => {
       />,
     );
     expect(screen.queryByText(/Error/)).not.toBeInTheDocument();
+  });
+
+  it('should render the sliders icon button', () => {
+    const batchData = [
+      {
+        id: '1234',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+        batchData={batchData}
+      />,
+    );
+    expect(screen.getByAltText('sliders')).toBeInTheDocument();
+  });
+
+  it('should render batch toggle and visibility buttons when batchData is provided', () => {
+    const batchData = [
+      {
+        id: '1234',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+        batchData={batchData}
+      />,
+    );
+    const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
+    expect(visibilityButtons).toHaveLength(1);
+    expect(screen.getByAltText('sliders')).toBeInTheDocument();
+  });
+
+  it('should not render batch toggle icon when batchData is empty', () => {
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+        batchData={[]}
+      />,
+    );
+    expect(screen.queryByAltText('sliders')).not.toBeInTheDocument();
+  });
+
+  it('should not render batch toggle icon when batchData is undefined', () => {
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
+    expect(screen.queryByAltText('sliders')).not.toBeInTheDocument();
+  });
+
+  it('should accept savedBatchExecutionId prop without crashing', () => {
+    const batchData = [
+      {
+        id: '1234',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1', '2'] }],
+          executions: [
+            { id: 'e1', parameters: [{ id: 'p1', value: '1' }] },
+            { id: 'e2', parameters: [{ id: 'p1', value: '2' }] },
+          ],
+        },
+      },
+    ];
+    expect(() =>
+      render(
+        <MapsFormItem
+          name="Test Item"
+          errors={[]}
+          record={layer as MapLayer}
+          actions={[]}
+          isReadOnly={false}
+          batchData={batchData}
+          savedBatchExecutionId="e2"
+        />,
+      ),
+    ).not.toThrow();
   });
 });

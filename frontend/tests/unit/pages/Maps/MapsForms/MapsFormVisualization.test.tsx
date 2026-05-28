@@ -10,9 +10,9 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../../../src/components/Maps/MapController';
+import { MAP_MODES } from '../../../../../src/config/config.const';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
-import { MAP_MODES } from '../../../../../src/config/config.const';
 
 jest.mock('../../../../../src/components/Maps/MapController', () => {
   const MockMapController = jest.fn(({ children }) => (
@@ -169,6 +169,33 @@ describe('MapsFormVisualization', () => {
         onMapStyleData: expect.any(Function),
         onFeatureClick: undefined,
         onApplyCompareResult: undefined,
+      }),
+      undefined,
+    );
+  });
+
+  it('passes onBatchData callback to MapController when provided', () => {
+    const mockOnBatchData = jest.fn();
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MapsFormVisualization
+          id="test-map-id"
+          mapStyle="https://example.com/styles/streets-v11"
+          mapRef={React.createRef<MapRef | null>()}
+          layers={[]}
+          onMapControllerErrors={jest.fn()}
+          onBatchData={mockOnBatchData}
+          onMapStyleData={jest.fn()}
+          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
+          on3DStatusChange={jest.fn()}
+          onFirstPersonViewStatusChange={jest.fn()}
+        />
+      </ApiServiceContext.Provider>,
+    );
+    expect(MapController).toHaveBeenCalledWith(
+      expect.objectContaining({
+        onBatchData: mockOnBatchData,
       }),
       undefined,
     );

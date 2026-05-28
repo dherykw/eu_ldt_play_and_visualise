@@ -65,6 +65,10 @@ const baseLayerConfiguration = {
   color: { type: 'string', description: 'Color configuration' },
   height: { type: 'string' },
   unit: { type: 'string', enum: ['M', 'DM', 'CM', 'MM'] },
+  batchExecutionId: {
+    type: 'string',
+    description: 'Selected batch execution ID for this layer',
+  },
 };
 
 export const layerConfigurationSchema = {
@@ -89,6 +93,7 @@ export const layerConfigurationSchema = {
           type: 'string',
           enum: ['fill', 'line', 'circle', 'fill-extrusion'],
         },
+        batchExecutionId: baseLayerConfiguration.batchExecutionId,
       },
       additionalProperties: false,
     },
@@ -113,6 +118,7 @@ export const layerConfigurationSchema = {
         type: { type: 'string', const: 'symbol' },
         mapFonts: { type: 'string' },
         propField: { type: 'string' },
+        batchExecutionId: baseLayerConfiguration.batchExecutionId,
       },
       additionalProperties: false,
     },

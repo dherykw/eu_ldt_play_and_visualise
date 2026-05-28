@@ -5,13 +5,9 @@
  *   Fernando Navarro Páez
  */
 import { describe, it, expect } from 'vitest';
-import {
-  getExpectedResponse,
-  getRawApiResponse,
-} from '../../../../src/utils/apiResponseTransformer/getExpectedResponse';
+import { getExpectedResponse } from '../../../../src/utils/apiResponseTransformer/getExpectedResponse';
 import { DataLayerDataType } from '../../../../src/types/dataLayer.types';
 import { SPECIFIC_TYPES } from '../../../../src/utils/apiResponseAnalyzer/types';
-import { SourceType } from '../../../../src/types/dataSource.types';
 
 const stringToArrayBuffer = (str: string) => {
   const buf = new ArrayBuffer(str.length);
@@ -33,8 +29,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.BASE,
-        SourceType.EXTERNAL
+        DataLayerDataType.BASE
       );
 
       expect(result.data).toEqual(mapStyleData);
@@ -50,8 +45,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.BASE,
-        SourceType.EXTERNAL
+        DataLayerDataType.BASE
       );
 
       expect(result.data).toBeNull();
@@ -68,8 +62,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.BASE,
-        SourceType.EXTERNAL
+        DataLayerDataType.BASE
       );
 
       expect(result.data).toBeNull();
@@ -87,8 +80,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.BASE,
-        SourceType.EXTERNAL
+        DataLayerDataType.BASE
       );
 
       expect(result.data).toBeNull();
@@ -122,8 +114,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
 
       expect(result.data).toEqual(geoJsonData);
@@ -157,8 +148,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
 
       expect(result.data).toEqual(expectedGeoJson);
@@ -201,8 +191,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
 
       expect(result.data).toEqual(expectedGeoJson);
@@ -219,8 +208,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
 
       expect(result.data).toBeNull();
@@ -239,8 +227,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
 
       expect(result.data).toBeNull();
@@ -258,8 +245,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
 
       expect(result.data).toBeNull();
@@ -291,8 +277,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
 
       expect(result.data).toBeNull();
@@ -324,8 +309,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.PLOT,
-        SourceType.EXTERNAL
+        DataLayerDataType.PLOT
       );
 
       expect(result.data).toEqual([
@@ -344,8 +328,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.PLOT,
-        SourceType.EXTERNAL
+        DataLayerDataType.PLOT
       );
 
       expect(result.errors).toEqual([]);
@@ -361,8 +344,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.PLOT,
-        SourceType.EXTERNAL
+        DataLayerDataType.PLOT
       );
 
       expect(result.errors).toEqual([]);
@@ -382,8 +364,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.PLOT,
-        SourceType.EXTERNAL
+        DataLayerDataType.PLOT
       );
 
       expect(result.errors).toEqual([]);
@@ -404,8 +385,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.PLOT,
-        SourceType.EXTERNAL
+        DataLayerDataType.PLOT
       );
 
       expect(result.data).toBeNull();
@@ -424,8 +404,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.PLOT,
-        SourceType.EXTERNAL
+        DataLayerDataType.PLOT
       );
 
       expect(result.data).toBeNull();
@@ -443,8 +422,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.PLOT,
-        SourceType.EXTERNAL
+        DataLayerDataType.PLOT
       );
 
       expect(result.data).toBeNull();
@@ -462,8 +440,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.PLOT,
-        SourceType.EXTERNAL
+        DataLayerDataType.PLOT
       );
 
       expect(result.data).toBeNull();
@@ -480,8 +457,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         null,
         mockHeaders,
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
 
       expect(result.data).toBeNull();
@@ -499,8 +475,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeadersBinary,
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
 
       expect(result.data).toBeNull();
@@ -519,8 +494,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         { 'content-type': 'text/plain' },
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
 
       expect(result.data).toBeNull();
@@ -538,8 +512,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeadersForUnsupportedType,
-        'UNSUPPORTED_TYPE' as DataLayerDataType,
-        SourceType.EXTERNAL
+        'UNSUPPORTED_TYPE' as DataLayerDataType
       );
 
       expect(result.data).toBeNull();
@@ -555,8 +528,7 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         { 'content-type': 'application/octet-stream' },
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
       expect(result.data).toBeNull();
       expect(result.errors).toEqual([
@@ -573,174 +545,10 @@ describe('getExpectedResponse', () => {
       const result = await getExpectedResponse(
         mockBody,
         mockHeaders,
-        DataLayerDataType.GEO,
-        SourceType.EXTERNAL
+        DataLayerDataType.GEO
       );
       expect(result.data).toBeNull();
       expect(result.errors).toEqual(['Invalid GeoJSON features']);
     });
-
-    it('should return getRawApiResponse errors when EU_LDT_USE_CASES_SCENARIOS parsing fails', async () => {
-      const mockBody = stringToArrayBuffer('invalid json');
-      const mockHeaders = { 'content-type': 'application/json' };
-      const result = await getExpectedResponse(
-        mockBody,
-        mockHeaders,
-        DataLayerDataType.GEO,
-        SourceType.EU_LDT_USE_CASES_SCENARIOS
-      );
-
-      expect(result.data).toBeNull();
-      expect(result.errors).toEqual([
-        'Failed to parse EU_LDT_USE_CASES_SCENARIOS body: Unexpected token \'i\', "invalid json" is not valid JSON',
-      ]);
-      expect(result.properties).toEqual([]);
-      expect(result.bounds).toBeNull();
-    });
-  });
-});
-
-describe('getRawApiResponse', () => {
-  it('should return a RawApiResponse object with the given body, headers, and sourceType', () => {
-    const mockBody = stringToArrayBuffer('{}');
-    const mockHeaders = { 'content-type': 'application/json' };
-    const mockSourceType = SourceType.EXTERNAL;
-
-    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
-
-    expect(result).toStrictEqual({
-      body: mockBody,
-      headers: mockHeaders,
-      errors: [],
-    });
-  });
-
-  it('should return a RawApiResponse object with the given body, headers, and sourceType EU_LDT_USE_CASES_SCENARIOS', () => {
-    const testData = { test: 'data' };
-    const testBody = {
-      inferenceResponse: {
-        id: 'req-20250925-223000',
-        model_name: 'my-geo-model',
-        outputs: [
-          {
-            name: 'test_output',
-            datatype: 'BYTES',
-            shape: [1],
-            data: [JSON.stringify(testData)],
-            parameters: {
-              content_type: 'application/geo+json; charset=utf-8',
-            },
-          },
-        ],
-      },
-    };
-    const mockBody = stringToArrayBuffer(JSON.stringify(testBody));
-    const mockHeaders = { 'content-type': 'application/json' };
-    const mockSourceType = SourceType.EU_LDT_USE_CASES_SCENARIOS;
-
-    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
-
-    expect(result).toStrictEqual({
-      body: stringToArrayBuffer(JSON.stringify(testData)),
-      headers: mockHeaders,
-      errors: [],
-    });
-  });
-
-  it('should return an error if EU_LDT_USE_CASES_SCENARIOS body is invalid JSON', () => {
-    const mockBody = stringToArrayBuffer('invalid json');
-    const mockHeaders = { 'content-type': 'application/json' };
-    const mockSourceType = SourceType.EU_LDT_USE_CASES_SCENARIOS;
-
-    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
-
-    expect(result.body).toEqual(mockBody);
-    expect(result.errors).toEqual([
-      'Failed to parse EU_LDT_USE_CASES_SCENARIOS body: Unexpected token \'i\', "invalid json" is not valid JSON',
-    ]);
-    expect(result.headers).toEqual(mockHeaders);
-  });
-
-  it('should return an error if EU_LDT_USE_CASES_SCENARIOS body is missing output', () => {
-    const testBody = {
-      inferenceResponse: {
-        id: 'req-20250925-223000',
-        model_name: 'my-geo-model',
-        outputs: [],
-      },
-    };
-    const mockBody = stringToArrayBuffer(JSON.stringify(testBody));
-    const mockHeaders = { 'content-type': 'application/json' };
-    const mockSourceType = SourceType.EU_LDT_USE_CASES_SCENARIOS;
-
-    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
-
-    expect(result.body).toEqual(mockBody);
-    expect(result.errors).toEqual([
-      'Invalid EU_LDT_USE_CASES_SCENARIOS response format: invalid data output.',
-    ]);
-    expect(result.headers).toEqual(mockHeaders);
-  });
-
-  it('should return an error if EU_LDT_USE_CASES_SCENARIOS output data is empty', () => {
-    const testBody = {
-      inferenceResponse: {
-        id: 'req-20250925-223000',
-        model_name: 'my-geo-model',
-        outputs: [
-          {
-            name: 'predictions',
-            datatype: 'BYTES',
-            data: [],
-            parameters: {
-              content_type: 'application/geo+json; charset=utf-8',
-            },
-          },
-        ],
-      },
-    };
-    const mockBody = stringToArrayBuffer(JSON.stringify(testBody));
-    const mockHeaders = { 'content-type': 'application/json' };
-    const mockSourceType = SourceType.EU_LDT_USE_CASES_SCENARIOS;
-
-    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
-
-    expect(result.body).toEqual(mockBody);
-    expect(result.errors).toEqual([
-      'Invalid EU_LDT_USE_CASES_SCENARIOS response format: invalid data output.',
-    ]);
-    expect(result.headers).toEqual(mockHeaders);
-  });
-
-  it('should return an error if EU_LDT_USE_CASES_SCENARIOS output datatype is not BYTES', () => {
-    const testData = { test: 'data' };
-    const testBody = {
-      inferenceResponse: {
-        id: 'req-20250925-223000',
-        model_name: 'my-geo-model',
-        outputs: [
-          {
-            name: 'predictions',
-            datatype: 'STRING',
-            shape: [1],
-            data: [JSON.stringify(testData)],
-            parameters: {
-              content_type: 'application/geo+json; charset=utf-8',
-            },
-          },
-        ],
-      },
-    };
-    const mockBody = stringToArrayBuffer(JSON.stringify(testBody));
-    const mockHeaders = { 'content-type': 'application/json' };
-    const mockSourceType = SourceType.EU_LDT_USE_CASES_SCENARIOS;
-
-    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
-
-    expect(result.body).toEqual(mockBody);
-    expect(result.errors).toEqual([
-      'Invalid EU_LDT_USE_CASES_SCENARIOS response format: invalid data output.',
-    ]);
-    expect(result.headers).toEqual(mockHeaders);
   });
 });

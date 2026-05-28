@@ -5,16 +5,19 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import React from 'react';
-import { Box } from '@mui/material';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { Box } from '@mui/material';
 import type * as Css from 'csstype';
-import MapsFormItem, { MapsFormItemProps } from './MapsFormItem';
+import React from 'react';
+import { MapBatchData } from '../../../components/Maps/maps.interfaces';
 import { toBool } from '../../../utils/mapLayerUtils';
+import MapsFormItem, { MapsFormItemProps } from './MapsFormItem';
 
 interface SortableMapsFormItemProps extends MapsFormItemProps {
   readonly id: string;
+  readonly batchData?: MapBatchData[];
+  readonly savedBatchExecutionId?: string;
 }
 
 function MapsSortableFormItem({ id, ...props }: SortableMapsFormItemProps): React.ReactElement {
@@ -58,6 +61,8 @@ function MapsSortableFormItem({ id, ...props }: SortableMapsFormItemProps): Reac
         record={props.record}
         actions={props.actions}
         isReadOnly={props.isReadOnly}
+        batchData={props.batchData}
+        savedBatchExecutionId={props.savedBatchExecutionId}
       />
     </Box>
   );

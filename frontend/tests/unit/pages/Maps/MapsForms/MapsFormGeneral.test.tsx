@@ -532,7 +532,8 @@ describe('MapsFormGeneral', () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText('domains.maps.layers.visibility'));
+    const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
+    fireEvent.click(visibilityButtons[0]);
     expect(onToggleLayerVisibility).toHaveBeenCalledWith(mockLayer);
   });
 
@@ -1131,6 +1132,7 @@ describe('MapsFormGeneral', () => {
       />,
     );
 
+    // The visibility toggle is the first button with that label
     fireEvent.click(screen.getAllByLabelText('domains.maps.layers.visibility')[0]);
     expect(onTogglePlotVisibility).toHaveBeenCalledWith(mockPlot);
   });

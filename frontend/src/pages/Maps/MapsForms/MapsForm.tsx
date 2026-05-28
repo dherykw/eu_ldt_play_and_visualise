@@ -8,7 +8,7 @@
  *   Pablo Bruixola
  */
 import { Box, useMediaQuery, useTheme } from '@mui/material';
-import React, { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
@@ -18,10 +18,12 @@ import UnsavedChangesGuard from '../../../components/Forms/UnsavedChangesGuard';
 import PVSnackbar from '../../../components/PVSnackbar/PVSnackbar';
 import {
   LayerConfig,
+  MapBatchData,
   MapError,
   MapStyleInfo,
   MapTrackingState,
 } from '../../../components/Maps/maps.interfaces';
+import { useBatchExecutions } from '../../../components/PVBatchGeneral/BatchExecutionsContext';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { useActiveSession } from '../../../context/ActiveSessionContext';
@@ -121,6 +123,7 @@ function MapsForm({
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const mapRef = useRef<MapRef | null>(null);
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
+  const [batchDataFromController, setBatchDataFromController] = useState<MapBatchData[]>([]);
 
   const { isReadOnly, setIsReadOnly, isEmbedded } = useReadOnly();
   const { user } = useActiveSession();
@@ -240,6 +243,37 @@ function MapsForm({
     t,
   });
 
+  const { selectedExecution, setSelectedExecution } = useBatchExecutions();
+  const batchRestoredRef = useRef(false);
+
+  useEffect(() => {
+    if (batchRestoredRef.current) return;
+    if (batchDataFromController.length === 0) return;
+
+    const layerWithBatch = layerFields.find((l) => l.configuration.batchExecutionId);
+    if (!layerWithBatch) return;
+
+    const { batchExecutionId } = layerWithBatch.configuration;
+    if (!batchExecutionId) return;
+
+    batchRestoredRef.current = true;
+    setSelectedExecution({ layerId: layerWithBatch.id, executionId: batchExecutionId });
+  }, [batchDataFromController, layerFields, setSelectedExecution]);
+
+  useEffect(() => {
+    if (!selectedExecution) return;
+
+    const index = layerFields.findIndex((l) => l.id === selectedExecution.layerId);
+    if (index < 0) return;
+
+    const current = layerFields[index];
+    if (current.configuration.batchExecutionId === selectedExecution.executionId) return;
+
+    setValue(`layers.${index}.configuration.batchExecutionId`, selectedExecution.executionId, {
+      shouldDirty: true,
+    });
+  }, [selectedExecution, layerFields, setValue]);
+
   const {
     currentMapMode,
     isFirstPersonViewEnabled,
@@ -286,6 +320,13 @@ function MapsForm({
       setMapErrorsFromController(errors);
     },
     [setMapErrorsFromController],
+  );
+
+  const handleBatchData = useCallback(
+    (data: MapBatchData[]) => {
+      setBatchDataFromController(data);
+    },
+    [setBatchDataFromController],
   );
 
   const currentStyle = useWatch({
@@ -400,6 +441,7 @@ function MapsForm({
       readOnlyRestrictedRead={readOnlyRestrictedRead}
       readOnlyRestrictedWrite={readOnlyRestrictedWrite}
       isEditable={isEditable}
+      batchData={batchDataFromController}
     />
   );
 
@@ -472,6 +514,7 @@ function MapsForm({
       mapRef,
       layers: layerFields as unknown[] as LayerConfig[],
       onMapControllerErrors: handleMapControllerErrors,
+      onBatchData: handleBatchData,
       onFeatureClick: handleFeatureClick,
       onMapStyleData,
       currentMapMode,
@@ -486,6 +529,7 @@ function MapsForm({
       mapRef,
       layerFields,
       handleMapControllerErrors,
+      handleBatchData,
       handleFeatureClick,
       onMapStyleData,
       currentMapMode,

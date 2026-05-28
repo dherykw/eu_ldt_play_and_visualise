@@ -12,6 +12,7 @@ import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { LayerProps, MapRef } from 'react-map-gl/maplibre';
 import {
   LayerConfig,
+  MapBatchData,
   MapInitialViewState,
   MapLibreErrorMessage,
   MapSource,
@@ -35,6 +36,7 @@ interface MapCompareOneProps {
   readonly onLayersChange?: (layers: LayerConfig[]) => void;
   readonly is3DEnabled: boolean;
   readonly combineBoundary: GeographicalBoundary;
+  readonly batchData?: MapBatchData[];
 }
 
 function MapCompareOne({
@@ -49,6 +51,7 @@ function MapCompareOne({
   onLayersChange,
   is3DEnabled,
   combineBoundary,
+  batchData,
 }: MapCompareOneProps): React.ReactElement {
   const mapRef = useRef<MapRef | null>(null);
   const [currentLayers, setCurrentLayers] = useState<LayerConfig[]>([]);
@@ -89,6 +92,7 @@ function MapCompareOne({
         currentMode={mapViewMode}
         onSetMode={setMapViewMode}
         is3DEnabled={is3DEnabled}
+        batchData={batchData}
       />
       <MapView
         key={mapKey}
@@ -115,4 +119,5 @@ MapCompareOne.defaultProps = {
   mapStyleData: undefined,
   onFeatureClick: undefined,
   onLayersChange: undefined,
+  batchData: undefined,
 };

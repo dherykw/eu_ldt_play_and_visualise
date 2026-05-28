@@ -8,12 +8,15 @@
  *   Pablo Bruixola
  */
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MapError } from '../../../components/Maps/maps.interfaces';
+import slidersIcon from '../../../assets/images/tune-icon.svg';
+import { MapBatchData, MapError } from '../../../components/Maps/maps.interfaces';
+import PVBatchGeneral from '../../../components/PVBatchGeneral/PVBatchGeneral';
 import PVActionsMenu, { PVActionsMenuItem } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapLayer, MapPlot } from '../../../models/maps.model';
 import { renderTextWithEllipsis } from '../../../utils/ellipsis.utils';
@@ -63,6 +66,8 @@ export interface MapsFormItemProps {
   readonly record: MapLayer | MapPlot;
   readonly actions: PVActionsMenuItem<{ id: string }>[];
   readonly isReadOnly: boolean;
+  readonly batchData?: MapBatchData[];
+  readonly savedBatchExecutionId?: string;
 }
 
 function MapsFormItem({
@@ -76,8 +81,12 @@ function MapsFormItem({
   record,
   actions,
   isReadOnly,
+  batchData,
+  savedBatchExecutionId,
 }: MapsFormItemProps): React.ReactElement {
   const { t } = useTranslation();
+  const [isBatchOpen, setIsBatchOpen] = useState(false);
+  const onOpenBatch = () => setIsBatchOpen((prev) => !prev);
   return (
     <Box data-testid="maps-form-item">
       <Box
@@ -95,57 +104,96 @@ function MapsFormItem({
             data-testid="color-bar"
             sx={{
               width: '4px',
-              height: '40px',
+              alignSelf: 'stretch',
               backgroundColor: color,
               borderRadius: '4px',
-              marginRight: 1.5,
+              marginRight: 1,
             }}
           />
-          {/* Name + type */}
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography
-              fontWeight={500}
-              variant="body2"
-              component="div"
-              sx={{ minWidth: 0, width: '100%' }}
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                width: '100%',
+              }}
             >
-              {renderTextWithEllipsis(name)}
-            </Typography>
-            {type && (
-              <Typography variant="caption" color="text.secondary">
-                [{t(`domains.maps.layers.types.${type}`)}]
-              </Typography>
-            )}
-          </Box>
-          {/* Actions */}
-          <Box sx={{ display: 'flex', gap: 0.5 }}>
-            {onZoom && (
-              <Tooltip title={t('domains.maps.layers.zoom')} data-testid="maps-form-list-item-zoom">
-                <IconButton size="small" onClick={onZoom}>
-                  <ZoomOutMapIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-
-            <Tooltip
-              title={t('domains.maps.layers.visibility')}
-              data-testid="maps-form-list-item-visibility"
-            >
-              <IconButton size="small" onClick={onToggleVisibility}>
-                {visibility ? (
-                  <VisibilityIcon fontSize="small" data-testid="visibility-on" />
-                ) : (
-                  <VisibilityOffIcon fontSize="small" data-testid="visibility-off" />
+              {/* Name + type */}
+              <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                <Typography
+                  fontWeight={500}
+                  variant="body2"
+                  component="div"
+                  sx={{ minWidth: 0, width: '100%' }}
+                >
+                  {renderTextWithEllipsis(name)}
+                </Typography>
+                {type && (
+                  <Typography variant="caption" color="text.secondary">
+                    [{t(`domains.maps.layers.types.${type}`)}]
+                  </Typography>
                 )}
-              </IconButton>
-            </Tooltip>
-            {!isReadOnly && (
-              <Tooltip title={t('domains.maps.layers.options')}>
-                <PVActionsMenu record={record} actions={actions} />
-              </Tooltip>
+              </Box>
+              {/* Actions */}
+              <Box sx={{ display: 'flex', gap: 0.5 }}>
+                {onZoom && (
+                  <Tooltip
+                    title={t('domains.maps.layers.zoom')}
+                    data-testid="maps-form-list-item-zoom"
+                  >
+                    <IconButton size="small" onClick={onZoom}>
+                      <ZoomOutMapIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                )}
+                {batchData && batchData.length > 0 && (
+                  <Tooltip title={t('domains.maps.layers.batch')} data-testid="batch-toggle-icon">
+                    <IconButton
+                      sx={{
+                        backgroundColor: isBatchOpen ? 'rgba(67, 73, 80, 0.08)' : 'transparent',
+                        padding: '8px',
+                        color: '#323232',
+                      }}
+                      size="small"
+                      onClick={onOpenBatch}
+                    >
+                      <img src={slidersIcon} width={16} height={16} alt="sliders" />
+                    </IconButton>
+                  </Tooltip>
+                )}
+
+                <Tooltip
+                  title={t('domains.maps.layers.visibility')}
+                  data-testid="maps-form-list-item-visibility"
+                >
+                  <IconButton size="small" onClick={onToggleVisibility}>
+                    {visibility ? (
+                      <VisibilityOutlinedIcon fontSize="small" data-testid="visibility-on" />
+                    ) : (
+                      <VisibilityOffOutlinedIcon fontSize="small" data-testid="visibility-off" />
+                    )}
+                  </IconButton>
+                </Tooltip>
+                {!isReadOnly && (
+                  <Tooltip title={t('domains.maps.layers.options')}>
+                    <PVActionsMenu record={record} actions={actions} />
+                  </Tooltip>
+                )}
+              </Box>
+            </Box>
+
+            {batchData && batchData.length > 0 && isBatchOpen && (
+              <Box sx={{ marginTop: '16px', paddingRight: '16px', paddingLeft: '16px' }}>
+                <PVBatchGeneral
+                  batchData={batchData}
+                  savedBatchExecutionId={savedBatchExecutionId}
+                />
+              </Box>
             )}
           </Box>
         </Box>
+
         <ShowError errors={errors} />
       </Box>
     </Box>

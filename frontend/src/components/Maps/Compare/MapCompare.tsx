@@ -10,7 +10,7 @@ import { Box } from '@mui/material';
 import { CSSProperties, useEffect, useMemo, useState } from 'react';
 import { StyleSpecification } from 'react-map-gl/maplibre';
 import { mergeVisibilityFromCompare } from '../../../utils/mapCompareLayers';
-import { LayerConfig, MapLibreErrorMessage, MapSource } from '../maps.interfaces';
+import { LayerConfig, MapBatchData, MapLibreErrorMessage, MapSource } from '../maps.interfaces';
 import MapCompareOne from './MapCompareOne';
 import { GeographicalBoundary } from '../../../models/municipalities.model';
 
@@ -26,6 +26,7 @@ interface MapCompareProps {
   readonly onComparedLayersChange?: (layers: LayerConfig[]) => void;
   readonly is3DEnabled: boolean;
   readonly combineBoundary: GeographicalBoundary;
+  readonly batchData?: MapBatchData[];
 }
 
 function MapCompare({
@@ -40,6 +41,7 @@ function MapCompare({
   onComparedLayersChange,
   is3DEnabled,
   combineBoundary,
+  batchData,
 }: MapCompareProps): React.ReactElement {
   const [leftLayers, setLeftLayers] = useState<LayerConfig[]>(layers);
   const [rightLayers, setRightLayers] = useState<LayerConfig[]>(layers);
@@ -91,6 +93,7 @@ function MapCompare({
           onLayersChange={setLeftLayers}
           is3DEnabled={is3DEnabled}
           combineBoundary={combineBoundary}
+          batchData={batchData}
         />
       </Box>
       <Box
@@ -114,6 +117,7 @@ function MapCompare({
           onLayersChange={setRightLayers}
           is3DEnabled={is3DEnabled}
           combineBoundary={combineBoundary}
+          batchData={batchData}
         />
       </Box>
     </Box>

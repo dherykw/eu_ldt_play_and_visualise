@@ -316,7 +316,7 @@ export const getDataLayerByName = async (
 export const getDataLayerData = async (
   req: FastifyRequest<{
     Params: DataLayerParams;
-    Querystring: { type?: DataLayerDataType };
+    Querystring: { type?: DataLayerDataType; bid?: string };
   }>,
   res: FastifyReply
 ): Promise<void> => {
@@ -375,6 +375,8 @@ export const getDataLayerData = async (
       ? req.query.type
       : DataLayerDataType.GEO;
 
+    const bid = req.query.bid;
+
     if (isSSE) {
       res.raw.writeHead(HTTP_CONSTANTS.HTTP_STATUS_OK, {
         'Content-Type': 'text/event-stream',
@@ -405,12 +407,12 @@ export const getDataLayerData = async (
         getAPIAuthInfo,
         getDataFromAPI,
         getUCSToken,
-      });
+      }, type, bid);
       return undefined;
     }
 
     // REST logic if not SSE
-    const { data, properties, errors, bounds, attribution } =
+    const { data, properties, errors, bounds, attribution, batch: batchResponse } =
       await fetchDataLayerData(
         dataLayerId,
         {
@@ -419,12 +421,20 @@ export const getDataLayerData = async (
           getDataFromAPI,
           getUCSToken,
         },
-        type
+        type,
+        bid
       );
 
-    res
-      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send({ data, properties, errors, bounds, attribution });
+    const response = {
+      data,
+      properties,
+      errors,
+      bounds,
+      attribution,
+      ...(batchResponse?.batch && { batch: batchResponse.batch }),
+    };
+
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
     return undefined;
   } catch (error: any) {
     const errorMessage = String(error);

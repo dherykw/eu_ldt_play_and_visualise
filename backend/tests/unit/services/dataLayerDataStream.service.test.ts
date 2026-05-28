@@ -180,6 +180,7 @@ describe('streamDataLayerData', () => {
           data: apiData,
           properties: expectedProperties,
           attribution: null,
+          batch: null,
         })
       );
       expect(mockStreamer.write).toHaveBeenCalledWith(
@@ -195,6 +196,7 @@ describe('streamDataLayerData', () => {
           data: apiData,
           properties: expectedProperties,
           attribution: null,
+          batch: null,
         })
       );
       expect(writeCalls[1][0]).toStrictEqual(sseFormat({ message: 'done' }));
@@ -296,6 +298,7 @@ describe('streamDataLayerData', () => {
         data: mockData,
         properties: ['name', 'value'],
         attribution: null,
+        batch: null,
       })
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledTimes(1);
@@ -344,6 +347,7 @@ describe('streamDataLayerData', () => {
         data: mockData,
         properties: ['name', 'value'],
         attribution: null,
+        batch: null,
       })
     );
     expect(mockStreamer.close).not.toHaveBeenCalled();
@@ -441,6 +445,7 @@ describe('streamDataLayerData', () => {
         data: mockData,
         properties: ['name', 'value'],
         attribution: null,
+        batch: null,
       })
     );
     sharedEventEmitterOnSpy.mockRestore();

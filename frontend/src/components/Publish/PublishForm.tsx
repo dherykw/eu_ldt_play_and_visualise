@@ -14,6 +14,7 @@ import PVSnackbar from '../PVSnackbar/PVSnackbar';
 import PVSelect from '../Forms/PVSelect';
 import PVTextField from '../Forms/PVTextField';
 import PVNumberField from '../Forms/PVNumberField';
+import { isValidNumber } from '../Forms/validations/isValidNumber';
 import { CustomError } from '../../services/api/IApiService';
 import { PublishFormData, Category } from '../../hooks/usePublish';
 
@@ -41,6 +42,7 @@ function PublishForm({
     [categories],
   );
   const { control, handleSubmit } = useForm<PublishFormData>({
+    mode: 'onBlur',
     defaultValues: {
       name: initialName ?? '',
       description: initialDescription ?? '',
@@ -160,6 +162,9 @@ function PublishForm({
           control={control}
           label={t('common.publish.price')}
           placeholder={t('common.publish.placeholders.price')}
+          rules={{
+            validate: (value) => isValidNumber(value, 2, false) || t('common.invalid'),
+          }}
         />
       </Box>
     </form>

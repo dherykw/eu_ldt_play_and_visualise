@@ -5,14 +5,21 @@
  *   Fernando Navarro Páez
  */
 import { FastifyInstance } from 'fastify';
-import { listInstanceSchema } from '@schemas/instance.schema.js';
+import { listInstanceSchema, publishInstanceSchema } from '@schemas/instance.schema.js';
 import { FilterRoute } from '../types/filter.type.js';
-import { listInstances } from '@controllers/instance.controller.js';
+import { PublishInstanceRoute } from '../types/marketplace.type.js';
+import { listInstances, publishInstance } from '@controllers/instance.controller.js';
 
 export async function instanceRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/instances',
     { schema: listInstanceSchema },
     listInstances
+  );
+
+  server.post<PublishInstanceRoute>(
+    '/instances/:instanceId/publish',
+    { schema: publishInstanceSchema },
+    publishInstance
   );
 }

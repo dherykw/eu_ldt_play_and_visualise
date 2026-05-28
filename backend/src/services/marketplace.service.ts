@@ -47,6 +47,21 @@ interface UploadAndPublishAssetResult {
   errors: string[];
 }
 
+const getContentTypeFromFileName = (fileName: string): string => {
+  const extension = fileName.toLowerCase().split('.').pop();
+  
+  const contentTypeMap: Record<string, string> = {
+    pdf: 'application/pdf',
+    png: 'image/png',
+    jpeg: 'image/jpeg',
+    jpg: 'image/jpeg',
+    svg: 'image/svg+xml',
+    gif: 'image/gif',
+  };
+  
+  return contentTypeMap[extension ?? ''] ?? 'application/octet-stream';
+};
+
 const uploadAsset = async (
   url: string,
   fileBuffer: Buffer,
@@ -55,8 +70,9 @@ const uploadAsset = async (
 ): Promise<{ assetId: string | null; errors: string[] }> => {
   const errors: string[] = [];
   
+  const contentType = getContentTypeFromFileName(fileName);
   const formData = new FormData();
-  const blob = new Blob([new Uint8Array(fileBuffer)]);
+  const blob = new Blob([new Uint8Array(fileBuffer)], { type: contentType });
   formData.append('file', blob, fileName);
 
   const uploadUrl = `${url}/assets`;

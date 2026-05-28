@@ -33,3 +33,10 @@ export interface PublishPlotRoute extends RouteGenericInterface {
   };
   Body: PublishBody;
 }
+
+export interface PublishInstanceRoute extends RouteGenericInterface {
+  Params: {
+    instanceId: string;
+  };
+  Body: PublishBody;
+}

@@ -4,7 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, afterEach } from 'vitest';
 import { 
   getPublishCategories,
   uploadAndPublishAsset,
@@ -15,6 +15,8 @@ import * as marketplaceApiService from '../../../src/services/marketplaceApi.ser
 
 vi.mock('../../../src/utils/dataLayerData/getAPIAuthInfo');
 
+const FAKE_TOKEN = `FAKE-TOKEN-${Date.now()}`;
+
 describe('getPublishCategories', () => {
   it('should return publish categories', async () => {
     const mockCategories = [
@@ -24,7 +26,7 @@ describe('getPublishCategories', () => {
     ];
 
     vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: FAKE_TOKEN },
       errors: [],
     });
 
@@ -56,7 +58,7 @@ describe('getPublishCategories', () => {
 
   it('should throw error when API call fails', async () => {
     vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: FAKE_TOKEN },
       errors: [],
     });
 
@@ -73,7 +75,7 @@ describe('getPublishCategories', () => {
 
   it('should throw error when no data received', async () => {
     vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: FAKE_TOKEN },
       errors: [],
     });
 
@@ -101,17 +103,21 @@ describe('uploadAndPublishAsset', () => {
     price: 0,
   };
 
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('should successfully upload and publish asset', async () => {
     const mockUploadResponse = { id: 'asset-123' };
     const mockPublishResponse = { id: 'asset-123', status: 'published' };
 
     vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: FAKE_TOKEN },
       errors: [],
     });
 
     const encoder = new TextEncoder();
-    vi.spyOn(marketplaceApiService, 'postDataToAPI')
+    const postDataSpy = vi.spyOn(marketplaceApiService, 'postDataToAPI')
       .mockResolvedValueOnce({
         body: encoder.encode(JSON.stringify(mockUploadResponse)).buffer,
         headers: {},
@@ -134,11 +140,16 @@ describe('uploadAndPublishAsset', () => {
 
     expect(result.data).toStrictEqual(mockPublishResponse);
     expect(result.errors).toStrictEqual([]);
+
+    const uploadCall = postDataSpy.mock.calls[0];
+    const formData = uploadCall[2] as FormData;
+    const file = formData.get('file') as Blob;
+    expect(file.type).toBe('image/png');
   });
 
   it('should handle upload errors and prefix them with "Upload failed"', async () => {
     vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: FAKE_TOKEN },
       errors: [],
     });
 
@@ -165,7 +176,7 @@ describe('uploadAndPublishAsset', () => {
 
   it('should handle unexpected no response body from upload', async () => {
     vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: FAKE_TOKEN },
       errors: [],
     });
 
@@ -191,7 +202,7 @@ describe('uploadAndPublishAsset', () => {
 
   it('should handle JSON parse error from upload response', async () => {
     vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: FAKE_TOKEN },
       errors: [],
     });
 
@@ -219,12 +230,12 @@ describe('uploadAndPublishAsset', () => {
     const mockUploadResponse = { id: 'asset-123' };
 
     vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: FAKE_TOKEN },
       errors: [],
     });
 
     const encoder = new TextEncoder();
-    vi.spyOn(marketplaceApiService, 'postDataToAPI')
+    const postDataSpy = vi.spyOn(marketplaceApiService, 'postDataToAPI')
       .mockResolvedValueOnce({
         body: encoder.encode(JSON.stringify(mockUploadResponse)).buffer,
         headers: {},
@@ -241,7 +252,7 @@ describe('uploadAndPublishAsset', () => {
     const result = await uploadAndPublishAsset(
       baseUrl,
       mockFileBuffer,
-      mockFileName,
+      'instance-123.pdf',
       mockMetadata
     );
 
@@ -250,18 +261,23 @@ describe('uploadAndPublishAsset', () => {
       'Publish failed: Invalid metadata',
       'Publish failed: Category not found',
     ]);
+
+    const uploadCall = postDataSpy.mock.calls[0];
+    const formData = uploadCall[2] as FormData;
+    const file = formData.get('file') as Blob;
+    expect(file.type).toBe('application/pdf');
   });
 
   it('should handle unexpected no response body from publish', async () => {
     const mockUploadResponse = { id: 'asset-123' };
 
     vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: FAKE_TOKEN },
       errors: [],
     });
 
     const encoder = new TextEncoder();
-    vi.spyOn(marketplaceApiService, 'postDataToAPI')
+    const postDataSpy = vi.spyOn(marketplaceApiService, 'postDataToAPI')
       .mockResolvedValueOnce({
         body: encoder.encode(JSON.stringify(mockUploadResponse)).buffer,
         headers: {},
@@ -286,18 +302,23 @@ describe('uploadAndPublishAsset', () => {
     expect(result.errors).toStrictEqual([
       'Unexpected error: No response body from https://marketplace.example.com/assets/asset-123/publish',
     ]);
+
+    const uploadCall = postDataSpy.mock.calls[0];
+    const formData = uploadCall[2] as FormData;
+    const file = formData.get('file') as Blob;
+    expect(file.type).toBe('image/png');
   });
 
   it('should handle JSON parse error from publish response', async () => {
     const mockUploadResponse = { id: 'asset-123' };
 
     vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: FAKE_TOKEN },
       errors: [],
     });
 
     const encoder = new TextEncoder();
-    vi.spyOn(marketplaceApiService, 'postDataToAPI')
+    const postDataSpy = vi.spyOn(marketplaceApiService, 'postDataToAPI')
       .mockResolvedValueOnce({
         body: encoder.encode(JSON.stringify(mockUploadResponse)).buffer,
         headers: {},
@@ -321,6 +342,11 @@ describe('uploadAndPublishAsset', () => {
     expect(result.data).toBeNull();
     expect(result.errors).toHaveLength(1);
     expect(result.errors[0]).toContain('Failed to parse publish response:');
+
+    const uploadCall = postDataSpy.mock.calls[0];
+    const formData = uploadCall[2] as FormData;
+    const file = formData.get('file') as Blob;
+    expect(file.type).toBe('image/png');
   });
 
   it('should return null data when authentication fails', async () => {

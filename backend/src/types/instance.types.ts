@@ -23,6 +23,8 @@ export interface ReportData {
   owner_id: string;
   scope: MapScope;
   map_id: string;
+  restricted_read?: string[];
+  restricted_write?: string[];
   map?: {
     name: string;
   };

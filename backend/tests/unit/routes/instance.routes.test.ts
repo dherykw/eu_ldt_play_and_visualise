@@ -7,7 +7,7 @@
 import Fastify, { FastifyInstance } from 'fastify';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as controller from '../../../src/controllers/instance.controller';
-import { listInstances } from '../../../src/controllers/instance.controller';
+import { listInstances, publishInstance } from '../../../src/controllers/instance.controller';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { instanceRoutes } from '../../../src/routes/instance.routes';
@@ -90,21 +90,29 @@ describe('instanceRoutes', () => {
 describe('instanceRoutes - Route Registration', () => {
   it('should register all instance routes with correct configurations', async () => {
     const mockGet = vi.fn();
+    const mockPost = vi.fn();
     const mockAuthorizeRoles = vi.fn().mockReturnValue(() => {});
 
     const mockServer = {
       get: mockGet,
+      post: mockPost,
       authorizeRoles: mockAuthorizeRoles,
     } as unknown as FastifyInstanceWithAuth;
 
     await instanceRoutes(mockServer);
 
     expect(mockGet).toHaveBeenCalledTimes(1);
+    expect(mockPost).toHaveBeenCalledTimes(1);
 
     const getCall = mockGet.mock.calls[0];
     expect(getCall[0]).toBe('/instances');
     expect(getCall[1]).toHaveProperty('schema');
     expect(getCall[2]).toBe(listInstances);
+
+    const postCall = mockPost.mock.calls[0];
+    expect(postCall[0]).toBe('/instances/:instanceId/publish');
+    expect(postCall[1]).toHaveProperty('schema');
+    expect(postCall[2]).toBe(publishInstance);
 
     expect(mockAuthorizeRoles).not.toHaveBeenCalled();
   });

@@ -9696,6 +9696,11 @@ paths:
                           properties:
                             name:
                               type: string
+                    actions:
+                      type: object
+                      properties:
+                        canPublish:
+                          type: boolean
                 example:
                   - id: 5bcfcf26-f0bd-4c03-8fee-3c47df2b8f8e
                     created_at: '2025-12-09T07:21:54.661Z'
@@ -9707,6 +9712,8 @@ paths:
                       map_id: b2c3d4e5-f6a7-8901-bcde-f12345678901
                       map:
                         name: Example Map
+                    actions:
+                      canPublish: true
               - type: object
                 properties:
                   data:
@@ -9745,6 +9752,11 @@ paths:
                               properties:
                                 name:
                                   type: string
+                        actions:
+                          type: object
+                          properties:
+                            canPublish:
+                              type: boolean
                   pagination:
                     type: object
                     properties:
@@ -9776,11 +9788,80 @@ paths:
                         map_id: b2c3d4e5-f6a7-8901-bcde-f12345678901
                         map:
                           name: Example Map
+                      actions:
+                        canPublish: true
                   pagination:
                     total: 1
                     page: 1
                     pageSize: 10
                     totalPages: 1
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Invalid attributes
+              details: Invalid request data
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Internal server error
+  /api/instances/{instanceId}/publish:
+    post:
+      summary: Publish instance to marketplace
+      description: Publishes an existing instance PDF to the marketplace
+      tags:
+        - Instances
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+              description:
+                type: string
+              categories:
+                type: string
+              licence:
+                type: string
+              price:
+                type: number
+            required:
+              - name
+              - description
+              - categories
+              - licence
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: instanceId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
         '400':
           description: Default Response
           schema:

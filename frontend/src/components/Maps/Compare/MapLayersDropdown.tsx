@@ -8,8 +8,8 @@
  */
 import { getDefaultLayerColor } from '@ldt-pv/shared';
 import LayersIcon from '@mui/icons-material/Layers';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOffOutlined';
-import VisibilityIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { Box, IconButton, Popover, Tooltip, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -194,9 +194,9 @@ function MapLayersDropdown({
                             aria-pressed={!toBool(l.configuration.visibility)}
                           >
                             {toBool(l.configuration.visibility) ? (
-                              <VisibilityIcon fontSize="small" />
+                              <VisibilityOutlinedIcon fontSize="small" />
                             ) : (
-                              <VisibilityOffIcon fontSize="small" />
+                              <VisibilityOffOutlinedIcon fontSize="small" />
                             )}
                           </IconButton>
                         </Tooltip>

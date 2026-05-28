@@ -4,8 +4,10 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { RawApiResponse } from './apiResponseAnalyzer/types.js';
+import { BatchExecutionResponse, BatchParameterResponse, BatchResponse, RawApiResponse } from './apiResponseAnalyzer/types.js';
 import type { IGetDataFromAPI } from './dataLayerData/interfaces.js';
+
+export type { BatchResponse };
 
 interface InferenceOutput {
   datatype: string;
@@ -16,19 +18,6 @@ interface InferenceResponse {
   inferenceResponse?: {
     outputs?: InferenceOutput[];
   };
-}
-
-interface BatchParameterResponse {
-  id: string;
-  name: string;
-  type: string;
-  unit: string;
-  values: string[];
-}
-
-interface BatchExecutionResponse {
-  id: string;
-  parameters: {id: string; value: string}[];
 }
 
 interface RawBatchParameter {
@@ -43,14 +32,6 @@ interface RawBatchExecution {
   executionId: string;
   batchOrdinal: number;
   parameterValues: Record<string, string>;
-}
-
-export interface BatchResponse {
-  batch: {
-    parameters: BatchParameterResponse[];
-    executions: BatchExecutionResponse[];
-  } | null;
-  errors: string[];
 }
 
 const getUCSData = (parsedBody: InferenceResponse): string | null => {

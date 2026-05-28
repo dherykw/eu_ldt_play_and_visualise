@@ -4,7 +4,26 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import type { BatchResponse } from '../ucs.utils.js';
+export interface BatchParameterResponse {
+  id: string;
+  name: string;
+  type: string;
+  unit: string;
+  values: string[];
+}
+
+export interface BatchExecutionResponse {
+  id: string;
+  parameters: {id: string; value: string}[];
+}
+
+export interface BatchResponse {
+  batch: {
+    parameters: BatchParameterResponse[];
+    executions: BatchExecutionResponse[];
+  } | null;
+  errors: string[];
+}
 
 export type ApiHeaders = Readonly<Record<string, string>>;
 

@@ -7,8 +7,12 @@ import { useBatchExecutions } from './BatchExecutionsContext';
 
 export interface PVBatchGeneralProps {
   readonly batchData: MapBatchData[];
+  readonly savedBatchExecutionId?: string;
 }
-export default function PVBatchGeneral({ batchData }: PVBatchGeneralProps): React.ReactElement {
+export default function PVBatchGeneral({
+  batchData,
+  savedBatchExecutionId,
+}: PVBatchGeneralProps): React.ReactElement {
   const selectedValuesRef = useRef<Record<string, Record<string, string>>>({});
   const { setSelectedExecution, isBatchLoading, setIsBatchLoading } = useBatchExecutions();
   const theme = useTheme();
@@ -17,8 +21,14 @@ export default function PVBatchGeneral({ batchData }: PVBatchGeneralProps): Reac
   if (Object.keys(selectedValuesRef.current).length === 0) {
     batchData.forEach((batch) => {
       selectedValuesRef.current[batch.id] = {};
+
+      const savedExecution = savedBatchExecutionId
+        ? batch.batch.executions.find((e) => e.id === savedBatchExecutionId)
+        : null;
+
       batch.batch.parameters.forEach((p) => {
-        selectedValuesRef.current[batch.id][p.id] = p.values[0];
+        const savedParam = savedExecution?.parameters.find((ep) => ep.id === p.id);
+        selectedValuesRef.current[batch.id][p.id] = savedParam ? savedParam.value : p.values[0];
       });
     });
   }
@@ -74,6 +84,7 @@ export default function PVBatchGeneral({ batchData }: PVBatchGeneralProps): Reac
             parameters={batch.batch.parameters}
             onChange={handleSliderChange(batch.id)}
             disabled={isBatchLoading}
+            initialValues={selectedValuesRef.current[batch.id]}
           />
         ))}
       </Box>

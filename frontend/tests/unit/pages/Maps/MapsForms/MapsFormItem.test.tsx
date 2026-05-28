@@ -298,4 +298,59 @@ describe('MapsFormItem', () => {
     expect(visibilityButtons).toHaveLength(1);
     expect(screen.getByAltText('sliders')).toBeInTheDocument();
   });
+
+  it('should not render batch toggle icon when batchData is empty', () => {
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+        batchData={[]}
+      />,
+    );
+    expect(screen.queryByAltText('sliders')).not.toBeInTheDocument();
+  });
+
+  it('should not render batch toggle icon when batchData is undefined', () => {
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
+    expect(screen.queryByAltText('sliders')).not.toBeInTheDocument();
+  });
+
+  it('should accept savedBatchExecutionId prop without crashing', () => {
+    const batchData = [
+      {
+        id: '1234',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1', '2'] }],
+          executions: [
+            { id: 'e1', parameters: [{ id: 'p1', value: '1' }] },
+            { id: 'e2', parameters: [{ id: 'p1', value: '2' }] },
+          ],
+        },
+      },
+    ];
+    expect(() =>
+      render(
+        <MapsFormItem
+          name="Test Item"
+          errors={[]}
+          record={layer as MapLayer}
+          actions={[]}
+          isReadOnly={false}
+          batchData={batchData}
+          savedBatchExecutionId="e2"
+        />,
+      ),
+    ).not.toThrow();
+  });
 });

@@ -6095,6 +6095,9 @@ paths:
                                 - DM
                                 - CM
                                 - MM
+                            batchExecutionId:
+                              type: string
+                              description: Selected batch execution ID for this layer
                             type:
                               type: string
                               enum:
@@ -6156,6 +6159,9 @@ paths:
                                 - DM
                                 - CM
                                 - MM
+                            batchExecutionId:
+                              type: string
+                              description: Selected batch execution ID for this layer
                             type:
                               type: string
                               enum:
@@ -6648,6 +6654,9 @@ paths:
                                 - DM
                                 - CM
                                 - MM
+                            batchExecutionId:
+                              type: string
+                              description: Selected batch execution ID for this layer
                             type:
                               type: string
                               enum:
@@ -6709,6 +6718,9 @@ paths:
                                 - DM
                                 - CM
                                 - MM
+                            batchExecutionId:
+                              type: string
+                              description: Selected batch execution ID for this layer
                             type:
                               type: string
                               enum:

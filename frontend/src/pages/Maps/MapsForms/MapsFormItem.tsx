@@ -67,6 +67,7 @@ export interface MapsFormItemProps {
   readonly actions: PVActionsMenuItem<{ id: string }>[];
   readonly isReadOnly: boolean;
   readonly batchData?: MapBatchData[];
+  readonly savedBatchExecutionId?: string;
 }
 
 function MapsFormItem({
@@ -81,6 +82,7 @@ function MapsFormItem({
   actions,
   isReadOnly,
   batchData,
+  savedBatchExecutionId,
 }: MapsFormItemProps): React.ReactElement {
   const { t } = useTranslation();
   const [isBatchOpen, setIsBatchOpen] = useState(false);
@@ -183,7 +185,10 @@ function MapsFormItem({
 
             {batchData && batchData.length > 0 && isBatchOpen && (
               <Box sx={{ marginTop: '16px', paddingRight: '16px', paddingLeft: '16px' }}>
-                <PVBatchGeneral batchData={batchData} />
+                <PVBatchGeneral
+                  batchData={batchData}
+                  savedBatchExecutionId={savedBatchExecutionId}
+                />
               </Box>
             )}
           </Box>

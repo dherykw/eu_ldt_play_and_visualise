@@ -17,6 +17,7 @@ import MapsFormItem, { MapsFormItemProps } from './MapsFormItem';
 interface SortableMapsFormItemProps extends MapsFormItemProps {
   readonly id: string;
   readonly batchData?: MapBatchData[];
+  readonly savedBatchExecutionId?: string;
 }
 
 function MapsSortableFormItem({ id, ...props }: SortableMapsFormItemProps): React.ReactElement {
@@ -61,6 +62,7 @@ function MapsSortableFormItem({ id, ...props }: SortableMapsFormItemProps): Reac
         actions={props.actions}
         isReadOnly={props.isReadOnly}
         batchData={props.batchData}
+        savedBatchExecutionId={props.savedBatchExecutionId}
       />
     </Box>
   );

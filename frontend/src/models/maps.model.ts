@@ -41,6 +41,7 @@ export interface LayerConfiguration extends LayerPlotsCommon {
   height: number;
   unit: string;
   color: string | FeatureColor;
+  batchExecutionId?: string;
 }
 
 export interface PlotConfiguration extends LayerPlotsCommon {

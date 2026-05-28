@@ -18,6 +18,7 @@ jest.mock('../../../../src/components/PVBatch/PVBatch', () => {
     parameters,
     onChange,
     disabled,
+    initialValues,
   }: {
     readonly parameters: {
       id: string;
@@ -28,9 +29,14 @@ jest.mock('../../../../src/components/PVBatch/PVBatch', () => {
     }[];
     readonly onChange?: (parameterId: string, value: string) => void;
     readonly disabled?: boolean;
+    readonly initialValues?: Record<string, string>;
   }) {
     return (
-      <div data-testid="pv-batch-mock" data-disabled={disabled ? 'true' : 'false'}>
+      <div
+        data-testid="pv-batch-mock"
+        data-disabled={disabled ? 'true' : 'false'}
+        data-initial-values={initialValues ? JSON.stringify(initialValues) : ''}
+      >
         {parameters.map((p) => (
           <button
             key={p.id}
@@ -194,5 +200,57 @@ describe('PVBatchGeneral', () => {
 
     const batchMock = screen.getByTestId('pv-batch-mock');
     expect(batchMock).toHaveAttribute('data-disabled', 'true');
+  });
+
+  describe('savedBatchExecutionId', () => {
+    it('initializes with saved execution parameter values when savedBatchExecutionId matches', () => {
+      renderWithProvider(
+        <PVBatchGeneral batchData={mockBatchData} savedBatchExecutionId="exec-2" />,
+      );
+      const batchMock = screen.getByTestId('pv-batch-mock');
+      const initialValues = JSON.parse(batchMock.getAttribute('data-initial-values') ?? '{}');
+      expect(initialValues).toEqual({ p1: '20', p2: '100' });
+    });
+
+    it('falls back to first parameter values when savedBatchExecutionId does not match', () => {
+      renderWithProvider(
+        <PVBatchGeneral batchData={mockBatchData} savedBatchExecutionId="non-existent-id" />,
+      );
+      const batchMock = screen.getByTestId('pv-batch-mock');
+      const initialValues = JSON.parse(batchMock.getAttribute('data-initial-values') ?? '{}');
+      expect(initialValues).toEqual({ p1: '10', p2: '100' });
+    });
+
+    it('uses first parameter values when savedBatchExecutionId is not provided', () => {
+      renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
+      const batchMock = screen.getByTestId('pv-batch-mock');
+      const initialValues = JSON.parse(batchMock.getAttribute('data-initial-values') ?? '{}');
+      expect(initialValues).toEqual({ p1: '10', p2: '100' });
+    });
+
+    it('passes initialValues to PVBatch for multiple batch entries', () => {
+      const multipleBatchData: MapBatchData[] = [
+        ...mockBatchData,
+        {
+          id: 'batch-2',
+          batch: {
+            parameters: [
+              { id: 'p3', name: 'Temp', type: 'number', unit: '°C', values: ['5', '15'] },
+            ],
+            executions: [{ id: 'exec-3', parameters: [{ id: 'p3', value: '15' }] }],
+          },
+        },
+      ];
+      renderWithProvider(
+        <PVBatchGeneral batchData={multipleBatchData} savedBatchExecutionId="exec-3" />,
+      );
+      const batchMocks = screen.getAllByTestId('pv-batch-mock');
+      // First batch: exec-3 doesn't exist in batch-1, so uses defaults
+      const initialValues1 = JSON.parse(batchMocks[0].getAttribute('data-initial-values') ?? '{}');
+      expect(initialValues1).toEqual({ p1: '10', p2: '100' });
+      // Second batch: exec-3 exists, uses its values
+      const initialValues2 = JSON.parse(batchMocks[1].getAttribute('data-initial-values') ?? '{}');
+      expect(initialValues2).toEqual({ p3: '15' });
+    });
   });
 });

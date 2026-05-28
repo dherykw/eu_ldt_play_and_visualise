@@ -60,6 +60,18 @@ jest.mock('../../../../../src/context/ActiveSessionContext', () => ({
   useActiveSession: jest.fn(),
 }));
 
+jest.mock('../../../../../src/components/PVBatchGeneral/BatchExecutionsContext', () => ({
+  useBatchExecutions: jest.fn(() => ({
+    selectedExecution: null,
+    setSelectedExecution: jest.fn(),
+    isBatchLoading: false,
+    setIsBatchLoading: jest.fn(),
+  })),
+  BatchExecutionsProvider: ({ children }: { readonly children: React.ReactNode }) => (
+    <>{children}</>
+  ),
+}));
+
 jest.mock('../../../../../src/pages/Maps/MapsForms/../hooks/useDependencyCheck', () => ({
   useDependencyCheck: jest.fn(),
 }));

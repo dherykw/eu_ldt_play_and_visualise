@@ -16,18 +16,27 @@ export interface PVBatchProps {
   readonly parameters: PVBatchParameter[];
   readonly onChange?: (parameterId: string, value: string) => void;
   readonly disabled?: boolean;
+  readonly initialValues?: Record<string, string>;
 }
 
 function PVBatchSlider({
   parameter,
   onChange,
   disabled,
+  initialValue,
 }: {
   readonly parameter: PVBatchParameter;
   readonly onChange?: (parameterId: string, value: string) => void;
   readonly disabled?: boolean;
+  readonly initialValue?: string;
 }): React.ReactElement {
-  const [index, setIndex] = useState(0);
+  const getInitialIndex = () => {
+    if (!initialValue) return 0;
+    const idx = parameter.values.indexOf(initialValue);
+    return idx >= 0 ? idx : 0;
+  };
+
+  const [index, setIndex] = useState(getInitialIndex);
 
   const theme = useTheme();
 
@@ -62,6 +71,7 @@ export default function PVBatch({
   parameters,
   onChange,
   disabled,
+  initialValues,
 }: PVBatchProps): React.ReactElement {
   return (
     <Box>
@@ -71,6 +81,7 @@ export default function PVBatch({
           parameter={parameter}
           onChange={onChange}
           disabled={disabled}
+          initialValue={initialValues?.[parameter.id]}
         />
       ))}
     </Box>

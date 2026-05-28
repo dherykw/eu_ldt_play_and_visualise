@@ -130,4 +130,60 @@ describe('PVBatch', () => {
     expect(slider1).not.toBeDisabled();
     expect(slider2).not.toBeDisabled();
   });
+
+  describe('initialValues prop', () => {
+    it('sets slider to the correct initial index when initialValues is provided', () => {
+      render(
+        <PVBatch
+          parameters={mockParameters}
+          onChange={mockOnChange}
+          initialValues={{ 'param-1': '20', 'param-2': '2' }}
+        />,
+      );
+      expect(screen.getByTestId('pv-batch-value-param-1')).toHaveTextContent('Temperature: 20 °C');
+      expect(screen.getByTestId('pv-batch-value-param-2')).toHaveTextContent('Pressure: 2 bar');
+    });
+
+    it('falls back to index 0 when initialValue is not found in parameter values', () => {
+      render(
+        <PVBatch
+          parameters={mockParameters}
+          onChange={mockOnChange}
+          initialValues={{ 'param-1': '999' }}
+        />,
+      );
+      expect(screen.getByTestId('pv-batch-value-param-1')).toHaveTextContent('Temperature: 10 °C');
+    });
+
+    it('falls back to index 0 when initialValues does not contain a parameter id', () => {
+      render(
+        <PVBatch
+          parameters={mockParameters}
+          onChange={mockOnChange}
+          initialValues={{ 'param-1': '30' }}
+        />,
+      );
+      expect(screen.getByTestId('pv-batch-value-param-1')).toHaveTextContent('Temperature: 30 °C');
+      expect(screen.getByTestId('pv-batch-value-param-2')).toHaveTextContent('Pressure: 1 bar');
+    });
+
+    it('sets correct slider input value when initialValues is provided', () => {
+      render(
+        <PVBatch
+          parameters={mockParameters}
+          onChange={mockOnChange}
+          initialValues={{ 'param-1': '30' }}
+        />,
+      );
+      const slider = screen.getByTestId('pv-batch-slider-param-1');
+      expect(slider).toHaveValue('2'); // '30' is at index 2
+    });
+
+    it('renders with default index 0 when initialValues is undefined', () => {
+      render(<PVBatch parameters={mockParameters} onChange={mockOnChange} />);
+      expect(screen.getByTestId('pv-batch-value-param-1')).toHaveTextContent('Temperature: 10 °C');
+      const slider = screen.getByTestId('pv-batch-slider-param-1');
+      expect(slider).toHaveValue('0');
+    });
+  });
 });

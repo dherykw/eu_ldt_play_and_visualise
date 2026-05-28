@@ -13,6 +13,7 @@ describe('PublishDialog', () => {
   it('opens with empty form ready to fill', () => {
     render(
       <PublishDialog
+        resourceType="maps"
         isOpen={true}
         isPublishing={false}
         publishError={null}
@@ -22,6 +23,7 @@ describe('PublishDialog', () => {
     );
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('domains.maps.publish')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('common.publish.placeholders.name')).toHaveValue('');
     expect(screen.getByRole('button', { name: 'common.publish.button' })).toBeInTheDocument();
   });
@@ -31,6 +33,7 @@ describe('PublishDialog', () => {
 
     render(
       <PublishDialog
+        resourceType="plots"
         isOpen={true}
         isPublishing={false}
         publishError={null}
@@ -38,6 +41,8 @@ describe('PublishDialog', () => {
         onClose={handleClose}
       />,
     );
+
+    expect(screen.getByText('domains.plots.publish')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
 
@@ -47,6 +52,7 @@ describe('PublishDialog', () => {
   it('connects submit button to form', () => {
     render(
       <PublishDialog
+        resourceType="instances"
         isOpen={true}
         isPublishing={false}
         publishError={null}
@@ -54,6 +60,8 @@ describe('PublishDialog', () => {
         onClose={jest.fn()}
       />,
     );
+
+    expect(screen.getByText('domains.instances.publish')).toBeInTheDocument();
 
     const submitButton = screen.getByRole('button', { name: 'common.publish.button' });
     expect(submitButton).toHaveAttribute('form', 'publish-form');
@@ -63,6 +71,7 @@ describe('PublishDialog', () => {
   it('shows publishing state with disabled button', () => {
     render(
       <PublishDialog
+        resourceType="plots"
         isOpen={true}
         isPublishing={true}
         publishError={null}
@@ -70,6 +79,8 @@ describe('PublishDialog', () => {
         onClose={jest.fn()}
       />,
     );
+
+    expect(screen.getByText('domains.plots.publish')).toBeInTheDocument();
 
     const button = screen.getByRole('button', { name: 'common.publish.publishing' });
     expect(button).toBeDisabled();
@@ -80,6 +91,7 @@ describe('PublishDialog', () => {
 
     render(
       <PublishDialog
+        resourceType="instances"
         isOpen={true}
         isPublishing={false}
         publishError={error}
@@ -89,12 +101,14 @@ describe('PublishDialog', () => {
     );
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('domains.instances.publish')).toBeInTheDocument();
     expect(screen.getByText('Network failure')).toBeInTheDocument();
   });
 
   it('opens pre-filled with existing resource data', () => {
     render(
       <PublishDialog
+        resourceType="plots"
         isOpen={true}
         isPublishing={false}
         publishError={null}
@@ -105,6 +119,7 @@ describe('PublishDialog', () => {
       />,
     );
 
+    expect(screen.getByText('domains.plots.publish')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('common.publish.placeholders.name')).toHaveValue(
       'Existing Map',
     );
@@ -116,6 +131,7 @@ describe('PublishDialog', () => {
   it('disables category field while loading', () => {
     render(
       <PublishDialog
+        resourceType="instances"
         isOpen={true}
         isPublishing={false}
         publishError={null}
@@ -125,6 +141,8 @@ describe('PublishDialog', () => {
       />,
     );
 
+    expect(screen.getByText('domains.instances.publish')).toBeInTheDocument();
+
     const categoryField = screen.getByPlaceholderText('common.publish.placeholders.categories');
     expect(categoryField).toHaveClass('Mui-disabled');
   });
@@ -132,6 +150,7 @@ describe('PublishDialog', () => {
   it('disables submit button when no categories available', () => {
     render(
       <PublishDialog
+        resourceType="maps"
         isOpen={true}
         isPublishing={false}
         publishError={null}
@@ -140,6 +159,8 @@ describe('PublishDialog', () => {
         categories={[]}
       />,
     );
+
+    expect(screen.getByText('domains.maps.publish')).toBeInTheDocument();
 
     const submitButton = screen.getByRole('button', { name: 'common.publish.button' });
     expect(submitButton).toBeDisabled();

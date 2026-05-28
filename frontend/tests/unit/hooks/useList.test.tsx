@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import '@testing-library/jest-dom';
-import { renderHook } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
 import useList from '../../../src/hooks/useList';
 import { CustomError } from '../../../src/services/api/IApiService';
@@ -193,9 +193,7 @@ describe('useList Hook', () => {
         result.current.setTrigger(Date.now());
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.data).toEqual(mockPaginatedResponse.data);
       expect(result.current.pagination).toEqual(mockPaginatedResponse.pagination);
@@ -226,9 +224,7 @@ describe('useList Hook', () => {
         result.current.setTrigger(Date.now());
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(mockApiService.getAll).toHaveBeenCalledWith('municipalities', {
         page: 1,
@@ -250,9 +246,11 @@ describe('useList Hook', () => {
         TOTAL_ITEMS,
       );
 
-      (mockApiService.getAll as jest.Mock)
-        .mockResolvedValueOnce(page1Response)
-        .mockResolvedValueOnce(page2Response);
+      (mockApiService.getAll as jest.Mock).mockImplementation((_endpoint, params) => {
+        if (params?.page === 1) return Promise.resolve(page1Response);
+        if (params?.page === 2) return Promise.resolve(page2Response);
+        return Promise.reject(new Error(`Unexpected page: ${params?.page}`));
+      });
 
       const { result } = renderHook(() =>
         useList<MockDataType>(mockApiService, 'municipalities', undefined, {
@@ -266,9 +264,7 @@ describe('useList Hook', () => {
         result.current.setTrigger(Date.now());
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.currentPage).toBe(1);
       expect(result.current.data).toEqual(page1Response.data);
@@ -277,9 +273,7 @@ describe('useList Hook', () => {
         result.current.handlePageChange?.(2);
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.currentPage).toBe(2);
       expect(result.current.data).toEqual(page2Response.data);
@@ -303,9 +297,11 @@ describe('useList Hook', () => {
         TOTAL_ITEMS,
       );
 
-      (mockApiService.getAll as jest.Mock)
-        .mockResolvedValueOnce(page1Size10Response)
-        .mockResolvedValueOnce(page1Size20Response);
+      (mockApiService.getAll as jest.Mock).mockImplementation((_endpoint, params) => {
+        if (params?.pageSize === DEFAULT_PAGE_SIZE) return Promise.resolve(page1Size10Response);
+        if (params?.pageSize === LARGE_PAGE_SIZE) return Promise.resolve(page1Size20Response);
+        return Promise.reject(new Error(`Unexpected pageSize: ${params?.pageSize}`));
+      });
 
       const { result } = renderHook(() =>
         useList<MockDataType>(mockApiService, 'municipalities', undefined, {
@@ -319,9 +315,7 @@ describe('useList Hook', () => {
         result.current.setTrigger(Date.now());
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.currentPageSize).toBe(DEFAULT_PAGE_SIZE);
 
@@ -329,9 +323,7 @@ describe('useList Hook', () => {
         result.current.handlePageSizeChange?.(LARGE_PAGE_SIZE);
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.currentPage).toBe(1);
       expect(result.current.currentPageSize).toBe(LARGE_PAGE_SIZE);
@@ -369,9 +361,7 @@ describe('useList Hook', () => {
         result.current.setTrigger(Date.now());
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(mockApiService.getAll).toHaveBeenCalledWith('municipalities', {
         filters,
@@ -401,9 +391,7 @@ describe('useList Hook', () => {
         result.current.setTrigger(Date.now());
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.pagination).toEqual({
         total: TOTAL_ITEMS,
@@ -427,9 +415,7 @@ describe('useList Hook', () => {
         result.current.setTrigger(Date.now());
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.data).toEqual(mockData);
       expect(result.current.pagination).toBeUndefined();
@@ -457,13 +443,21 @@ describe('useList Hook', () => {
         25,
       );
 
-      (mockApiService.getAll as jest.Mock)
-        .mockResolvedValueOnce(mockPaginatedResponse1)
-        .mockResolvedValueOnce(mockPaginatedResponse2)
-        .mockResolvedValueOnce(mockPaginatedResponse3);
-
       const initialFilters = [{ field: 'status', op: IFilterOperator.EQ, value: 'active' }];
       const updatedFilters = [{ field: 'status', op: IFilterOperator.EQ, value: 'inactive' }];
+
+      (mockApiService.getAll as jest.Mock).mockImplementation((_endpoint, params) => {
+        if (params?.page === 1 && params?.filters?.[0]?.value === 'active') {
+          return Promise.resolve(mockPaginatedResponse1);
+        }
+        if (params?.page === 2 && params?.filters?.[0]?.value === 'active') {
+          return Promise.resolve(mockPaginatedResponse2);
+        }
+        if (params?.page === 1 && params?.filters?.[0]?.value === 'inactive') {
+          return Promise.resolve(mockPaginatedResponse3);
+        }
+        return Promise.reject(new Error(`Unexpected params: ${JSON.stringify(params)}`));
+      });
 
       const { result, rerender } = renderHook(
         ({ filters }) =>
@@ -480,39 +474,25 @@ describe('useList Hook', () => {
         { initialProps: { filters: initialFilters } },
       );
 
-      // Initial load
       await act(async () => {
         result.current.setTrigger(Date.now());
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.currentPage).toBe(1);
 
-      // Navigate to page 2
       await act(async () => {
         result.current.handlePageChange?.(2);
       });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.currentPage).toBe(2);
 
-      // Change filters - should reset page to 1
       rerender({ filters: updatedFilters });
 
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
-
-      // Wait for the effect to complete
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.currentPage).toBe(1);
       expect(mockApiService.getAll).toHaveBeenLastCalledWith('municipalities', {

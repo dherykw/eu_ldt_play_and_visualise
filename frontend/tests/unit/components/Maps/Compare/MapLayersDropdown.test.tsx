@@ -9,6 +9,20 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import MapLayersDropdown from '../../../../../src/components/Maps/Compare/MapLayersDropdown';
 import type { LayerConfig } from '../../../../../src/components/Maps/maps.interfaces';
 
+jest.mock('../../../../../src/components/PVBatchGeneral/BatchExecutionsContext', () => ({
+  useBatchExecutions: () => ({
+    selectedExecution: null,
+    setSelectedExecution: jest.fn(),
+    isBatchLoading: false,
+    setIsBatchLoading: jest.fn(),
+  }),
+}));
+
+jest.mock('../../../../../src/components/PVBatchGeneral/PVBatchGeneral', () => ({
+  __esModule: true,
+  default: () => <div data-testid="pv-batch-general-mock" />,
+}));
+
 const mockSetLayers = jest.fn();
 
 const defaultLayers: LayerConfig[] = [
@@ -120,5 +134,74 @@ describe('MapLayersDropdown', () => {
     expect(secondNewState[0].configuration.visibility).toBe('true');
     // The second layer's visibility should now be 'true'
     expect(secondNewState[1].configuration.visibility).toBe('true');
+  });
+
+  it('does not show batch toggle icon when batchData is undefined', () => {
+    render(<MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} />);
+    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+    expect(screen.queryByTestId('batch-toggle-icon')).not.toBeInTheDocument();
+  });
+
+  it('does not show batch toggle icon when batchData is empty', () => {
+    render(<MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} batchData={[]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+    expect(screen.queryByTestId('batch-toggle-icon')).not.toBeInTheDocument();
+  });
+
+  it('shows batch toggle icon when batchData contains matching layer data', () => {
+    const batchData = [
+      {
+        id: 'layer1-id',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+    render(
+      <MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} batchData={batchData} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+    expect(screen.getByTestId('batch-toggle-icon')).toBeInTheDocument();
+  });
+
+  it('shows PVBatchGeneral when batch toggle icon is clicked', () => {
+    const batchData = [
+      {
+        id: 'layer1-id',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+    render(
+      <MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} batchData={batchData} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+    const batchToggle = screen.getByAltText('sliders').closest('button')!;
+    fireEvent.click(batchToggle);
+    expect(screen.getByTestId('pv-batch-general-mock')).toBeInTheDocument();
+  });
+
+  it('hides PVBatchGeneral when batch toggle icon is clicked twice', () => {
+    const batchData = [
+      {
+        id: 'layer1-id',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+    render(
+      <MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} batchData={batchData} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+    const batchToggle = screen.getByAltText('sliders').closest('button')!;
+    fireEvent.click(batchToggle);
+    expect(screen.getByTestId('pv-batch-general-mock')).toBeInTheDocument();
+    fireEvent.click(batchToggle);
+    expect(screen.queryByTestId('pv-batch-general-mock')).not.toBeInTheDocument();
   });
 });

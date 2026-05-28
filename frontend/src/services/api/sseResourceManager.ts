@@ -88,6 +88,10 @@ export class SseResourceManager {
     this.createConnectionForResource(resourceId, callbacks, bid);
   }
 
+  public hasConnection(resourceId: string): boolean {
+    return this.activeConnections.has(resourceId);
+  }
+
   private createConnectionForResource(
     resourceId: string,
     callbacks: SseCallbacks,

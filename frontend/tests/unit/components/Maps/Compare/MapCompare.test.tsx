@@ -9,12 +9,32 @@
 import { render } from '@testing-library/react';
 import MapCompare from '../../../../../src/components/Maps/Compare/MapCompare';
 import MapCompareOne from '../../../../../src/components/Maps/Compare/MapCompareOne';
+import { IApiService } from '../../../../../src/services/api';
+
+jest.mock('../../../../../src/components/PVBatchGeneral/BatchExecutionsContext', () => ({
+  useBatchExecutions: () => ({
+    selectedExecution: null,
+    setSelectedExecution: jest.fn(),
+    isBatchLoading: false,
+    setIsBatchLoading: jest.fn(),
+  }),
+}));
 
 jest.mock('../../../../../src/components/Maps/Compare/MapCompareOne');
 
 const MockedMapCompareOne = MapCompareOne as unknown as jest.Mock;
 
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+  subscribeToSse: jest.fn(),
+};
+
 const defaultProps = {
+  apiService: mockApiService,
   sources: [],
   layers: [],
   interactiveLayers: ['layer1'],
@@ -33,6 +53,7 @@ describe('MapCompare', () => {
   it('should render two MapCompareOne components', () => {
     render(
       <MapCompare
+        apiService={defaultProps.apiService}
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
@@ -49,6 +70,7 @@ describe('MapCompare', () => {
   it('should pass all required props and undefined for optional props to both children', () => {
     render(
       <MapCompare
+        apiService={defaultProps.apiService}
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
@@ -66,6 +88,8 @@ describe('MapCompare', () => {
       mapStyleData: undefined,
       onFeatureClick: undefined,
       onLayersChange: expect.any(Function),
+      batchData: undefined,
+      savedBatchExecutionId: undefined,
     };
 
     const expectedPropsSecond = {
@@ -75,6 +99,8 @@ describe('MapCompare', () => {
       maxPitch: undefined,
       onFeatureClick: undefined,
       onLayersChange: expect.any(Function),
+      batchData: undefined,
+      savedBatchExecutionId: undefined,
     };
 
     expect(MockedMapCompareOne.mock.calls[0][0]).toEqual(expectedPropsFirst);
@@ -90,6 +116,7 @@ describe('MapCompare', () => {
 
     render(
       <MapCompare
+        apiService={defaultProps.apiService}
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         interactiveLayers={defaultProps.interactiveLayers}
@@ -107,12 +134,16 @@ describe('MapCompare', () => {
       ...defaultProps,
       ...optionalProps,
       style: { ...defaultProps.style, borderBottomLeftRadius: '8px' },
+      batchData: undefined,
+      savedBatchExecutionId: undefined,
     };
 
     const expectedPropsSecond = {
       ...defaultProps,
       ...optionalProps,
       style: { ...defaultProps.style, borderBottomRightRadius: '8px' },
+      batchData: undefined,
+      savedBatchExecutionId: undefined,
     };
 
     expect(MockedMapCompareOne.mock.calls[0][0]).toEqual(expectedPropsFirst);
@@ -122,6 +153,7 @@ describe('MapCompare', () => {
   it('should pass optional props as undefined if they are not provided', () => {
     render(
       <MapCompare
+        apiService={defaultProps.apiService}
         sources={defaultProps.sources}
         layers={defaultProps.layers}
         // @ts-expect-error Testing undefined case
@@ -136,5 +168,54 @@ describe('MapCompare', () => {
     expect(receivedProps.mapStyleData).toBeUndefined();
     expect(receivedProps.maxPitch).toBeUndefined();
     expect(receivedProps.onFeatureClick).toBeUndefined();
+  });
+
+  it('should pass batchData to both MapCompareOne children', () => {
+    const batchData = [
+      {
+        id: 'layer1',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+
+    render(
+      <MapCompare
+        apiService={defaultProps.apiService}
+        sources={defaultProps.sources}
+        layers={defaultProps.layers}
+        interactiveLayers={defaultProps.interactiveLayers}
+        style={defaultProps.style}
+        onMapError={defaultProps.onMapError}
+        isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
+        batchData={batchData}
+      />,
+    );
+
+    expect(MockedMapCompareOne.mock.calls[0][0].batchData).toEqual(batchData);
+    expect(MockedMapCompareOne.mock.calls[1][0].batchData).toEqual(batchData);
+  });
+
+  it('should pass savedBatchExecutionId as undefined when no selectedExecution', () => {
+    render(
+      <MapCompare
+        apiService={defaultProps.apiService}
+        sources={defaultProps.sources}
+        layers={defaultProps.layers}
+        interactiveLayers={defaultProps.interactiveLayers}
+        style={defaultProps.style}
+        onMapError={defaultProps.onMapError}
+        isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
+      />,
+    );
+
+    expect(MockedMapCompareOne.mock.calls[0][0].savedBatchExecutionId).toBeUndefined();
+    expect(MockedMapCompareOne.mock.calls[1][0].savedBatchExecutionId).toBeUndefined();
   });
 });

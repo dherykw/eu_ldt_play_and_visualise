@@ -532,6 +532,45 @@ const endpoints = [
     methods: ['GET'],
     expectedMessages: ALL_UNDEFINED,
   },
+  {
+    name: 'Publish map to Marketplace',
+    path: '/maps/:mapId/publish',
+    methods: ['POST'],
+    data: {
+      name: TEST_NAME,
+      description: TEST_DESCRIPTION,
+      categories: ['test'],
+      licence: 'EUPL-1.2',
+    },
+    expectedMessages: ALL_UNDEFINED,
+  },
+  {
+    name: 'Publish plot to Marketplace',
+    path: '/plots/:plotId/publish',
+    methods: ['POST'],
+    data: {
+      name: TEST_NAME,
+      description: TEST_DESCRIPTION,
+      categories: ['test'],
+      licence: 'EUPL-1.2',
+    },
+    expectedMessages: ALL_UNDEFINED,
+  },
+  {
+    name: 'Publish report instance to Marketplace',
+    path: '/instances/:instanceId/publish',
+    methods: ['POST'],
+    data: {
+      name: TEST_NAME,
+      description: TEST_DESCRIPTION,
+      categories: ['test'],
+      licence: 'EUPL-1.2',
+    },
+    expectedMessages: {
+      ...ALL_UNDEFINED,
+      'with non-existent UUID': { POST: 'Instance not found' },
+    },
+  },
 ];
 
 async function getById(endpoint: string, id: string) {

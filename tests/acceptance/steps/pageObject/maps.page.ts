@@ -83,7 +83,7 @@ export class MapsPage extends CommonPage {
         this.mapCompareLocator = this.page.getByTestId('map-compare-one')
         this.layerPlotButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
         this.mapButtonLocator = this.mapVisualisationForm.getByTestId('map-information-button')
-        this.interactiveSwitchLocator = this.page.getByRole('checkbox', {name: UI.INTERACTIVE_LABEL})
+        this.interactiveSwitchLocator = this.page.getByRole('switch', {name: UI.INTERACTIVE_LABEL})
         this.colorBox = this.page.getByTestId('layer-color-configuration')
     }
 
@@ -199,7 +199,7 @@ export class MapsPage extends CommonPage {
                     await this.mapItemsListLayersLocator.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).press('Tab');
                 }
             } else {
-                await this.page.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).fill(layerData['DataLayers']);
+                await this.page.getByRole('combobox', {name: UI.DATALAYERS_LABEL}).first().fill(layerData['DataLayers']);
                 await this.page.getByRole('option', {name: layerData['DataLayers'], exact: true}).click();
             }
         }
@@ -430,7 +430,7 @@ export class MapsPage extends CommonPage {
         await this.page.addStyleTag({
             content: `${mapTrackingSelector} { display: none !important; }`
       });
-  
+
         await expect(this.mapCompareLocator).toHaveCount(2)
         await this.waitForZoomToNotChange()
         await this.waitForZoomToNotChange(1)

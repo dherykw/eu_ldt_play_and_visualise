@@ -7,6 +7,12 @@ COPY package.json package-lock.json ./
 COPY frontend/package*.json ./frontend/
 COPY shared/package*.json ./shared/
 RUN npm ci --workspace=frontend --workspace=shared
+RUN ARCH="$(uname -m)" && \
+    if [ "$ARCH" = "aarch64" ]; then \
+      npm install --no-save @rollup/rollup-linux-arm64-musl; \
+    else \
+      npm install --no-save @rollup/rollup-linux-x64-musl; \
+    fi
 RUN npx update-browserslist-db@latest
 
 COPY shared/tsconfig.json ./shared/

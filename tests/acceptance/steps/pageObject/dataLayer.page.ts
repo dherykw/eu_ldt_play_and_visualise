@@ -39,12 +39,12 @@ export class DataLayerPage extends CommonPage {
                 ).catch(() => {});
             }
         }
-        
+
         if (data['Data Layer Type'] !== undefined) {
             await this.page.getByRole('combobox', {name: UI.TYPE_LABEL}).click();
             await this.page.getByRole('option', {name: data['Data Layer Type']}).click();
         }
-        
+
         if (data['Data Source'] !== undefined) {
             await this.page.getByRole('combobox', {name: UI.DATA_SOURCE_LABEL}).click();
             if (data['Data Source'] === '') {
@@ -59,7 +59,7 @@ export class DataLayerPage extends CommonPage {
                 await this.page.getByRole('option', {name: data['Data Source'], exact: true}).click();
             }
         }
-        
+
         if (data['Interval'] !== undefined && data['Interval'] !== '') {
             await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).fill(data['Interval']);
         } else {

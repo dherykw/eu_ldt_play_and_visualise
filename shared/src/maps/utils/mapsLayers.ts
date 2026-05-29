@@ -36,6 +36,14 @@ const DEFAULT_OPACITY = 1;
 const DEFAULT_LINE_WIDTH = 2;
 const DEFAULT_CIRCLE_RADIUS = 5;
 
+export const getSourceKey = (layer: MapLayersPlots): string => {
+  const sourceKey = layer.configuration?.batchExecutionId
+    ? `${layer.id}::${layer.configuration.batchExecutionId}`
+    : layer.id;
+
+  return sourceKey;
+};
+
 export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
   const layerMap = new Map<string, MapLayersPlots>();
   const inDegree = new Map<string, number>();
@@ -115,13 +123,14 @@ const getBeforeId = (value: string | undefined | null): string | undefined => {
 
 export const mapFillLayerProps = (
   layer: MapLayersPlots,
+  sourceKey: string,
 ): { layer: Layer; beforeId?: string } => {
   const { configuration } = layer;
   const result = {
     layer: {
       id: layer.configuration.key,
       type: "fill",
-      source: layer.id,
+      source: sourceKey,
       paint: {
         "fill-color": [
           "get",
@@ -138,13 +147,16 @@ export const mapFillLayerProps = (
   return result;
 };
 
-export const mapLineLayerProps = (layer: MapLayersPlots): MappedLayerData => {
+export const mapLineLayerProps = (
+  layer: MapLayersPlots,
+  sourceKey: string,
+): MappedLayerData => {
   const { configuration } = layer;
   const result = {
     layer: {
       id: layer.configuration.key,
       type: "line",
-      source: layer.id,
+      source: sourceKey,
       paint: {
         "line-color": [
           "get",
@@ -168,13 +180,16 @@ export const mapLineLayerProps = (layer: MapLayersPlots): MappedLayerData => {
   return result;
 };
 
-export const mapSymbolLayerProps = (layer: MapLayersPlots): MappedLayerData => {
+export const mapSymbolLayerProps = (
+  layer: MapLayersPlots,
+  sourceKey: string,
+): MappedLayerData => {
   const { configuration } = layer;
   const result = {
     layer: {
       id: layer.configuration.key,
       type: "symbol",
-      source: layer.id,
+      source: sourceKey,
       paint: {
         "text-opacity": getOpacity(configuration.opacity),
         "text-halo-color": "#FFFFFF",
@@ -203,7 +218,10 @@ export const mapSymbolLayerProps = (layer: MapLayersPlots): MappedLayerData => {
   return result;
 };
 
-export const mapCircleLayerProps = (layer: MapLayersPlots): MappedLayerData => {
+export const mapCircleLayerProps = (
+  layer: MapLayersPlots,
+  sourceKey: string,
+): MappedLayerData => {
   const { configuration } = layer;
   const circleRadiusExpression: Expression = [
     "interpolate",
@@ -220,7 +238,7 @@ export const mapCircleLayerProps = (layer: MapLayersPlots): MappedLayerData => {
     layer: {
       id: layer.configuration.key,
       type: "circle",
-      source: layer.id,
+      source: sourceKey,
       paint: {
         "circle-color": [
           "get",
@@ -238,13 +256,16 @@ export const mapCircleLayerProps = (layer: MapLayersPlots): MappedLayerData => {
   return result;
 };
 
-export const mapRasterLayerProps = (layer: MapLayersPlots): MappedLayerData => {
+export const mapRasterLayerProps = (
+  layer: MapLayersPlots,
+  sourceKey: string,
+): MappedLayerData => {
   const { configuration } = layer;
   const result = {
     layer: {
       id: layer.configuration.key,
       type: "raster",
-      source: layer.id,
+      source: sourceKey,
       paint: {
         "raster-opacity": getOpacity(configuration.opacity),
       },
@@ -268,6 +289,7 @@ const conversionFactors: Record<LengthUnit, number> = {
 
 export const mapFillExtrusionLayerProps = (
   layer: MapLayersPlots,
+  sourceKey: string,
 ): MappedLayerData => {
   const { configuration } = layer;
   const unit = configuration.unit.toUpperCase() as LengthUnit;
@@ -291,7 +313,7 @@ export const mapFillExtrusionLayerProps = (
     layer: {
       id: layer.configuration.key,
       type: "fill-extrusion",
-      source: layer.id,
+      source: sourceKey,
       paint: {
         "fill-extrusion-opacity": getOpacity(configuration.opacity),
         "fill-extrusion-color": ["get", `pv-color-${layer.configuration.type}`],
@@ -308,7 +330,7 @@ export const mapFillExtrusionLayerProps = (
 };
 
 const layerMappers: {
-  [key: string]: (layer: MapLayersPlots) => MappedLayerData;
+  [key: string]: (layer: MapLayersPlots, sourceKey: string) => MappedLayerData;
 } = {
   fill: mapFillLayerProps,
   line: mapLineLayerProps,
@@ -320,29 +342,30 @@ const layerMappers: {
 
 export const mapLayerConfigToLayerProps = (
   layer: MapLayersPlots,
+  sourceKey: string,
 ): MappedLayerData => {
   const layersWithoutSource = ["background", "custom"];
-  const { configuration, id } = layer;
+  const { configuration } = layer;
 
   if (layersWithoutSource.includes(configuration.type)) {
     return {
       layer: {
         id: configuration.key,
         type: configuration.type,
-      } as Layer,
+      },
     };
   }
 
   const mapper = layerMappers[configuration.type];
   if (mapper) {
-    return mapper(layer);
+    return mapper(layer, sourceKey);
   }
 
   return {
     layer: {
       id: configuration.key,
       type: configuration.type,
-      source: id,
-    } as Layer,
+      source: sourceKey,
+    },
   };
 };

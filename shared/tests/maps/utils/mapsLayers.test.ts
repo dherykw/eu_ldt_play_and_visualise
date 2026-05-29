@@ -17,7 +17,34 @@ import {
   mapFillExtrusionLayerProps,
   mapLayerConfigToLayerProps,
   MapLayersPlots,
+  getSourceKey,
 } from "../../../src/maps/utils/mapsLayers.js";
+
+describe("getSourceKey", () => {
+  it("should return composite key when batchExecutionId is present", () => {
+    const layer: MapLayersPlots = {
+      id: "ABC",
+      configuration: { key: "visual1", batchExecutionId: "batch1" },
+    };
+    expect(getSourceKey(layer)).toBe("ABC::batch1");
+  });
+
+  it("should return only id when batchExecutionId is not present", () => {
+    const layer: MapLayersPlots = {
+      id: "ABC",
+      configuration: { key: "visual1" },
+    };
+    expect(getSourceKey(layer)).toBe("ABC");
+  });
+
+  it("should return only id when batchExecutionId is undefined", () => {
+    const layer: MapLayersPlots = {
+      id: "XYZ",
+      configuration: { key: "visual2" },
+    };
+    expect(getSourceKey(layer)).toBe("XYZ");
+  });
+});
 
 describe("sortLayers", () => {
   it("should correctly sort a simple dependency chain", () => {
@@ -165,7 +192,7 @@ describe("Layer Prop Mappers", () => {
 
   describe("mapFillLayerProps", () => {
     it("should map a complete fill layer configuration", () => {
-      const result = mapFillLayerProps(baseLayerConfig);
+      const result = mapFillLayerProps(baseLayerConfig, baseLayerConfig.id);
       expect(result.layer.type).toBe("fill");
       expect(result.layer.id).toBe("layer-abc");
       expect(result.layer.source).toBe("source-123");
@@ -182,7 +209,7 @@ describe("Layer Prop Mappers", () => {
         id: "source-123",
         configuration: { key: "layer-abc", type: "fill", name: "Test" },
       };
-      const result = mapFillLayerProps(minimalLayer);
+      const result = mapFillLayerProps(minimalLayer, minimalLayer.id);
       expect(result.layer.layout).toEqual({ visibility: "none" });
       expect(result.layer.paint).toEqual({
         "fill-color": ["get", "pv-color-fill"],
@@ -203,7 +230,7 @@ describe("Layer Prop Mappers", () => {
           lineJoin: "round",
         },
       };
-      const result = mapLineLayerProps(lineLayer);
+      const result = mapLineLayerProps(lineLayer, lineLayer.id);
       expect(result.layer.type).toBe("line");
       expect(result.layer.paint).toEqual({
         "line-color": ["get", "pv-color-line"],
@@ -226,7 +253,7 @@ describe("Layer Prop Mappers", () => {
           mapFonts: "Arial Unicode MS Regular",
         },
       };
-      const result = mapSymbolLayerProps(symbolLayer);
+      const result = mapSymbolLayerProps(symbolLayer, symbolLayer.id);
       expect(result.layer.type).toBe("symbol");
       expect(result.layer.layout).toEqual(
         expect.objectContaining({
@@ -251,7 +278,7 @@ describe("Layer Prop Mappers", () => {
           radius: "10",
         },
       };
-      const result = mapCircleLayerProps(circleLayer);
+      const result = mapCircleLayerProps(circleLayer, circleLayer.id);
       const paintProps = result.layer.paint as CirclePaint;
       expect(result.layer.type).toBe("circle");
       expect(paintProps["circle-radius"]).toBeInstanceOf(Array);
@@ -261,7 +288,7 @@ describe("Layer Prop Mappers", () => {
 
   describe("mapRasterLayerProps", () => {
     it("should map a raster layer configuration", () => {
-      const result = mapRasterLayerProps(baseLayerConfig);
+      const result = mapRasterLayerProps(baseLayerConfig, baseLayerConfig.id);
       expect(result.layer.type).toBe("raster");
       expect(result.layer.paint).toEqual({ "raster-opacity": 0.5 });
     });
@@ -284,7 +311,10 @@ describe("Layer Prop Mappers", () => {
         },
       };
 
-      const result = mapFillExtrusionLayerProps(extrusionLayer);
+      const result = mapFillExtrusionLayerProps(
+        extrusionLayer,
+        extrusionLayer.id,
+      );
       expect(result.layer.type).toBe("fill-extrusion");
       expect(result.layer.id).toBe("extrusion-layer-key");
       expect(result.layer.source).toBe("extrusion-source-id");
@@ -312,7 +342,10 @@ describe("Layer Prop Mappers", () => {
         },
       };
 
-      const result = mapFillExtrusionLayerProps(extrusionLayer);
+      const result = mapFillExtrusionLayerProps(
+        extrusionLayer,
+        extrusionLayer.id,
+      );
       expect(result.layer.paint).toEqual({
         "fill-extrusion-color": ["get", "pv-color-fill-extrusion"],
         "fill-extrusion-opacity": 1,
@@ -333,7 +366,10 @@ describe("Layer Prop Mappers", () => {
         },
       };
 
-      const result = mapFillExtrusionLayerProps(extrusionLayer);
+      const result = mapFillExtrusionLayerProps(
+        extrusionLayer,
+        extrusionLayer.id,
+      );
       expect(result.layer.layout).toEqual({ visibility: "visible" });
       expect(result.layer.paint).toEqual({
         "fill-extrusion-color": ["get", "pv-color-fill-extrusion"],
@@ -357,7 +393,10 @@ describe("Layer Prop Mappers", () => {
         },
       };
 
-      const result = mapFillExtrusionLayerProps(extrusionLayer);
+      const result = mapFillExtrusionLayerProps(
+        extrusionLayer,
+        extrusionLayer.id,
+      );
       expect(result.layer.paint).toEqual({
         "fill-extrusion-color": ["get", "pv-color-fill-extrusion"],
         "fill-extrusion-opacity": 0.85,
@@ -383,7 +422,7 @@ describe("mapLayerConfigToLayerProps", () => {
           }),
         },
       };
-      const result = mapLayerConfigToLayerProps(layer);
+      const result = mapLayerConfigToLayerProps(layer, layer.id);
       expect(result.layer.type).toBe(type);
       expect(result.layer.id).toBe("layer-1");
     },
@@ -394,7 +433,7 @@ describe("mapLayerConfigToLayerProps", () => {
       id: "source-1",
       configuration: { key: "bg-layer", type: "background", name: "BG" },
     };
-    const result = mapLayerConfigToLayerProps(layer);
+    const result = mapLayerConfigToLayerProps(layer, layer.id);
     expect(result.layer.type).toBe("background");
     expect(result.layer.id).toBe("bg-layer");
     expect(result.layer).not.toHaveProperty("source");
@@ -409,7 +448,7 @@ describe("mapLayerConfigToLayerProps", () => {
         name: "Future",
       },
     };
-    const result = mapLayerConfigToLayerProps(layer);
+    const result = mapLayerConfigToLayerProps(layer, layer.id);
     expect(result.layer.type).toBe("some-future-type");
     expect(result.layer.source).toBe("source-1");
   });

@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buildErrorMessage } from '../crud/crud.utils';
 import { MapLayer } from '../models/maps.model';
+import { SelectedExecution } from '../components/PVBatchGeneral/BatchExecutionsContext';
 import { CustomError, IApiService } from '../services/api/IApiService';
 import { applyResolutionMultiplier, calculateBaseDimensions } from '../utils/mapExportUtils';
 import {
@@ -22,6 +23,7 @@ export interface UseMapExportParams {
   mapId?: string;
   apiService: IApiService;
   getVisibleLayers: () => MapLayer[];
+  selectedExecution: SelectedExecution | null;
 }
 
 export interface UseMapExportReturn {
@@ -40,6 +42,7 @@ export function useMapExport({
   mapId,
   apiService,
   getVisibleLayers,
+  selectedExecution,
 }: UseMapExportParams): UseMapExportReturn {
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState<CustomError | null>(null);
@@ -51,7 +54,15 @@ export function useMapExport({
       (layer): layer is MapLayer & { layerId: string } =>
         String(layer.configuration.visibility) === 'true' && layer.layerId !== undefined,
     )
-    .map((layer) => layer.layerId);
+    .map((layer) => {
+      const currentBatchId =
+        selectedExecution?.layerId === layer.id
+          ? selectedExecution?.executionId
+          : layer.configuration?.batchExecutionId;
+
+      const sourceKey = currentBatchId ? `${layer.layerId}::${currentBatchId}` : layer.layerId;
+      return sourceKey;
+    });
 
   const handleExportSubmit = async (data: MapsExportFormData) => {
     setIsExporting(true);

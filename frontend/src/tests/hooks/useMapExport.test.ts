@@ -76,6 +76,7 @@ describe('useMapExport', () => {
         mapId: mockMapId,
         apiService: mockApiService,
         getVisibleLayers: mockGetVisibleLayers,
+        selectedExecution: null,
         ...params,
       }),
     );
@@ -122,6 +123,51 @@ describe('useMapExport', () => {
       const { result } = renderUseMapExport();
 
       expect(result.current.onlyLayers).toEqual(['layer-1', 'layer-3']);
+    });
+
+    it('should include batchExecutionId from layer configuration when present', () => {
+      const mockLayers: MapLayer[] = [
+        {
+          id: 'layer-id-1',
+          layerId: 'data-layer-1',
+          configuration: { visibility: true, batchExecutionId: 'batch-123' },
+        } as MapLayer,
+        {
+          id: 'layer-id-2',
+          layerId: 'data-layer-2',
+          configuration: { visibility: true },
+        } as MapLayer,
+      ];
+      mockGetVisibleLayers.mockReturnValue(mockLayers);
+
+      const { result } = renderUseMapExport();
+
+      expect(result.current.onlyLayers).toEqual(['data-layer-1::batch-123', 'data-layer-2']);
+    });
+
+    it('should use selectedExecution batchId over layer configuration when provided', () => {
+      const mockLayers: MapLayer[] = [
+        {
+          id: 'layer-id-1',
+          layerId: 'data-layer-1',
+          configuration: { visibility: true, batchExecutionId: 'batch-old' },
+        } as MapLayer,
+        {
+          id: 'layer-id-2',
+          layerId: 'data-layer-2',
+          configuration: { visibility: true, batchExecutionId: 'batch-456' },
+        } as MapLayer,
+      ];
+      mockGetVisibleLayers.mockReturnValue(mockLayers);
+
+      const { result } = renderUseMapExport({
+        selectedExecution: { layerId: 'layer-id-1', executionId: 'batch-new' },
+      });
+
+      expect(result.current.onlyLayers).toEqual([
+        'data-layer-1::batch-new',
+        'data-layer-2::batch-456',
+      ]);
     });
   });
 

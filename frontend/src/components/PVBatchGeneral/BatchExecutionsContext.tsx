@@ -19,7 +19,7 @@ interface BatchExecutionsContextType {
 const BatchExecutionsContext = createContext<BatchExecutionsContextType | undefined>(undefined);
 
 export function BatchExecutionsProvider({ children }: { readonly children: React.ReactNode }) {
-  const [selectedExecutions, setSelectedExecutionsState] = useState<SelectedExecutions>({});
+  const [selectedExecutions, setSelectedExecutions] = useState<SelectedExecutions>({});
   const [isBatchLoading, setIsBatchLoading] = useState(false);
 
   const selectedExecution = useMemo(() => {
@@ -31,17 +31,13 @@ export function BatchExecutionsProvider({ children }: { readonly children: React
 
   const setSelectedExecution = useCallback((execution: SelectedExecution | null) => {
     if (!execution) {
-      setSelectedExecutionsState({});
+      setSelectedExecutions({});
     } else {
-      setSelectedExecutionsState((prev) => ({
+      setSelectedExecutions((prev) => ({
         ...prev,
         [execution.layerId]: execution.executionId,
       }));
     }
-  }, []);
-
-  const setSelectedExecutions = useCallback((executions: SelectedExecutions) => {
-    setSelectedExecutionsState(executions);
   }, []);
 
   const value = useMemo(
@@ -53,13 +49,7 @@ export function BatchExecutionsProvider({ children }: { readonly children: React
       isBatchLoading,
       setIsBatchLoading,
     }),
-    [
-      selectedExecution,
-      selectedExecutions,
-      setSelectedExecution,
-      setSelectedExecutions,
-      isBatchLoading,
-    ],
+    [selectedExecution, selectedExecutions, setSelectedExecution, isBatchLoading],
   );
 
   return (

@@ -15,6 +15,52 @@ export interface LayerBid {
 
 export type LayerBids = Record<string, string>;
 
+function groupIdsByExecution(ids: string[], bids: LayerBids): Map<string, string[]> {
+  const byExecution = new Map<string, string[]>();
+  for (const id of ids) {
+    const execId = bids[id];
+    const group = byExecution.get(execId) ?? [];
+    group.push(id);
+    byExecution.set(execId, group);
+  }
+  return byExecution;
+}
+
+function fetchNewIds(
+  newIds: string[],
+  currentBids: LayerBids | undefined,
+  callbacks: SseCallbacks,
+  manager: SseResourceManager,
+) {
+  const idsWithBid = currentBids ? newIds.filter((id) => id in currentBids) : [];
+  const idsWithoutBid = currentBids ? newIds.filter((id) => !(id in currentBids)) : newIds;
+
+  if (idsWithoutBid.length > 0) {
+    manager.startFetching(idsWithoutBid, callbacks);
+  }
+  if (idsWithBid.length > 0 && currentBids) {
+    const byExecution = groupIdsByExecution(idsWithBid, currentBids);
+    for (const [execId, ids] of byExecution) {
+      manager.startFetching(ids, callbacks, execId);
+    }
+  }
+}
+
+function updateExistingBids(
+  existingIds: string[],
+  currentBids: LayerBids,
+  manager: SseResourceManager,
+): string[] {
+  const updatedIds: string[] = [];
+  const targetIds = existingIds.filter((id) => id in currentBids);
+  for (const targetId of targetIds) {
+    if (manager.updateResourceBid(targetId, currentBids[targetId])) {
+      updatedIds.push(targetId);
+    }
+  }
+  return updatedIds;
+}
+
 export interface UseSseResourcesResult {
   resources: SseResource[];
   errors: MapError[];
@@ -101,38 +147,17 @@ export const useSseResources = (
         onComplete: handleResourceComplete,
       };
 
-      const idsWithBid = currentBids ? newIds.filter((id) => id in currentBids) : [];
-      const idsWithoutBid = currentBids ? newIds.filter((id) => !(id in currentBids)) : newIds;
-
-      if (idsWithoutBid.length > 0) {
-        manager.startFetching(idsWithoutBid, callbacks);
-      }
-      if (idsWithBid.length > 0 && currentBids) {
-        // Group by executionId to batch calls with the same bid
-        const byExecution = new Map<string, string[]>();
-        for (const id of idsWithBid) {
-          const execId = currentBids[id];
-          const group = byExecution.get(execId) ?? [];
-          group.push(id);
-          byExecution.set(execId, group);
-        }
-        for (const [execId, ids] of byExecution) {
-          manager.startFetching(ids, callbacks, execId);
-        }
-      }
+      fetchNewIds(newIds, currentBids, callbacks, manager);
     }
 
     if (existingIds.length > 0 && currentBids) {
-      const targetIds = existingIds.filter((id) => id in currentBids);
-      for (const targetId of targetIds) {
-        const didUpdate = manager.updateResourceBid(targetId, currentBids[targetId]);
-        if (didUpdate) {
-          setLoadingIds((prev) => {
-            const updated = new Set(prev);
-            updated.add(targetId);
-            return updated;
-          });
-        }
+      const updatedIds = updateExistingBids(existingIds, currentBids, manager);
+      if (updatedIds.length > 0) {
+        setLoadingIds((prev) => {
+          const updated = new Set(prev);
+          updatedIds.forEach((id) => updated.add(id));
+          return updated;
+        });
       }
     }
   }, [

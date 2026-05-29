@@ -487,4 +487,79 @@ describe('useMapData', () => {
 
     expect(result.current.batchData).toEqual([]);
   });
+
+  it('should return both standard and bid-specific sources with batch layers', async () => {
+    const mapId = 'mapWithBid';
+    const layerId = 'targetLayer';
+    const otherLayerId = 'otherLayer';
+    const executionId = 'exec-123';
+
+    const mockMapDataResponse: MapDataResponse = {
+      layers: [{ id: layerId }, { id: otherLayerId }],
+    };
+
+    const mockLayerData = { type: 'FeatureCollection', features: [{ type: 'Feature' }] };
+    const mockOtherLayerData = { type: 'FeatureCollection', features: [{ type: 'Feature' }] };
+
+    type SseHandler = {
+      onMessage: (event: MessageEvent) => void;
+      onError: (event: Event) => void;
+    };
+    const sseHandlers: Record<string, SseHandler> = {};
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation(
+      (resourceName, onMessage, onError) => {
+        sseHandlers[resourceName] = { onMessage, onError };
+        return { close: jest.fn() };
+      },
+    );
+
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockMapDataResponse);
+
+    const bid = { layerId, executionId };
+    const { result } = renderHook(() => useMapData(mockApiService, mapId, [], bid));
+
+    await waitFor(() => {
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${otherLayerId}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layerId}/updateLayer?type=geo&bid=${executionId}`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo&bid=${executionId}`].onMessage({
+        data: JSON.stringify({ data: mockLayerData, attribution: 'Attr1' }),
+      } as MessageEvent);
+
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo&bid=${executionId}`].onMessage({
+        data: JSON.stringify({ message: 'done' }),
+      } as MessageEvent);
+
+      sseHandlers[`dataLayers/${otherLayerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ data: mockOtherLayerData, attribution: 'Attr2' }),
+      } as MessageEvent);
+
+      sseHandlers[`dataLayers/${otherLayerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ message: 'done' }),
+      } as MessageEvent);
+    });
+
+    await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
+
+    expect(result.current.mapSources).toEqual([
+      { id: layerId, type: 'geojson', data: mockLayerData, attribution: 'Attr1' },
+      {
+        id: `${layerId}::${executionId}`,
+        type: 'geojson',
+        data: mockLayerData,
+        attribution: 'Attr1',
+      },
+      { id: otherLayerId, type: 'geojson', data: mockOtherLayerData, attribution: 'Attr2' },
+    ]);
+  });
 });

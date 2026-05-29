@@ -232,6 +232,10 @@ describe('mapHandler', () => {
           configuration: { key: 'layer-2' },
         },
       ],
+      actions: {
+        readOnly: false,
+        reports: true,
+      },
     };
 
     it('should render a map successfully', async () => {
@@ -253,7 +257,8 @@ describe('mapHandler', () => {
       );
       expect(getData).toHaveBeenCalledWith(
         mockMapData.layers[0].id,
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        undefined
       );
       expect(mockMapInstance.load).toHaveBeenCalled();
       expect(mockMapInstance.addSource).toHaveBeenCalledTimes(2);
@@ -280,7 +285,7 @@ describe('mapHandler', () => {
         mockMapData.style_url,
         DataLayerDataType.BASE
       );
-      expect(getData).toHaveBeenCalledWith('layer-1', DataLayerDataType.GEO);
+      expect(getData).toHaveBeenCalledWith('layer-1', DataLayerDataType.GEO, undefined);
       expect(mockMapInstance.load).toHaveBeenCalled();
       expect(mockMapInstance.addSource).toHaveBeenCalledTimes(1);
       expect(mockMapInstance.addLayer).toHaveBeenCalledTimes(1);

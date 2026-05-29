@@ -12,7 +12,7 @@ import mbgl, {
 } from '@maplibre/maplibre-gl-native';
 import { IncomingMessage } from 'node:http';
 import https from 'node:https';
-import { sortLayers, mapLayerConfigToLayerProps } from '@ldt-pv/shared';
+import { sortLayers, mapLayerConfigToLayerProps, getSourceKey } from '@ldt-pv/shared';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { getProcessedMapSource } from './getProcessedMapSource.js';
 import {
@@ -123,10 +123,11 @@ export async function renderMap(
           ) ?? [])
         : (mapData?.layers ?? []);
 
-    const sortedLayers = sortLayers(filteredLayers);
+    const topologicalOrder = sortLayers(filteredLayers);
+    const sortedLayers = [...topologicalOrder].reverse();
 
     const uniqueLayersMap = new Map(
-      sortedLayers.map((layer) => [layer.id, layer])
+      sortedLayers.map((layer) => [getSourceKey(layer), layer])
     );
 
     const uniqueLayers = [...uniqueLayersMap.values()];
@@ -134,20 +135,23 @@ export async function renderMap(
     map.load(dataStyle);
 
     for (const layer of uniqueLayers) {
-      const rawDataSource = await getData(layer.id, DataLayerDataType.GEO);
+      const batchExecutionId = layer.configuration?.batchExecutionId ?? undefined;
+      const rawDataSource = await getData(layer.id, DataLayerDataType.GEO, batchExecutionId);
       const dataSource = getProcessedMapSource(
-        layer.id,
+        layer,
         rawDataSource,
         sortedLayers
       );
-      map.addSource(layer.id, {
+      const sourceKey = getSourceKey(layer);
+      map.addSource(sourceKey, {
         type: 'geojson',
         data: dataSource ?? { type: 'FeatureCollection', features: [] },
       });
     }
 
     sortedLayers.forEach((layer) => {
-      const config = mapLayerConfigToLayerProps(layer);
+      const sourceKey = getSourceKey(layer);
+      const config = mapLayerConfigToLayerProps(layer, sourceKey);
       map.addLayer(config.layer);
     });
 

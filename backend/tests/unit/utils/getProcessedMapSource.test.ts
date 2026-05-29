@@ -17,7 +17,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', null, layers);
+    const result = getProcessedMapSource(layers[0], null, layers);
 
     expect(result).toBe(null);
   });
@@ -30,7 +30,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', 'string data', layers);
+    const result = getProcessedMapSource(layers[0], 'string data', layers);
 
     expect(result).toBe('string data');
   });
@@ -44,7 +44,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', data, layers);
+    const result = getProcessedMapSource(layers[0], data, layers);
 
     expect(result).toBe(data);
   });
@@ -61,7 +61,12 @@ describe('getProcessedMapSource', () => {
       ],
     };
 
-    const result = getProcessedMapSource('test-layer', geoJsonData, []);
+    const sourceLayer: MapLayersPlots = {
+      id: 'test-layer',
+      configuration: { key: 'layer-1', type: 'fill', color: '#FF5733' },
+    };
+
+    const result = getProcessedMapSource(sourceLayer, geoJsonData, []);
 
     expect(result).toBe(geoJsonData);
   });
@@ -79,7 +84,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', geoJsonData, layers);
+    const result = getProcessedMapSource(layers[0], geoJsonData, layers);
 
     expect(result).not.toBe(geoJsonData);
     expect((result as GeoJSON.FeatureCollection).features).toHaveLength(0);
@@ -114,7 +119,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', geoJsonData, layers);
+    const result = getProcessedMapSource(layers[0], geoJsonData, layers);
 
     expect(result).toBe(geoJsonData);
   });
@@ -148,7 +153,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', geoJsonData, layers);
+    const result = getProcessedMapSource(layers[0], geoJsonData, layers);
 
     expect(result).not.toBe(geoJsonData);
     const resultData = result as GeoJSON.FeatureCollection;
@@ -192,7 +197,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', geoJsonData, layers);
+    const result = getProcessedMapSource(layers[0], geoJsonData, layers);
 
     expect(result).not.toBe(geoJsonData);
     const resultData = result as GeoJSON.FeatureCollection;
@@ -231,7 +236,7 @@ describe('getProcessedMapSource', () => {
     ];
 
     const result = getProcessedMapSource(
-      'buildings-source',
+      layers[0],
       geoJsonData,
       layers
     );
@@ -269,7 +274,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', geoJsonData, layers);
+    const result = getProcessedMapSource(layers[0], geoJsonData, layers);
 
     const resultData = result as GeoJSON.FeatureCollection;
     expect(resultData.features).toHaveLength(2);
@@ -302,7 +307,7 @@ describe('getProcessedMapSource', () => {
 
     const originalData = JSON.parse(JSON.stringify(geoJsonData));
 
-    getProcessedMapSource('test-layer', geoJsonData, layers);
+    getProcessedMapSource(layers[0], geoJsonData, layers);
 
     expect(geoJsonData).toEqual(originalData);
     expect(geoJsonData.features[0].properties).not.toHaveProperty(
@@ -329,7 +334,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', geoJsonData, layers);
+    const result = getProcessedMapSource(layers[0], geoJsonData, layers);
 
     const resultData = result as GeoJSON.FeatureCollection;
     expect(resultData.features[0].properties?.['name']).toBe('Feature 1');
@@ -358,7 +363,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', geoJsonData, layers);
+    const result = getProcessedMapSource(layers[0], geoJsonData, layers);
 
     const resultData = result as GeoJSON.FeatureCollection;
     expect(resultData.features[0].properties?.['pv-color-fill']).toBe(
@@ -405,7 +410,7 @@ describe('getProcessedMapSource', () => {
       },
     ];
 
-    const result = getProcessedMapSource('test-layer', geoJsonData, layers);
+    const result = getProcessedMapSource(layers[0], geoJsonData, layers);
 
     expect(result).toBe(geoJsonData);
   });

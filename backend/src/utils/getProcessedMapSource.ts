@@ -4,11 +4,11 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { getFeatureColor } from '@ldt-pv/shared';
+import { getFeatureColor, getSourceKey } from '@ldt-pv/shared';
 import { MapLayersPlots } from '../types/map.types.js';
 
 export const getProcessedMapSource = (
-  sourceId: string,
+  sourceLayer: MapLayersPlots,
   data: unknown,
   layers: MapLayersPlots[]
 ): unknown => {
@@ -18,7 +18,8 @@ export const getProcessedMapSource = (
 
   const featureCollection = data as GeoJSON.FeatureCollection;
 
-  const filteredLayers = layers.filter((layer) => layer.id === sourceId);
+  const sourceKey = getSourceKey(sourceLayer);
+  const filteredLayers = layers.filter((layer) => getSourceKey(layer) === sourceKey);
 
   if (filteredLayers.length === 0) {
     return data;

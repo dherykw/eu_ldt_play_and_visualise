@@ -80,6 +80,10 @@ const mockMapData = {
       name: 'Test Municipality',
     },
   ],
+  actions: {
+    readOnly: false,
+    reports: true,
+  },
 };
 
 describe('mapExport.service', () => {
@@ -271,7 +275,7 @@ describe('mapExport.service', () => {
     });
 
     it('should throw an error if map data is not found', async () => {
-      vi.mocked(mapService.getMapByIdService).mockResolvedValue(null);
+      vi.mocked(mapService.getMapByIdService).mockResolvedValue(null as any);
       const exportData: ExportParams = {
         format: 'png',
         width: 800,
@@ -300,17 +304,20 @@ describe('mapExport.service', () => {
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
         'style-1',
         expect.any(Object),
-        DataLayerDataType.BASE
+        DataLayerDataType.BASE,
+        undefined
       );
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
         'layer-1',
         expect.any(Object),
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        undefined
       );
       expect(dataLayerDataService.fetchDataLayerData).not.toHaveBeenCalledWith(
         'layer-2',
         expect.any(Object),
-        DataLayerDataType.GEO
+        DataLayerDataType.GEO,
+        undefined
       );
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(2);
 
@@ -478,12 +485,14 @@ describe('mapExport.service', () => {
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
         'layer-1',
         expect.any(Object),
-        'geo'
+        'geo',
+        undefined
       );
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
         'layer-2',
         expect.any(Object),
-        'geo'
+        'geo',
+        undefined
       );
 
       expect(result.type).toBe('FeatureCollection');
@@ -548,7 +557,7 @@ describe('mapExport.service', () => {
     });
 
     it('should throw an error if the map is not found', async () => {
-      vi.mocked(mapService.getMapByIdService).mockResolvedValue(null);
+      vi.mocked(mapService.getMapByIdService).mockResolvedValue(null as any);
 
       await expect(exportMapAsData(null)).rejects.toThrow('map not found');
     });

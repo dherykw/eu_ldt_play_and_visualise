@@ -8,7 +8,6 @@
 import { LayerProps } from 'react-map-gl/maplibre';
 import { LayerConfig } from '../../../src/components/Maps/maps.interfaces';
 import { mapLayerConfigToLayerProps } from '../../../src/utils/mapUtils';
-import { LayerType } from '../../../src/models/maps.model';
 
 describe('mapLayerConfigToLayerProps', () => {
   it('should correctly map LayerConfig to LayerProps for a "fill" layer', () => {
@@ -16,7 +15,7 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'fill-source-id',
       rhfId: 'rhf-fill-id',
       configuration: {
-        type: 'fill' as LayerType,
+        type: 'fill',
         key: 'fill-source-id-fill',
         color: '#FF0000',
         opacity: '80',
@@ -26,7 +25,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
     const expectedLayerProps = {
       id: 'fill-source-id-fill',
-      type: 'fill' as LayerType,
+      type: 'fill',
       source: 'fill-source-id',
       paint: {
         'fill-color': ['get', 'pv-color-fill'],
@@ -45,7 +44,7 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'fill-source-id-no-opacity',
       rhfId: 'rhf-fill-id-no-opacity',
       configuration: {
-        type: 'fill' as LayerType,
+        type: 'fill',
         key: 'fill-source-id-no-opacity-fill',
         color: '#FF0000',
         visibility: 'true',
@@ -54,7 +53,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
     const expectedLayerProps = {
       id: 'fill-source-id-no-opacity-fill',
-      type: 'fill' as LayerType,
+      type: 'fill',
       source: 'fill-source-id-no-opacity',
       paint: {
         'fill-color': ['get', 'pv-color-fill'],
@@ -73,7 +72,7 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'fill-source-id-no-color',
       rhfId: 'rhf-fill-id-no-color',
       configuration: {
-        type: 'fill' as LayerType,
+        type: 'fill',
         key: 'fill-source-id-no-color-fill',
         opacity: '80',
         visibility: 'true',
@@ -82,7 +81,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
     const expectedLayerProps = {
       id: 'fill-source-id-no-color-fill',
-      type: 'fill' as LayerType,
+      type: 'fill',
       source: 'fill-source-id-no-color',
       paint: {
         'fill-color': ['get', 'pv-color-fill'],
@@ -166,7 +165,7 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'fill-source-id-invalid',
       rhfId: 'rhf-fill-id-invalid',
       configuration: {
-        type: 'fill' as LayerType,
+        type: 'fill',
         key: 'fill-source-id-invalid-fill',
         color: '#FF0000',
         opacity: 'abc', // Test invalid string opacity
@@ -176,7 +175,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
     const expectedLayerPropsInvalid = {
       id: 'fill-source-id-invalid-fill',
-      type: 'fill' as LayerType,
+      type: 'fill',
       source: 'fill-source-id-invalid',
       paint: {
         'fill-color': ['get', 'pv-color-fill'],
@@ -229,7 +228,7 @@ describe('mapLayerConfigToLayerProps', () => {
       id: 'fill-source-id',
       rhfId: 'rhf-fill-id',
       configuration: {
-        type: 'fill' as LayerType,
+        type: 'fill',
         key: 'fill-source-id-fill',
         color: '', // Test empty string color
         opacity: '80',
@@ -239,7 +238,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
     const expectedLayerProps = {
       id: 'fill-source-id-fill',
-      type: 'fill' as LayerType,
+      type: 'fill',
       source: 'fill-source-id',
       paint: {
         'fill-color': ['get', 'pv-color-fill'], // Expect default color
@@ -571,7 +570,7 @@ describe('mapLayerConfigToLayerProps', () => {
         id: 'fill-source-id',
         rhfId: 'rhf-fill-id',
         configuration: {
-          type: 'fill' as LayerType,
+          type: 'fill',
           key: 'fill-source-id-fill',
           color: '#FF0000',
           opacity: '80',
@@ -582,7 +581,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
       const expectedLayerProps = {
         id: 'fill-source-id-fill',
-        type: 'fill' as LayerType,
+        type: 'fill',
         source: 'fill-source-id',
         paint: {
           'fill-color': ['get', 'pv-color-fill'],
@@ -601,7 +600,7 @@ describe('mapLayerConfigToLayerProps', () => {
         id: 'fill-source-id',
         rhfId: 'rhf-fill-id',
         configuration: {
-          type: 'fill' as LayerType,
+          type: 'fill',
           key: 'fill-source-id-fill',
           color: '#FF0000',
           opacity: '80',
@@ -612,7 +611,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
       const expectedLayerProps = {
         id: 'fill-source-id-fill',
-        type: 'fill' as LayerType,
+        type: 'fill',
         source: 'fill-source-id',
         paint: {
           'fill-color': ['get', 'pv-color-fill'],
@@ -631,7 +630,7 @@ describe('mapLayerConfigToLayerProps', () => {
         id: 'fill-source-id',
         rhfId: 'rhf-fill-id',
         configuration: {
-          type: 'fill' as LayerType,
+          type: 'fill',
           key: 'fill-source-id-fill',
           color: '#FF0000',
           opacity: '80',
@@ -642,7 +641,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
       const expectedLayerProps = {
         id: 'fill-source-id-fill',
-        type: 'fill' as LayerType,
+        type: 'fill',
         source: 'fill-source-id',
         paint: {
           'fill-color': ['get', 'pv-color-fill'],
@@ -661,7 +660,7 @@ describe('mapLayerConfigToLayerProps', () => {
         id: 'fill-source-id',
         rhfId: 'rhf-fill-id',
         configuration: {
-          type: 'fill' as LayerType,
+          type: 'fill',
           key: 'fill-source-id-fill',
           color: '#FF0000',
           opacity: '80',
@@ -672,7 +671,7 @@ describe('mapLayerConfigToLayerProps', () => {
 
       const expectedLayerProps = {
         id: 'fill-source-id-fill',
-        type: 'fill' as LayerType,
+        type: 'fill',
         source: 'fill-source-id',
         paint: {
           'fill-color': ['get', 'pv-color-fill'],
@@ -1228,6 +1227,42 @@ describe('mapLayerConfigToLayerProps', () => {
       };
 
       expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
+  });
+
+  describe('batch execution handling', () => {
+    it('should generate unique source keys for different batch executions', () => {
+      const layerConfig: LayerConfig = {
+        id: 'data-layer-id',
+        rhfId: 'rhf-data-id',
+        configuration: {
+          type: 'fill',
+          key: 'data-layer-key',
+          color: '#00FF00',
+          opacity: '100',
+          visibility: 'true',
+        },
+      };
+
+      const bid = {
+        layerId: 'data-layer-id',
+        executionId: 'batch-exec-123',
+      };
+
+      const expectedLayerProps = {
+        id: 'data-layer-key',
+        type: 'fill',
+        source: 'data-layer-id::batch-exec-123',
+        paint: {
+          'fill-color': ['get', 'pv-color-fill'],
+          'fill-opacity': 1,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig, bid)).toEqual(expectedLayerProps);
     });
   });
 });

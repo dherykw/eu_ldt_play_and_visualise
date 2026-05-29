@@ -173,6 +173,8 @@ function MapsForm({
     t,
   });
 
+  const { selectedExecution, setSelectedExecution } = useBatchExecutions();
+
   const {
     isExporting,
     exportError,
@@ -185,6 +187,7 @@ function MapsForm({
     mapId: initialData?.id,
     apiService,
     getVisibleLayers: () => getValues('layers'),
+    selectedExecution,
   });
 
   const [publishSuccessMessage, setPublishSuccessMessage] = useState<string | null>(null);
@@ -243,7 +246,6 @@ function MapsForm({
     t,
   });
 
-  const { selectedExecution, setSelectedExecution } = useBatchExecutions();
   const batchRestoredRef = useRef(false);
 
   useEffect(() => {

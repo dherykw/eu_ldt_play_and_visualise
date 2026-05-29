@@ -232,6 +232,23 @@ function isInArray<T>(value: unknown, array: readonly T[]): value is T {
   return array.includes(value as T);
 }
 
+function isValidLayerIdentifier(layer: unknown): boolean {
+  if (typeof layer !== 'string') {
+    return false;
+  }
+
+  if (isValidUUID(layer)) {
+    return true;
+  }
+
+  const parts = layer.split('::');
+  if (parts.length === 2) {
+    return isValidUUID(parts[0]) && isValidUUID(parts[1]);
+  }
+
+  return false;
+}
+
 export function validateExportData(data: string): ExportParams | false {
   let parsedData;
 
@@ -252,7 +269,7 @@ export function validateExportData(data: string): ExportParams | false {
   const hasValidLegend = typeof parsedData.legend === 'boolean';
   const hasValidLayers =
     Array.isArray(parsedData.layers) &&
-    parsedData.layers.every((layer) => isValidUUID(layer));
+    parsedData.layers.every((layer) => isValidLayerIdentifier(layer));
 
   if (
     !hasValidFormat ||

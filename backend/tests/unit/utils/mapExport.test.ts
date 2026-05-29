@@ -271,6 +271,43 @@ describe('validateExportData', () => {
     expect(validateExportData(testData)).toBe(false);
   });
 
+  it('should return parsed object for valid export data with double UUID layers', () => {
+    const testData = {
+      format: 'png',
+      width: 1312,
+      height: 914,
+      legend: true,
+      layers: ['cd44ec4c-942f-42cd-86b6-315bab2353a6::a1b2c3d4-e5f6-7890-abcd-ef1234567890'],
+    };
+
+    const result = validateExportData(JSON.stringify(testData));
+    expect(result).toEqual(testData);
+  });
+
+  it('should return false for invalid double UUID layers', () => {
+    const testData = JSON.stringify({
+      format: 'png',
+      width: 1312,
+      height: 914,
+      legend: true,
+      layers: ['not-a-uuid::also-not-a-uuid'],
+    });
+
+    expect(validateExportData(testData)).toBe(false);
+  });
+
+  it('should return false for single valid UUID and invalid UUID in double layer', () => {
+    const testData = JSON.stringify({
+      format: 'png',
+      width: 1312,
+      height: 914,
+      legend: true,
+      layers: ['cd44ec4c-942f-42cd-86b6-315bab2353a6::invalid'],
+    });
+
+    expect(validateExportData(testData)).toBe(false);
+  });
+
   it('should return false for out of range dimensions', () => {
     const testData = JSON.stringify({
       format: 'png',

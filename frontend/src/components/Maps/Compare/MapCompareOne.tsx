@@ -88,6 +88,39 @@ function MapCompareOneInner({
     setLocalBatchData(parentBatchData);
   }, [parentBatchData]);
 
+  const updateLocalSources = (resource: SseResource) => {
+    setLocalSources((prev) => {
+      const idx = prev.findIndex((s) => s.id === resource.id);
+      const rawSource: MapSource = {
+        id: resource.id,
+        type: 'geojson',
+        data: resource.data,
+        attribution: resource.attribution ?? '',
+      };
+      const newSource = getProcessedMapSource(rawSource, layers);
+      if (idx !== -1) {
+        const updated = [...prev];
+        updated[idx] = newSource;
+        return updated;
+      }
+      return [...prev, newSource];
+    });
+  };
+
+  const updateLocalBatchData = (resource: SseResource) => {
+    setLocalBatchData((prev) => {
+      const newBatch: MapBatchData = { id: resource.id, batch: resource.batch! };
+      if (!prev) return [newBatch];
+      const idx = prev.findIndex((b) => b.id === resource.id);
+      if (idx !== -1) {
+        const updated = [...prev];
+        updated[idx] = newBatch;
+        return updated;
+      }
+      return [...prev, newBatch];
+    });
+  };
+
   useEffect(() => {
     if (!selectedExecution) return;
 
@@ -95,34 +128,9 @@ function MapCompareOneInner({
 
     const callbacks: SseCallbacks = {
       onData: (resource: SseResource) => {
-        setLocalSources((prev) => {
-          const idx = prev.findIndex((s) => s.id === resource.id);
-          const rawSource: MapSource = {
-            id: resource.id,
-            type: 'geojson',
-            data: resource.data,
-            attribution: resource.attribution ?? '',
-          };
-          const newSource = getProcessedMapSource(rawSource, layers);
-          if (idx !== -1) {
-            const updated = [...prev];
-            updated[idx] = newSource;
-            return updated;
-          }
-          return [...prev, newSource];
-        });
+        updateLocalSources(resource);
         if (resource.batch) {
-          setLocalBatchData((prev) => {
-            const newBatch: MapBatchData = { id: resource.id, batch: resource.batch! };
-            if (!prev) return [newBatch];
-            const idx = prev.findIndex((b) => b.id === resource.id);
-            if (idx !== -1) {
-              const updated = [...prev];
-              updated[idx] = newBatch;
-              return updated;
-            }
-            return [...prev, newBatch];
-          });
+          updateLocalBatchData(resource);
         }
       },
       onError: () => {

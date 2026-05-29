@@ -9,18 +9,17 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import MapLayersDropdown from '../../../../../src/components/Maps/Compare/MapLayersDropdown';
 import type { LayerConfig } from '../../../../../src/components/Maps/maps.interfaces';
 
+const mockUseBatchExecutions = jest.fn();
+
 jest.mock('../../../../../src/components/PVBatchGeneral/BatchExecutionsContext', () => ({
-  useBatchExecutions: () => ({
-    selectedExecution: null,
-    setSelectedExecution: jest.fn(),
-    isBatchLoading: false,
-    setIsBatchLoading: jest.fn(),
-  }),
+  useBatchExecutions: () => mockUseBatchExecutions(),
 }));
 
 jest.mock('../../../../../src/components/PVBatchGeneral/PVBatchGeneral', () => ({
   __esModule: true,
-  default: () => <div data-testid="pv-batch-general-mock" />,
+  default: (props: { savedBatchExecutionId?: string }) => (
+    <div data-testid="pv-batch-general-mock" data-saved-id={props.savedBatchExecutionId} />
+  ),
 }));
 
 const mockSetLayers = jest.fn();
@@ -50,9 +49,28 @@ const defaultLayers: LayerConfig[] = [
   },
 ];
 
+const batchDataForLayer1 = [
+  {
+    id: 'layer1-id',
+    batch: {
+      parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1', '2'] }],
+      executions: [
+        { id: 'e1', parameters: [{ id: 'p1', value: '1' }] },
+        { id: 'e2', parameters: [{ id: 'p1', value: '2' }] },
+      ],
+    },
+  },
+];
+
 describe('MapLayersDropdown', () => {
   beforeEach(() => {
     mockSetLayers.mockClear();
+    mockUseBatchExecutions.mockReturnValue({
+      selectedExecution: null,
+      setSelectedExecution: jest.fn(),
+      isBatchLoading: false,
+      setIsBatchLoading: jest.fn(),
+    });
   });
 
   it('renders the layers button and does not show the popover initially', () => {
@@ -149,34 +167,24 @@ describe('MapLayersDropdown', () => {
   });
 
   it('shows batch toggle icon when batchData contains matching layer data', () => {
-    const batchData = [
-      {
-        id: 'layer1-id',
-        batch: {
-          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
-          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
-        },
-      },
-    ];
     render(
-      <MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} batchData={batchData} />,
+      <MapLayersDropdown
+        layers={defaultLayers}
+        setLayers={mockSetLayers}
+        batchData={batchDataForLayer1}
+      />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
     expect(screen.getByTestId('batch-toggle-icon')).toBeInTheDocument();
   });
 
   it('shows PVBatchGeneral when batch toggle icon is clicked', () => {
-    const batchData = [
-      {
-        id: 'layer1-id',
-        batch: {
-          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
-          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
-        },
-      },
-    ];
     render(
-      <MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} batchData={batchData} />,
+      <MapLayersDropdown
+        layers={defaultLayers}
+        setLayers={mockSetLayers}
+        batchData={batchDataForLayer1}
+      />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
     const batchToggle = screen.getByAltText('sliders').closest('button')!;
@@ -185,17 +193,12 @@ describe('MapLayersDropdown', () => {
   });
 
   it('hides PVBatchGeneral when batch toggle icon is clicked twice', () => {
-    const batchData = [
-      {
-        id: 'layer1-id',
-        batch: {
-          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
-          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
-        },
-      },
-    ];
     render(
-      <MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} batchData={batchData} />,
+      <MapLayersDropdown
+        layers={defaultLayers}
+        setLayers={mockSetLayers}
+        batchData={batchDataForLayer1}
+      />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
     const batchToggle = screen.getByAltText('sliders').closest('button')!;
@@ -203,5 +206,262 @@ describe('MapLayersDropdown', () => {
     expect(screen.getByTestId('pv-batch-general-mock')).toBeInTheDocument();
     fireEvent.click(batchToggle);
     expect(screen.queryByTestId('pv-batch-general-mock')).not.toBeInTheDocument();
+  });
+
+  describe('batch auto-restore behavior', () => {
+    it('should auto-open batch panel when selectedExecution matches a layer', () => {
+      mockUseBatchExecutions.mockReturnValue({
+        selectedExecution: { layerId: 'layer1-id', executionId: 'exec-1' },
+        setSelectedExecution: jest.fn(),
+        isBatchLoading: false,
+        setIsBatchLoading: jest.fn(),
+      });
+
+      render(
+        <MapLayersDropdown
+          layers={defaultLayers}
+          setLayers={mockSetLayers}
+          batchData={batchDataForLayer1}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+      expect(screen.getByTestId('pv-batch-general-mock')).toBeInTheDocument();
+    });
+
+    it('should not auto-open batch panel when selectedExecution does not match any layer', () => {
+      mockUseBatchExecutions.mockReturnValue({
+        selectedExecution: { layerId: 'non-existent-layer', executionId: 'exec-1' },
+        setSelectedExecution: jest.fn(),
+        isBatchLoading: false,
+        setIsBatchLoading: jest.fn(),
+      });
+
+      render(
+        <MapLayersDropdown
+          layers={defaultLayers}
+          setLayers={mockSetLayers}
+          batchData={batchDataForLayer1}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+      expect(screen.queryByTestId('pv-batch-general-mock')).not.toBeInTheDocument();
+    });
+
+    it('should not auto-open batch panel when no batchData is provided', () => {
+      mockUseBatchExecutions.mockReturnValue({
+        selectedExecution: { layerId: 'layer1-id', executionId: 'exec-1' },
+        setSelectedExecution: jest.fn(),
+        isBatchLoading: false,
+        setIsBatchLoading: jest.fn(),
+      });
+
+      render(<MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} />);
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+      expect(screen.queryByTestId('pv-batch-general-mock')).not.toBeInTheDocument();
+    });
+
+    it('should not auto-open batch panel when batchData is empty', () => {
+      mockUseBatchExecutions.mockReturnValue({
+        selectedExecution: { layerId: 'layer1-id', executionId: 'exec-1' },
+        setSelectedExecution: jest.fn(),
+        isBatchLoading: false,
+        setIsBatchLoading: jest.fn(),
+      });
+
+      render(<MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} batchData={[]} />);
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+      expect(screen.queryByTestId('pv-batch-general-mock')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('PVBatchGeneral props', () => {
+    it('should pass selectedExecution executionId as savedBatchExecutionId when layer matches', () => {
+      mockUseBatchExecutions.mockReturnValue({
+        selectedExecution: { layerId: 'layer1-id', executionId: 'exec-from-context' },
+        setSelectedExecution: jest.fn(),
+        isBatchLoading: false,
+        setIsBatchLoading: jest.fn(),
+      });
+
+      render(
+        <MapLayersDropdown
+          layers={defaultLayers}
+          setLayers={mockSetLayers}
+          batchData={batchDataForLayer1}
+          savedBatchExecutionId="exec-from-prop"
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+
+      const batchGeneral = screen.getByTestId('pv-batch-general-mock');
+      expect(batchGeneral.getAttribute('data-saved-id')).toBe('exec-from-context');
+    });
+
+    it('should pass savedBatchExecutionId prop when selectedExecution layer does not match', () => {
+      mockUseBatchExecutions.mockReturnValue({
+        selectedExecution: { layerId: 'other-layer', executionId: 'exec-from-context' },
+        setSelectedExecution: jest.fn(),
+        isBatchLoading: false,
+        setIsBatchLoading: jest.fn(),
+      });
+
+      render(
+        <MapLayersDropdown
+          layers={defaultLayers}
+          setLayers={mockSetLayers}
+          batchData={batchDataForLayer1}
+          savedBatchExecutionId="exec-from-prop"
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+
+      // Need to open the batch panel manually since auto-restore won't trigger for non-matching layer
+      const batchToggle = screen.getByAltText('sliders').closest('button')!;
+      fireEvent.click(batchToggle);
+
+      const batchGeneral = screen.getByTestId('pv-batch-general-mock');
+      expect(batchGeneral.getAttribute('data-saved-id')).toBe('exec-from-prop');
+    });
+
+    it('should pass savedBatchExecutionId prop when selectedExecution is null', () => {
+      render(
+        <MapLayersDropdown
+          layers={defaultLayers}
+          setLayers={mockSetLayers}
+          batchData={batchDataForLayer1}
+          savedBatchExecutionId="exec-saved"
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+
+      const batchToggle = screen.getByAltText('sliders').closest('button')!;
+      fireEvent.click(batchToggle);
+
+      const batchGeneral = screen.getByTestId('pv-batch-general-mock');
+      expect(batchGeneral.getAttribute('data-saved-id')).toBe('exec-saved');
+    });
+  });
+
+  describe('multiple layers with batch data', () => {
+    it('should show batch icon only for layers that have matching batch data', () => {
+      const multiLayerBatchData = [
+        {
+          id: 'layer2-id',
+          batch: {
+            parameters: [{ id: 'p2', name: 'param2', type: 'string', unit: 'km', values: ['a'] }],
+            executions: [{ id: 'e3', parameters: [{ id: 'p2', value: 'a' }] }],
+          },
+        },
+      ];
+
+      render(
+        <MapLayersDropdown
+          layers={defaultLayers}
+          setLayers={mockSetLayers}
+          batchData={multiLayerBatchData}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+
+      // Only one batch toggle icon should be rendered (for layer2)
+      const sliderIcons = screen.getAllByAltText('sliders');
+      expect(sliderIcons).toHaveLength(1);
+    });
+
+    it('should independently toggle batch panels for multiple layers', () => {
+      const multiLayerBatchData = [
+        ...batchDataForLayer1,
+        {
+          id: 'layer2-id',
+          batch: {
+            parameters: [{ id: 'p2', name: 'param2', type: 'string', unit: 'km', values: ['a'] }],
+            executions: [{ id: 'e3', parameters: [{ id: 'p2', value: 'a' }] }],
+          },
+        },
+      ];
+
+      render(
+        <MapLayersDropdown
+          layers={defaultLayers}
+          setLayers={mockSetLayers}
+          batchData={multiLayerBatchData}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+
+      const sliderButtons = screen.getAllByAltText('sliders').map((img) => img.closest('button')!);
+      expect(sliderButtons).toHaveLength(2);
+
+      // Open first layer batch
+      fireEvent.click(sliderButtons[0]);
+      expect(screen.getAllByTestId('pv-batch-general-mock')).toHaveLength(1);
+
+      // Open second layer batch
+      fireEvent.click(sliderButtons[1]);
+      expect(screen.getAllByTestId('pv-batch-general-mock')).toHaveLength(2);
+
+      // Close first layer batch
+      fireEvent.click(sliderButtons[0]);
+      expect(screen.getAllByTestId('pv-batch-general-mock')).toHaveLength(1);
+    });
+  });
+
+  describe('layer color bar', () => {
+    it('should render color bars for all layers', () => {
+      render(<MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} />);
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+
+      const colorBars = screen.getAllByTestId('color-bar');
+      expect(colorBars).toHaveLength(2);
+    });
+  });
+
+  describe('layer without type', () => {
+    it('should not render type label when layer has no type', () => {
+      const layersWithoutType = [
+        {
+          id: 'layer-no-type',
+          rhfId: 'layer-no-type-rhf',
+          configuration: {
+            key: 'no-type',
+            name: 'No Type Layer',
+            color: '#0000FF',
+            visibility: 'true',
+            type: '',
+          },
+        },
+      ] as unknown as LayerConfig[];
+
+      render(<MapLayersDropdown layers={layersWithoutType} setLayers={mockSetLayers} />);
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+
+      expect(screen.getByText('No Type Layer')).toBeInTheDocument();
+      expect(screen.queryByText(/domains\.maps\.layers\.types/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('popover close', () => {
+    it('should show button as selected when popover is open', () => {
+      render(<MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} />);
+      const layersButton = screen.getByRole('button', { name: 'domains.maps.fields.layers' });
+      fireEvent.click(layersButton);
+      expect(screen.getByTestId('map-layers-popover')).toBeInTheDocument();
+    });
+  });
+
+  describe('toggle does not affect non-matching layers', () => {
+    it('should not modify layers that do not match the toggled key', () => {
+      render(<MapLayersDropdown layers={defaultLayers} setLayers={mockSetLayers} />);
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+
+      const hideLayer1Button = screen.getByRole('button', { name: 'Hide layer' });
+      fireEvent.click(hideLayer1Button);
+
+      const updater = mockSetLayers.mock.calls[0][0];
+      const result = updater(defaultLayers);
+
+      // layer2 should remain unchanged (same object reference for configuration values)
+      expect(result[1]).toEqual(defaultLayers[1]);
+    });
   });
 });

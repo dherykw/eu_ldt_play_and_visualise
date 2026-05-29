@@ -270,7 +270,7 @@ function MapController({
     [initialViewState, retryKey],
   );
 
-  const processedSources = useProcessedMapSources(mapSources, layers);
+  const processedSources = useProcessedMapSources(mapSources, layers, bid);
 
   return (
     <Box
@@ -328,6 +328,7 @@ function MapController({
         mapKey={mapKey}
         combineBoundary={combineBoundary}
         batchData={batchData}
+        bid={bid}
       />
     </Box>
   );

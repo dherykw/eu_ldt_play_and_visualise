@@ -291,7 +291,7 @@ describe('MapView', () => {
         },
       },
     ];
-    const convertedLayers = mockLayers.map(mapLayerConfigToLayerProps);
+    const convertedLayers = mockLayers.map((layer) => mapLayerConfigToLayerProps(layer));
     render(
       <MapView
         sources={[]}

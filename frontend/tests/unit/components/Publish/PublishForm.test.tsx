@@ -8,6 +8,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PublishForm from '../../../../src/components/Publish/PublishForm';
 import { CustomError } from '../../../../src/services/api/IApiService';
+import { Category } from '../../../../src/hooks/usePublish';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -72,11 +73,18 @@ describe('PublishForm', () => {
   });
 
   it('displays categories with name and description', async () => {
-    const categories = [
+    const categories: Category[] = [
       {
         id: '1',
         name: 'Transport',
         description: 'Roads and highways',
+        lifecycleStatus: 'active',
+        isRoot: true,
+        parentId: null,
+      },
+      {
+        id: '2',
+        name: 'Environment',
         lifecycleStatus: 'active',
         isRoot: true,
         parentId: null,
@@ -89,6 +97,7 @@ describe('PublishForm', () => {
     await userEvent.click(categoryField);
 
     expect(screen.getByText('Transport - Roads and highways')).toBeInTheDocument();
+    expect(screen.getByText('Environment')).toBeInTheDocument();
   });
 
   it('displays error message when no categories are available', () => {

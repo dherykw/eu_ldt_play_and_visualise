@@ -5,9 +5,9 @@
  *   Fernando Navarro Páez
  */
 import { useEffect, useRef, useState } from 'react';
+import { LayerConfig, MapSource } from '../components/Maps/maps.interfaces';
 import { deepEqual } from '../utils/deepEqual';
 import { getProcessedMapSource } from '../utils/mapUtils';
-import { LayerConfig, MapSource } from '../components/Maps/maps.interfaces';
 import { LayerBid } from './useSseResources';
 
 const useProcessedMapSources = (
@@ -18,23 +18,27 @@ const useProcessedMapSources = (
   const [processedSources, setProcessedSources] = useState<MapSource[]>([]);
   const prevCombinedSourcesRef = useRef<MapSource[] | null>(null);
   const prevLayersRef = useRef<LayerConfig[] | null>(null);
+  const prevBidRef = useRef<LayerBid | undefined>(undefined);
 
   useEffect(() => {
     if (prevCombinedSourcesRef.current === null) {
       prevCombinedSourcesRef.current = combinedSources;
+      prevBidRef.current = bid;
       return;
     }
 
     const sourcesChanged = !deepEqual(prevCombinedSourcesRef.current, combinedSources);
+    const bidChanged =
+      prevBidRef.current?.executionId !== bid?.executionId ||
+      prevBidRef.current?.layerId !== bid?.layerId;
 
-    if (sourcesChanged) {
-      const finalSources = combinedSources.map((source) =>
-        getProcessedMapSource(source, layers, bid),
-      );
-      setProcessedSources(finalSources);
+    if (sourcesChanged || bidChanged) {
+      const processed = combinedSources.map((source) => getProcessedMapSource(source, layers));
+      setProcessedSources(processed);
     }
 
     prevCombinedSourcesRef.current = combinedSources;
+    prevBidRef.current = bid;
   }, [combinedSources, layers, bid]);
 
   useEffect(() => {
@@ -55,10 +59,8 @@ const useProcessedMapSources = (
     const layersChanged = !deepEqual(prevKeyAndColor, currentKeyAndColor);
 
     if (layersChanged && combinedSources.length > 0) {
-      const finalSources = combinedSources.map((source) =>
-        getProcessedMapSource(source, layers, bid),
-      );
-      setProcessedSources(finalSources);
+      const processed = combinedSources.map((source) => getProcessedMapSource(source, layers));
+      setProcessedSources(processed);
     }
 
     prevLayersRef.current = layers;

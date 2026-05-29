@@ -1231,7 +1231,7 @@ describe('mapLayerConfigToLayerProps', () => {
   });
 
   describe('batch execution handling', () => {
-    it('should generate unique source keys for different batch executions', () => {
+    it('should always use plain layer id as source key regardless of bid', () => {
       const layerConfig: LayerConfig = {
         id: 'data-layer-id',
         rhfId: 'rhf-data-id',
@@ -1252,7 +1252,7 @@ describe('mapLayerConfigToLayerProps', () => {
       const expectedLayerProps = {
         id: 'data-layer-key',
         type: 'fill',
-        source: 'data-layer-id::batch-exec-123',
+        source: 'data-layer-id',
         paint: {
           'fill-color': ['get', 'pv-color-fill'],
           'fill-opacity': 1,
@@ -1263,6 +1263,24 @@ describe('mapLayerConfigToLayerProps', () => {
       };
 
       expect(mapLayerConfigToLayerProps(layerConfig, bid)).toEqual(expectedLayerProps);
+    });
+
+    it('should use plain layer id even when batchExecutionId exists in configuration', () => {
+      const layerConfig: LayerConfig = {
+        id: 'data-layer-id',
+        rhfId: 'rhf-data-id',
+        configuration: {
+          type: 'fill',
+          key: 'data-layer-key',
+          color: '#00FF00',
+          opacity: '100',
+          visibility: 'true',
+          batchExecutionId: 'existing-exec-456',
+        },
+      };
+
+      const result = mapLayerConfigToLayerProps(layerConfig) as LayerProps & { source: string };
+      expect(result.source).toBe('data-layer-id');
     });
   });
 });

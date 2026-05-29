@@ -145,7 +145,7 @@ export class SseResourceManager {
                 error: new CustomError(errMsg, 'API_RESPONSE_ERROR'),
               });
             });
-            this.close(resourceId);
+            cleanupAndComplete();
           } else if ('data' in responseData) {
             callbacks.onData({
               id: resourceId,

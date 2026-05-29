@@ -150,7 +150,6 @@ function MapController({
   const [is3DEnabled, setIs3DEnabled] = useState(false);
   const isFirstRender = useRef(true);
   const prevIsLoadingMapDataRef = useRef(isLoadingMapData);
-  const prevMapSourcesRef = useRef(mapSources);
 
   useEffect(() => {
     const wasLoading = prevIsLoadingMapDataRef.current;
@@ -160,13 +159,6 @@ function MapController({
       setIsBatchLoading(false);
     }
   }, [isLoadingMapData, selectedExecution, setIsBatchLoading]);
-
-  useEffect(() => {
-    if (prevMapSourcesRef.current !== mapSources && selectedExecution) {
-      setIsBatchLoading(false);
-    }
-    prevMapSourcesRef.current = mapSources;
-  }, [mapSources, selectedExecution, setIsBatchLoading]);
 
   const handleMapViewError = (error: MapLibreErrorMessage) => {
     setMapViewErrors([error]);

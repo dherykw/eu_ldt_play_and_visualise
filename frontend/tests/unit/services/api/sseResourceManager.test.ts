@@ -118,7 +118,7 @@ describe('SseResourceManager', () => {
       type: 'layer',
       error: expect.any(CustomError),
     });
-    expect(onComplete).not.toHaveBeenCalled(); // close is called, but not complete until done
+    expect(onComplete).toHaveBeenCalledWith('layer1');
   });
 
   it('should call onComplete when message is done', () => {

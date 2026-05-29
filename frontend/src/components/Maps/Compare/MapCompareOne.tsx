@@ -143,15 +143,8 @@ function MapCompareOneInner({
       },
     };
 
-    sseManager.updateResourceBid(selectedExecution.layerId, selectedExecution.executionId);
-
-    if (!sseManager.hasConnection(selectedExecution.layerId)) {
-      sseManager.startFetching(
-        [selectedExecution.layerId],
-        callbacks,
-        selectedExecution.executionId,
-      );
-    }
+    sseManager.close(selectedExecution.layerId);
+    sseManager.startFetching([selectedExecution.layerId], callbacks, selectedExecution.executionId);
 
     return undefined;
   }, [selectedExecution, sseManager, setIsBatchLoading]);

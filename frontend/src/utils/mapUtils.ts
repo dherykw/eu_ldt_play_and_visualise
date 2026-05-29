@@ -5,15 +5,14 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { LayerProps, StyleSpecification } from 'react-map-gl/maplibre';
-import { UseFormGetValues, UseFormSetValue, UseFieldArrayReturn } from 'react-hook-form';
 import { arrayMove } from '@dnd-kit/sortable';
 import {
   getFeatureColor,
   LAYER_TYPES_WITH_TEXT_FIELD,
   mapLayerConfigToLayerProps as sharedMapLayerConfigToLayerProps,
-  getSourceKey,
 } from '@ldt-pv/shared';
+import { UseFieldArrayReturn, UseFormGetValues, UseFormSetValue } from 'react-hook-form';
+import { LayerProps, StyleSpecification } from 'react-map-gl/maplibre';
 import {
   LayerConfig,
   LayerWithBefore,
@@ -53,9 +52,7 @@ export const mapLayerConfigToLayerProps = (layer: LayerConfig, bid?: LayerBid): 
     (inputLayer.configuration as { batchExecutionId?: string }).batchExecutionId = bid.executionId;
   }
 
-  const sourceKey = getSourceKey(inputLayer);
-
-  const { layer: layerData, beforeId } = sharedMapLayerConfigToLayerProps(inputLayer, sourceKey);
+  const { layer: layerData, beforeId } = sharedMapLayerConfigToLayerProps(inputLayer, layer.id);
 
   if (!layerData.id) {
     return {
@@ -172,30 +169,14 @@ export const getMapStyleInfo = (mapStyle: StyleSpecification): MapStyleInfo => {
   return { fonts: Array.from(fonts) };
 };
 
-export const getProcessedMapSource = (
-  mapSource: MapSource,
-  layers: LayerConfig[],
-  bid?: LayerBid,
-): MapSource => {
+export const getProcessedMapSource = (mapSource: MapSource, layers: LayerConfig[]): MapSource => {
   if (!mapSource.data || typeof mapSource.data !== 'object' || !('features' in mapSource.data)) {
     return mapSource;
   }
 
   const featureCollection = mapSource.data as GeoJSON.FeatureCollection;
 
-  const applicableLayers = layers.filter((layer) => {
-    const configuration = {
-      ...layer.configuration,
-      key: layer.configuration.key,
-    };
-    if (bid?.layerId === layer.id) {
-      (configuration as { batchExecutionId?: string }).batchExecutionId = bid.executionId;
-    }
-    const inputLayer = { id: layer.id, configuration };
-    const layerSourceKey = getSourceKey(inputLayer);
-    const matches = layerSourceKey === mapSource.id;
-    return matches;
-  });
+  const applicableLayers = layers.filter((layer) => layer.id === mapSource.id);
 
   if (applicableLayers.length === 0) {
     return mapSource;

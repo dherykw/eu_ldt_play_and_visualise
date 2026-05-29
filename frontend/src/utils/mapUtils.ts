@@ -19,7 +19,7 @@ import {
   MapSource,
   MapStyleInfo,
 } from '../components/Maps/maps.interfaces';
-import { LayerBid } from '../hooks/useSseResources';
+import { LayerBids } from '../hooks/useSseResources';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
 
@@ -29,7 +29,7 @@ export const removeAuxiliaryColorFields = <T extends Record<string, unknown>>(co
   ) as T;
 };
 
-export const mapLayerConfigToLayerProps = (layer: LayerConfig, bid?: LayerBid): LayerProps => {
+export const mapLayerConfigToLayerProps = (layer: LayerConfig, bids?: LayerBids): LayerProps => {
   const layersWithoutSource = ['background', 'custom'];
   const { configuration, rhfId, id } = layer;
 
@@ -48,8 +48,8 @@ export const mapLayerConfigToLayerProps = (layer: LayerConfig, bid?: LayerBid): 
     },
   };
 
-  if (bid?.layerId === layer.id) {
-    (inputLayer.configuration as { batchExecutionId?: string }).batchExecutionId = bid.executionId;
+  if (bids && layer.id && layer.id in bids) {
+    (inputLayer.configuration as { batchExecutionId?: string }).batchExecutionId = bids[layer.id];
   }
 
   const { layer: layerData, beforeId } = sharedMapLayerConfigToLayerProps(inputLayer, layer.id);

@@ -128,15 +128,15 @@ function MapController({
     return layers.map((layer) => layer.id).filter((id): id is string => Boolean(id));
   }, [layers]);
 
-  const { selectedExecution, setIsBatchLoading } = useBatchExecutions();
+  const { selectedExecutions, setIsBatchLoading } = useBatchExecutions();
 
-  const bid = selectedExecution ?? undefined;
+  const bids = Object.keys(selectedExecutions).length > 0 ? selectedExecutions : undefined;
 
   const { mapSources, isLoadingMapData, mapErrors, batchData } = useMapData(
     apiService,
     id ?? '',
     additionalLayerIds,
-    bid,
+    bids,
   );
   const [interactiveLayers, setInteractiveLayers] = useState<string[] | undefined>(undefined);
   const [mapViewErrors, setMapViewErrors] = useState<MapLibreErrorMessage[]>([]);
@@ -155,10 +155,10 @@ function MapController({
     const wasLoading = prevIsLoadingMapDataRef.current;
     prevIsLoadingMapDataRef.current = isLoadingMapData;
 
-    if (wasLoading && !isLoadingMapData && selectedExecution) {
+    if (wasLoading && !isLoadingMapData && Object.keys(selectedExecutions).length > 0) {
       setIsBatchLoading(false);
     }
-  }, [isLoadingMapData, selectedExecution, setIsBatchLoading]);
+  }, [isLoadingMapData, selectedExecutions, setIsBatchLoading]);
 
   const handleMapViewError = (error: MapLibreErrorMessage) => {
     setMapViewErrors([error]);
@@ -270,7 +270,7 @@ function MapController({
     [initialViewState, retryKey],
   );
 
-  const processedSources = useProcessedMapSources(mapSources, layers, bid);
+  const processedSources = useProcessedMapSources(mapSources, layers, bids);
 
   return (
     <Box
@@ -329,7 +329,7 @@ function MapController({
         mapKey={mapKey}
         combineBoundary={combineBoundary}
         batchData={batchData}
-        bid={bid}
+        bids={bids}
       />
     </Box>
   );

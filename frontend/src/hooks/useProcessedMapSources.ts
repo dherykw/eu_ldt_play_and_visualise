@@ -8,38 +8,36 @@ import { useEffect, useRef, useState } from 'react';
 import { LayerConfig, MapSource } from '../components/Maps/maps.interfaces';
 import { deepEqual } from '../utils/deepEqual';
 import { getProcessedMapSource } from '../utils/mapUtils';
-import { LayerBid } from './useSseResources';
+import { LayerBids } from './useSseResources';
 
 const useProcessedMapSources = (
   combinedSources: MapSource[],
   layers: LayerConfig[],
-  bid?: LayerBid,
+  bids?: LayerBids,
 ) => {
   const [processedSources, setProcessedSources] = useState<MapSource[]>([]);
   const prevCombinedSourcesRef = useRef<MapSource[] | null>(null);
   const prevLayersRef = useRef<LayerConfig[] | null>(null);
-  const prevBidRef = useRef<LayerBid | undefined>(undefined);
+  const prevBidsRef = useRef<LayerBids | undefined>(undefined);
 
   useEffect(() => {
     if (prevCombinedSourcesRef.current === null) {
       prevCombinedSourcesRef.current = combinedSources;
-      prevBidRef.current = bid;
+      prevBidsRef.current = bids;
       return;
     }
 
     const sourcesChanged = !deepEqual(prevCombinedSourcesRef.current, combinedSources);
-    const bidChanged =
-      prevBidRef.current?.executionId !== bid?.executionId ||
-      prevBidRef.current?.layerId !== bid?.layerId;
+    const bidsChanged = !deepEqual(prevBidsRef.current, bids);
 
-    if (sourcesChanged || bidChanged) {
+    if (sourcesChanged || bidsChanged) {
       const processed = combinedSources.map((source) => getProcessedMapSource(source, layers));
       setProcessedSources(processed);
     }
 
     prevCombinedSourcesRef.current = combinedSources;
-    prevBidRef.current = bid;
-  }, [combinedSources, layers, bid]);
+    prevBidsRef.current = bids;
+  }, [combinedSources, layers, bids]);
 
   useEffect(() => {
     if (prevLayersRef.current === null) {
@@ -64,7 +62,7 @@ const useProcessedMapSources = (
     }
 
     prevLayersRef.current = layers;
-  }, [layers, combinedSources, bid]);
+  }, [layers, combinedSources, bids]);
 
   return processedSources;
 };

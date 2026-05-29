@@ -67,6 +67,7 @@ describe('MapLayersDropdown', () => {
     mockSetLayers.mockClear();
     mockUseBatchExecutions.mockReturnValue({
       selectedExecution: null,
+      selectedExecutions: {},
       setSelectedExecution: jest.fn(),
       isBatchLoading: false,
       setIsBatchLoading: jest.fn(),
@@ -209,9 +210,10 @@ describe('MapLayersDropdown', () => {
   });
 
   describe('batch auto-restore behavior', () => {
-    it('should auto-open batch panel when selectedExecution matches a layer', () => {
+    it('should not auto-open batch panel even when selectedExecution matches a layer', () => {
       mockUseBatchExecutions.mockReturnValue({
         selectedExecution: { layerId: 'layer1-id', executionId: 'exec-1' },
+        selectedExecutions: { 'layer1-id': 'exec-1' },
         setSelectedExecution: jest.fn(),
         isBatchLoading: false,
         setIsBatchLoading: jest.fn(),
@@ -225,12 +227,13 @@ describe('MapLayersDropdown', () => {
         />,
       );
       fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
-      expect(screen.getByTestId('pv-batch-general-mock')).toBeInTheDocument();
+      expect(screen.queryByTestId('pv-batch-general-mock')).not.toBeInTheDocument();
     });
 
     it('should not auto-open batch panel when selectedExecution does not match any layer', () => {
       mockUseBatchExecutions.mockReturnValue({
         selectedExecution: { layerId: 'non-existent-layer', executionId: 'exec-1' },
+        selectedExecutions: { 'non-existent-layer': 'exec-1' },
         setSelectedExecution: jest.fn(),
         isBatchLoading: false,
         setIsBatchLoading: jest.fn(),
@@ -250,6 +253,7 @@ describe('MapLayersDropdown', () => {
     it('should not auto-open batch panel when no batchData is provided', () => {
       mockUseBatchExecutions.mockReturnValue({
         selectedExecution: { layerId: 'layer1-id', executionId: 'exec-1' },
+        selectedExecutions: { 'layer1-id': 'exec-1' },
         setSelectedExecution: jest.fn(),
         isBatchLoading: false,
         setIsBatchLoading: jest.fn(),
@@ -263,6 +267,7 @@ describe('MapLayersDropdown', () => {
     it('should not auto-open batch panel when batchData is empty', () => {
       mockUseBatchExecutions.mockReturnValue({
         selectedExecution: { layerId: 'layer1-id', executionId: 'exec-1' },
+        selectedExecutions: { 'layer1-id': 'exec-1' },
         setSelectedExecution: jest.fn(),
         isBatchLoading: false,
         setIsBatchLoading: jest.fn(),
@@ -275,9 +280,10 @@ describe('MapLayersDropdown', () => {
   });
 
   describe('PVBatchGeneral props', () => {
-    it('should pass selectedExecution executionId as savedBatchExecutionId when layer matches', () => {
+    it('should pass selectedExecutions executionId as savedBatchExecutionId when layer matches', () => {
       mockUseBatchExecutions.mockReturnValue({
         selectedExecution: { layerId: 'layer1-id', executionId: 'exec-from-context' },
+        selectedExecutions: { 'layer1-id': 'exec-from-context' },
         setSelectedExecution: jest.fn(),
         isBatchLoading: false,
         setIsBatchLoading: jest.fn(),
@@ -293,6 +299,9 @@ describe('MapLayersDropdown', () => {
       );
       fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
 
+      const batchToggle = screen.getByAltText('sliders').closest('button')!;
+      fireEvent.click(batchToggle);
+
       const batchGeneral = screen.getByTestId('pv-batch-general-mock');
       expect(batchGeneral.getAttribute('data-saved-id')).toBe('exec-from-context');
     });
@@ -300,6 +309,7 @@ describe('MapLayersDropdown', () => {
     it('should pass savedBatchExecutionId prop when selectedExecution layer does not match', () => {
       mockUseBatchExecutions.mockReturnValue({
         selectedExecution: { layerId: 'other-layer', executionId: 'exec-from-context' },
+        selectedExecutions: { 'other-layer': 'exec-from-context' },
         setSelectedExecution: jest.fn(),
         isBatchLoading: false,
         setIsBatchLoading: jest.fn(),

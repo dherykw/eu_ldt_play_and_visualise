@@ -11,7 +11,7 @@ import LayersIcon from '@mui/icons-material/Layers';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { Box, IconButton, Popover, Tooltip, Typography } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import slidersIcon from '../../../assets/images/tune-icon.svg';
 import { toBool } from '../../../utils/mapLayerUtils';
@@ -36,24 +36,8 @@ function MapLayersDropdown({
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const open = Boolean(anchorEl);
   const { t } = useTranslation();
-  const { selectedExecution } = useBatchExecutions();
+  const { selectedExecutions } = useBatchExecutions();
   const [openBatchLayers, setOpenBatchLayers] = useState<Set<string>>(new Set());
-  const batchRestoredRef = useRef(false);
-
-  useEffect(() => {
-    if (batchRestoredRef.current) return;
-    const executionId = selectedExecution?.executionId ?? savedBatchExecutionId;
-    if (!executionId || !batchData || batchData.length === 0) return;
-
-    const targetLayerId = selectedExecution?.layerId;
-    if (!targetLayerId) return;
-
-    const matchingLayer = layers.find((l) => l.id === targetLayerId);
-    if (!matchingLayer) return;
-
-    batchRestoredRef.current = true;
-    setOpenBatchLayers((prev) => new Set(prev).add(matchingLayer.configuration.key));
-  }, [selectedExecution, savedBatchExecutionId, batchData, layers]);
 
   const onOpenBatch = (layerId: string) =>
     setOpenBatchLayers((prev) => {
@@ -210,8 +194,8 @@ function MapLayersDropdown({
                           <PVBatchGeneral
                             batchData={layerBatchData}
                             savedBatchExecutionId={
-                              selectedExecution?.layerId === l.id
-                                ? selectedExecution.executionId
+                              l.id && l.id in selectedExecutions
+                                ? selectedExecutions[l.id]
                                 : savedBatchExecutionId
                             }
                           />

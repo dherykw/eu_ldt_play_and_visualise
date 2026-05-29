@@ -133,6 +133,7 @@ export class SseResourceManager {
                 this.activeConnections.set(resourceId, newConnection);
               }
               this.pendingConnections.delete(resourceId);
+              return;
             }
             cleanupAndComplete();
             return;

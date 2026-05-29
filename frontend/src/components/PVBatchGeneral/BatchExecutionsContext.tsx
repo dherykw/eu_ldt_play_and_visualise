@@ -1,13 +1,17 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
 export interface SelectedExecution {
   layerId: string;
   executionId: string;
 }
 
+export type SelectedExecutions = Record<string, string>;
+
 interface BatchExecutionsContextType {
   selectedExecution: SelectedExecution | null;
-  setSelectedExecution: React.Dispatch<React.SetStateAction<SelectedExecution | null>>;
+  selectedExecutions: SelectedExecutions;
+  setSelectedExecution: (execution: SelectedExecution | null) => void;
+  setSelectedExecutions: (executions: SelectedExecutions) => void;
   isBatchLoading: boolean;
   setIsBatchLoading: React.Dispatch<React.SetStateAction<boolean>>;
 }
@@ -15,12 +19,47 @@ interface BatchExecutionsContextType {
 const BatchExecutionsContext = createContext<BatchExecutionsContextType | undefined>(undefined);
 
 export function BatchExecutionsProvider({ children }: { readonly children: React.ReactNode }) {
-  const [selectedExecution, setSelectedExecution] = useState<SelectedExecution | null>(null);
+  const [selectedExecutions, setSelectedExecutionsState] = useState<SelectedExecutions>({});
   const [isBatchLoading, setIsBatchLoading] = useState(false);
 
+  const selectedExecution = useMemo(() => {
+    const entries = Object.entries(selectedExecutions);
+    if (entries.length === 0) return null;
+    const [layerId, executionId] = entries[entries.length - 1];
+    return { layerId, executionId };
+  }, [selectedExecutions]);
+
+  const setSelectedExecution = useCallback((execution: SelectedExecution | null) => {
+    if (!execution) {
+      setSelectedExecutionsState({});
+    } else {
+      setSelectedExecutionsState((prev) => ({
+        ...prev,
+        [execution.layerId]: execution.executionId,
+      }));
+    }
+  }, []);
+
+  const setSelectedExecutions = useCallback((executions: SelectedExecutions) => {
+    setSelectedExecutionsState(executions);
+  }, []);
+
   const value = useMemo(
-    () => ({ selectedExecution, setSelectedExecution, isBatchLoading, setIsBatchLoading }),
-    [selectedExecution, isBatchLoading],
+    () => ({
+      selectedExecution,
+      selectedExecutions,
+      setSelectedExecution,
+      setSelectedExecutions,
+      isBatchLoading,
+      setIsBatchLoading,
+    }),
+    [
+      selectedExecution,
+      selectedExecutions,
+      setSelectedExecution,
+      setSelectedExecutions,
+      isBatchLoading,
+    ],
   );
 
   return (

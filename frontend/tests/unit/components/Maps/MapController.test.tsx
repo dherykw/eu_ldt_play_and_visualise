@@ -51,6 +51,7 @@ jest.mock('../../../../src/components/Maps/MapModeController', () => ({
 const mockSetIsBatchLoading = jest.fn();
 const mockBatchExecutionsContext = {
   selectedExecution: null as { layerId: string; executionId: string } | null,
+  selectedExecutions: {} as Record<string, string>,
   setSelectedExecution: jest.fn(),
   isBatchLoading: false,
   setIsBatchLoading: mockSetIsBatchLoading,
@@ -100,6 +101,7 @@ describe('MapController', () => {
     jest.useFakeTimers();
     shouldTriggerMapError = false;
     mockBatchExecutionsContext.selectedExecution = null;
+    mockBatchExecutionsContext.selectedExecutions = {};
     mockBatchExecutionsContext.isBatchLoading = false;
     mockSetIsBatchLoading.mockClear();
     jest.spyOn(useMapData, 'default').mockReturnValue({
@@ -841,6 +843,7 @@ describe('MapController', () => {
 
   test('should call setIsBatchLoading(false) when isLoadingMapData transitions from true to false with a selectedExecution', async () => {
     mockBatchExecutionsContext.selectedExecution = { layerId: 'layer-1', executionId: 'exec-1' };
+    mockBatchExecutionsContext.selectedExecutions = { 'layer-1': 'exec-1' };
 
     // First render with isLoadingMapData = true
     jest.spyOn(useMapData, 'default').mockReturnValue({

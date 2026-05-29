@@ -515,8 +515,8 @@ describe('useMapData', () => {
 
     (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockMapDataResponse);
 
-    const bid = { layerId, executionId };
-    const { result } = renderHook(() => useMapData(mockApiService, mapId, [], bid));
+    const bids = { [layerId]: executionId };
+    const { result } = renderHook(() => useMapData(mockApiService, mapId, [], bids));
 
     await waitFor(() => {
       expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(

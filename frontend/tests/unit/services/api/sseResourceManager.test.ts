@@ -270,4 +270,53 @@ describe('SseResourceManager', () => {
     manager.startFetching(['layer1'], callbacks);
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
   });
+
+  it('should not close promoted pending connection when old connection receives done', () => {
+    const onData = jest.fn();
+    const onError = jest.fn();
+    const onComplete = jest.fn();
+    const callbacks: SseCallbacks = { onData, onError, onComplete };
+
+    const eventSources: { close: jest.Mock }[] = [];
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation(() => {
+      const es = { close: jest.fn() };
+      eventSources.push(es);
+      return es;
+    });
+
+    // Start initial connection (no bid)
+    manager.startFetching(['layer1'], callbacks);
+    const [[, handleMessageOld]] = (mockApiService.subscribeToSse as jest.Mock).mock.calls;
+    expect(eventSources.length).toBe(1);
+
+    // Update bid → creates pending connection
+    manager.updateResourceBid('layer1', 'exec-1');
+    expect(eventSources.length).toBe(2);
+
+    // Old connection receives "done" → should promote pending but NOT close it
+    handleMessageOld({ data: JSON.stringify({ message: 'done' }) });
+
+    // Old connection (eventSources[0]) should be closed
+    expect(eventSources[0].close).toHaveBeenCalled();
+    // New promoted connection (eventSources[1]) should NOT be closed
+    expect(eventSources[1].close).not.toHaveBeenCalled();
+    // onComplete should NOT be called (the new connection is still active)
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it('should call cleanupAndComplete when done received without pending connection', () => {
+    const onData = jest.fn();
+    const onError = jest.fn();
+    const onComplete = jest.fn();
+    const callbacks: SseCallbacks = { onData, onError, onComplete };
+
+    manager.startFetching(['layer1'], callbacks);
+    const [[, handleMessage]] = (mockApiService.subscribeToSse as jest.Mock).mock.calls;
+
+    // "done" arrives without any pending connection
+    handleMessage({ data: JSON.stringify({ message: 'done' }) });
+
+    expect(onComplete).toHaveBeenCalledWith('layer1');
+    expect(mockEventSource.close).toHaveBeenCalled();
+  });
 });

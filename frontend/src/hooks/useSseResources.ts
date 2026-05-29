@@ -13,6 +13,8 @@ export interface LayerBid {
   executionId: string;
 }
 
+export type LayerBids = Record<string, string>;
+
 export interface UseSseResourcesResult {
   resources: SseResource[];
   errors: MapError[];
@@ -22,21 +24,24 @@ export interface UseSseResourcesResult {
 export const useSseResources = (
   manager: SseResourceManager,
   resourceIds: string[],
-  bid?: LayerBid,
+  bids?: LayerBids,
 ): UseSseResourcesResult => {
   const [resources, setResources] = useState<SseResource[]>([]);
   const [errors, setErrors] = useState<MapError[]>([]);
   const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
   const fetchedIdsRef = useRef<Set<string>>(new Set());
-  const bidRef = useRef<LayerBid | undefined>(bid);
-  bidRef.current = bid;
+  const bidsRef = useRef<LayerBids | undefined>(bids);
+  bidsRef.current = bids;
 
   const resourceIdKey = useMemo(() => {
     const sortedIds = [...resourceIds].sort((a, b) => a.localeCompare(b));
     return JSON.stringify(sortedIds);
   }, [resourceIds]);
 
-  const bidKey = useMemo(() => (bid ? `${bid.layerId}:${bid.executionId}` : ''), [bid]);
+  const bidsKey = useMemo(
+    () => (bids ? JSON.stringify(Object.entries(bids).sort(([a], [b]) => a.localeCompare(b))) : ''),
+    [bids],
+  );
 
   const handleResourceData = useCallback((resource: SseResource) => {
     setResources((prev) => {
@@ -77,7 +82,7 @@ export const useSseResources = (
       return;
     }
 
-    const currentBid = bidRef.current;
+    const currentBids = bidsRef.current;
     const newIds = parsedResourceIds.filter((id) => !fetchedIdsRef.current.has(id));
     const existingIds = parsedResourceIds.filter((id) => fetchedIdsRef.current.has(id));
 
@@ -96,21 +101,31 @@ export const useSseResources = (
         onComplete: handleResourceComplete,
       };
 
-      const idsWithBid = currentBid ? newIds.filter((id) => id === currentBid.layerId) : [];
-      const idsWithoutBid = currentBid ? newIds.filter((id) => id !== currentBid.layerId) : newIds;
+      const idsWithBid = currentBids ? newIds.filter((id) => id in currentBids) : [];
+      const idsWithoutBid = currentBids ? newIds.filter((id) => !(id in currentBids)) : newIds;
 
       if (idsWithoutBid.length > 0) {
         manager.startFetching(idsWithoutBid, callbacks);
       }
-      if (idsWithBid.length > 0 && currentBid) {
-        manager.startFetching(idsWithBid, callbacks, currentBid.executionId);
+      if (idsWithBid.length > 0 && currentBids) {
+        // Group by executionId to batch calls with the same bid
+        const byExecution = new Map<string, string[]>();
+        for (const id of idsWithBid) {
+          const execId = currentBids[id];
+          const group = byExecution.get(execId) ?? [];
+          group.push(id);
+          byExecution.set(execId, group);
+        }
+        for (const [execId, ids] of byExecution) {
+          manager.startFetching(ids, callbacks, execId);
+        }
       }
     }
 
-    if (existingIds.length > 0 && currentBid) {
-      const targetId = existingIds.find((id) => id === currentBid.layerId);
-      if (targetId) {
-        const didUpdate = manager.updateResourceBid(targetId, currentBid.executionId);
+    if (existingIds.length > 0 && currentBids) {
+      const targetIds = existingIds.filter((id) => id in currentBids);
+      for (const targetId of targetIds) {
+        const didUpdate = manager.updateResourceBid(targetId, currentBids[targetId]);
         if (didUpdate) {
           setLoadingIds((prev) => {
             const updated = new Set(prev);
@@ -123,7 +138,7 @@ export const useSseResources = (
   }, [
     manager,
     resourceIdKey,
-    bidKey,
+    bidsKey,
     handleResourceData,
     handleResourceError,
     handleResourceComplete,

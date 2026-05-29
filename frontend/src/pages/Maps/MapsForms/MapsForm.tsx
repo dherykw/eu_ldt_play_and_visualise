@@ -15,7 +15,6 @@ import { MapRef } from 'react-map-gl/maplibre';
 import { useNavigate } from 'react-router-dom';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import UnsavedChangesGuard from '../../../components/Forms/UnsavedChangesGuard';
-import PVSnackbar from '../../../components/PVSnackbar/PVSnackbar';
 import {
   LayerConfig,
   MapBatchData,
@@ -23,14 +22,16 @@ import {
   MapStyleInfo,
   MapTrackingState,
 } from '../../../components/Maps/maps.interfaces';
+import PublishDialog from '../../../components/Publish/PublishDialog';
 import { useBatchExecutions } from '../../../components/PVBatchGeneral/BatchExecutionsContext';
+import PVSnackbar from '../../../components/PVSnackbar/PVSnackbar';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { useActiveSession } from '../../../context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useMapExport } from '../../../hooks/useMapExport';
-import { usePublish, DEFAULT_EXPORT_CONFIG } from '../../../hooks/usePublish';
+import { DEFAULT_EXPORT_CONFIG, usePublish } from '../../../hooks/usePublish';
 import { MapPlot, MapsFormData } from '../../../models/maps.model';
 import { MunicipalitiesModel } from '../../../models/municipalities.model';
 import { IApiService } from '../../../services/api/IApiService';
@@ -46,7 +47,6 @@ import MapsFormLayer from './layers/MapsFormLayer';
 import { LayerFormProps, MapsFormProps, PlotFormProps } from './MapsForm.types';
 import { MapsFormDeleteDialog } from './MapsFormDeleteDialog';
 import { MapsFormExportDialog } from './MapsFormExportDialog';
-import PublishDialog from '../../../components/Publish/PublishDialog';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout/MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
@@ -173,7 +173,7 @@ function MapsForm({
     t,
   });
 
-  const { selectedExecution, setSelectedExecution } = useBatchExecutions();
+  const { selectedExecution, selectedExecutions, setSelectedExecutions } = useBatchExecutions();
 
   const {
     isExporting,
@@ -187,7 +187,7 @@ function MapsForm({
     mapId: initialData?.id,
     apiService,
     getVisibleLayers: () => getValues('layers'),
-    selectedExecution,
+    selectedExecutions,
   });
 
   const [publishSuccessMessage, setPublishSuccessMessage] = useState<string | null>(null);
@@ -252,15 +252,22 @@ function MapsForm({
     if (batchRestoredRef.current) return;
     if (batchDataFromController.length === 0) return;
 
-    const layerWithBatch = layerFields.find((l) => l.configuration.batchExecutionId);
-    if (!layerWithBatch) return;
+    const layersWithBatch = layerFields.filter((l) => l.configuration.batchExecutionId);
+    if (layersWithBatch.length === 0) return;
 
-    const { batchExecutionId } = layerWithBatch.configuration;
-    if (!batchExecutionId) return;
+    const executions: Record<string, string> = {};
+    for (const layer of layersWithBatch) {
+      const { batchExecutionId } = layer.configuration;
+      if (batchExecutionId) {
+        executions[layer.id] = batchExecutionId;
+      }
+    }
+
+    if (Object.keys(executions).length === 0) return;
 
     batchRestoredRef.current = true;
-    setSelectedExecution({ layerId: layerWithBatch.id, executionId: batchExecutionId });
-  }, [batchDataFromController, layerFields, setSelectedExecution]);
+    setSelectedExecutions(executions);
+  }, [batchDataFromController, layerFields, setSelectedExecutions]);
 
   useEffect(() => {
     if (!selectedExecution) return;

@@ -6,10 +6,10 @@
  *   Fernando Navarro Páez
  */
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { useMapExport, UseMapExportParams } from '../../hooks/useMapExport';
 import { MapLayer } from '../../models/maps.model';
 import { CustomError, IApiService } from '../../services/api/IApiService';
 import { DATA_TYPE, IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../utils/mapsExportConst';
-import { useMapExport, UseMapExportParams } from '../../hooks/useMapExport';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -76,7 +76,7 @@ describe('useMapExport', () => {
         mapId: mockMapId,
         apiService: mockApiService,
         getVisibleLayers: mockGetVisibleLayers,
-        selectedExecution: null,
+        selectedExecutions: {},
         ...params,
       }),
     );
@@ -145,7 +145,7 @@ describe('useMapExport', () => {
       expect(result.current.onlyLayers).toEqual(['data-layer-1::batch-123', 'data-layer-2']);
     });
 
-    it('should use selectedExecution batchId over layer configuration when provided', () => {
+    it('should use selectedExecutions batchId over layer configuration when provided', () => {
       const mockLayers: MapLayer[] = [
         {
           id: 'layer-id-1',
@@ -161,12 +161,43 @@ describe('useMapExport', () => {
       mockGetVisibleLayers.mockReturnValue(mockLayers);
 
       const { result } = renderUseMapExport({
-        selectedExecution: { layerId: 'layer-id-1', executionId: 'batch-new' },
+        selectedExecutions: { 'layer-id-1': 'batch-new' },
       });
 
       expect(result.current.onlyLayers).toEqual([
         'data-layer-1::batch-new',
         'data-layer-2::batch-456',
+      ]);
+    });
+
+    it('should use selectedExecutions for multiple layers simultaneously', () => {
+      const mockLayers: MapLayer[] = [
+        {
+          id: 'layer-id-1',
+          layerId: 'data-layer-1',
+          configuration: { visibility: true, batchExecutionId: 'batch-old-1' },
+        } as MapLayer,
+        {
+          id: 'layer-id-2',
+          layerId: 'data-layer-2',
+          configuration: { visibility: true, batchExecutionId: 'batch-old-2' },
+        } as MapLayer,
+        {
+          id: 'layer-id-3',
+          layerId: 'data-layer-3',
+          configuration: { visibility: true },
+        } as MapLayer,
+      ];
+      mockGetVisibleLayers.mockReturnValue(mockLayers);
+
+      const { result } = renderUseMapExport({
+        selectedExecutions: { 'layer-id-1': 'exec-new-1', 'layer-id-2': 'exec-new-2' },
+      });
+
+      expect(result.current.onlyLayers).toEqual([
+        'data-layer-1::exec-new-1',
+        'data-layer-2::exec-new-2',
+        'data-layer-3',
       ]);
     });
   });

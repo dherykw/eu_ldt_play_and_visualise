@@ -18,6 +18,8 @@ import {
 import {
   BLANK_STYLE,
   customMapRequest,
+  getBatchExecutionId,
+  getFilteredLayers,
   loadBaseStyle,
   renderMap,
 } from '../../../src/utils/mapRender';
@@ -337,6 +339,70 @@ describe('mapHandler', () => {
 
       await expect(renderMap(mockMapData, 800, 600)).rejects.toThrow(dataError);
       expect(mockMapInstance.release).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('getFilteredLayers', () => {
+    it('should filter layers by base layerId ignoring batch suffix and return all layers when onlyLayers is empty', () => {
+      const layers: MapResponse['layers'] = [
+        {
+          id: 'layer-1',
+          layerId: 'uuid-1',
+          configuration: { key: 'key-1' },
+        },
+        {
+          id: 'layer-2',
+          layerId: 'uuid-2::batch-1',
+          configuration: { key: 'key-2' },
+        },
+        {
+          id: 'layer-3',
+          configuration: { key: 'key-3' },
+        } as any,
+      ];
+
+      const resultEmpty = getFilteredLayers(layers, []);
+      expect(resultEmpty).toEqual(layers);
+
+      const resultWithBatch = getFilteredLayers(layers, ['uuid-2::batch-1']);
+      expect(resultWithBatch).toHaveLength(1);
+      expect(resultWithBatch[0].layerId).toBe('uuid-2::batch-1');
+
+      const resultWithoutBatch = getFilteredLayers(layers, ['uuid-2']);
+      expect(resultWithoutBatch).toHaveLength(1);
+      expect(resultWithoutBatch[0].layerId).toBe('uuid-2::batch-1');
+
+      const resultWithInvalidLayer = getFilteredLayers(layers, ['uuid-1', 'uuid-3']);
+      expect(resultWithInvalidLayer).toHaveLength(1);
+      expect(resultWithInvalidLayer[0].layerId).toBe('uuid-1');
+    });
+  });
+
+  describe('getBatchExecutionId', () => {
+    it('should return batch from onlyLayers when specified, otherwise use layer configuration batch', () => {
+      const layerWithBatch: MapResponse['layers'][number] = {
+        id: 'layer-1',
+        layerId: 'uuid-1',
+        configuration: { key: 'key-1', batchExecutionId: 'batch-original' },
+      };
+
+      const layerWithoutBatch: MapResponse['layers'][number] = {
+        id: 'layer-2',
+        layerId: 'uuid-2',
+        configuration: { key: 'key-2' },
+      };
+
+      const batchOverride = getBatchExecutionId(layerWithBatch, ['uuid-1::batch-override']);
+      expect(batchOverride).toBe('batch-override');
+
+      const batchOriginal = getBatchExecutionId(layerWithBatch, ['uuid-1']);
+      expect(batchOriginal).toBe('batch-original');
+
+      const noBatch = getBatchExecutionId(layerWithoutBatch, []);
+      expect(noBatch).toBeUndefined();
+
+      const noBatchWithIdNoBatch = getBatchExecutionId(layerWithoutBatch, ['uuid-2']);
+      expect(noBatchWithIdNoBatch).toBeUndefined();
     });
   });
 });

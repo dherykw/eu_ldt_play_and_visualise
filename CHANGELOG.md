@@ -1,4 +1,287 @@
-# Changelog from D03.04.1.Mar2026 to PV-1.0.0
+# Changelog from Alpha-PV-1.0.0 to PV-1.0.0
+ 
+## fix
+- batch details
+- use batchId on map export and publish
+- update mapLayerConfigToLayerProps unit tests
+- update useLlist unit tests
+- update PublisForm price field
+- update PublishDialog unit test
+- update publish to marketplace form
+- resolvve circular dependency beetween apiResponseAnalyzer/types and ucs.utils
+- use dynamic fake token in publish map tests
+- fix minor details
+- update error handling when login fetch is unavailable
+- update create report permissions
+- set minimum height for ListCard component
+- update condition for loading report data in ReportsForm
+- update P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 acceptance test
+- remove serial from 034 map visualisation tests
+- remove console log spy in useAuth tests
+- remove console log statements on token refresh failure
+- suppress console log output in useAuth tests
+- update Add maps to visual testing examples
+- update tests
+- update VIZ01-FTC02 acceptance test
+- update refresh token
+- update 033 map visualisation delete
+- remove modeserial from 034 map visualisation tests
+- update report actions on map.controller
+- update schemas and report controller
+- disabled export map button in edit mode
+- add error handling test for record loading failure
+- update P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 acceptance test
+- update screenshot method to target canvas in map comparison
+- change chip styles in KanbanView
+- update how to hide a layer on compare mode
+- error routes
+- fix variable not found: PRIVATE_MASTER_KEY
+- update Content-Security-Policy to include Google Fonts
+- add redirect to login on token refresh failure
+- fix auth.routes test
+- close session on logout
+- update restricted access to user role
+- update logout in auth.controller
+- mapSummary behavior when user is logged in
+- remove cookies when no user access
+- update performance tests
+- fix readOnly details in mapsForm and filters
+- update VIZ08-FTC01 acceptance test
+- update restricted map at VIZ01-FTC01 test
+- update write access to restricted items
+- update restricted scope in report controller
+- improve font loading
+- user role cannot create maps, dennied access and hide creation buttons
+- update getMapsUsingDataLayer
+- fix restricted permissions in maps
+- update map and report services
+- fix edit icon  visibility on map view
+- update restricted list maps
+- update RestrictedPermissionField
+- fix scrollbar in tables
+- update map list response
+- fix embeded map layout
+- correct dataLayersInfo assignment in useMapSummaryData
+- update 034_map_visualisation feature
+- use admin to edit and delete maps
+- use action.readOnly on lilst reports actions
+- use action.readOnly on lilst map actions
+- update MapsFormToolbar unit tests
+- update report.service unit test
+- update acceptance tests
+- update hasAccessToRecord
+- update acceptance test login steps
+- validate report access to instance generation
+- reportsFilter test error log
+- add current branch to TruffleHog check
+- build ts errors
+- update non users details in maps
+- ensure handleLogout is called correctly in LogoutDialog
+- update useMunicipalityBoundaries
+- fix last api responses
+- user api response
+- fix more api responses
+- api examples
+- update save-backend-env in Makefile
+- generate PRIVATE_MASTER_KEY on replace_tokens
+- fix Makefile syntax error
+- update Makefile
+- save external oauth2 client secret encrypted
+- fix nested buttons errors
+- add normalizeConfiguration function and update PlotsForm to use it
+- fix client secret on datasources
+- fix datePicker design
+- fix remove data-id from assets migration
+- form dessing issues
+- task-24281 frequency form width
+- fix pg client Deprecation Warning
+- update asset name
+- update assets in maps and reports
+- task-24298 align right and left menus
+- update assets.lineage in some types
+- task-24290 fix exports dialogs size between tabs
+- task-24286 correct discard message
+- task 24293 - delete line in maps layers and plots container
+- task-24278 delete checkbox
+- task-24275 scrollbar delete borderRadius
+- task-24270 fix button in capital letter
+- task-24272 map-form-plot must be align to the right
+- fix headings properties
+- fix swagger versions
+- update ExportImageForm component
+- try to fix snyk issue
+- fix snyk navigation issue  in useReportsCrud
+- fix sonarq issues
+- use useAppConfigContext
+- filter irrelevant configuration fields on submit in PlotsForm
+- simplify plot configuration rendering logic
+- add test to reset config fields
+- fix plot configuration on edit mode and add default preview
+- fix lint error
+- add shared to sonarq
+- add ignoreDeprecations 6.0 to frontend
+- install dependencies before building shared workspace
+- add ignoreDeprecations option
+- fix numeric category color
+- fix snyk minor issue
+- fix acceptance tests
+- fix legend generation in map export as image
+- fix sonarq issue
+- update histogram configuration patterns to allow empty values
+- replace hardcoded keys with mock values in DataLayersForm tests to pass Snyk
+- enhance cookie handling and add tests for token chunking and reassembly
+- enhance cookie handling and error logging in authentication flow
+- add test case with nested JSON data for plots
+- fix with nested JSON data for plots
+- enhance plot configuration schemas and add tests for plot creation by type
+- update error message when map export fails
+- add a11y check to delete dialog with dependencies
+- update minimatch version to ^10.0.0
+- add validation to auth/callback code parameter
+- replace PVTextField with PVNumberField in DataLayersForm and HistogramForm
+- remove additionalArguments from Snyk configuration
+- update skipped acceptance tests
+-  use --all-project  in snyk
+- run npm install in snyk qualityChecks pipeline
+- update snyk install deps in qualityChecks pipeline
+- update snyk step in qualityChecks pipeline
+- change dependency installation in snyk step
+- fix failing api tests
+- add a test to check 409 response on put with existing name
+- fix acceptance tests of plots
+- update useEffect dependencies to include DOMAIN in PVDataSelect
+- update package-lock.json
+- fix sonarq issues
+
+## refactor
+- update marketplace categories endpoint
+- add RestrictedScope component
+- rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
+- rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
+- simplify error messages for data layer retrieval and update related tests
+- remove unused errorUtils mocks from various controller tests
+- remove some duplicarions
+- refactor error handling and improve error messages across controllers and service and update related tests
+- refactor useCrudPages
+- reports clean up in frontend
+- enhance error handling by adding missing field error message and updating existing messages
+- replace manual error handling with centralized error management in dataLayer and datasource controllers
+- refactor handle errors in municipalities controller
+- centralize error handling in map controller and service
+- uipdate useCrudPage
+- remove duplicated code from Maps component
+- remove duplicated code from some Pages components
+- move plots generators to shared
+- move mapLayerConfigToLayerProps to shared
+- use getFeatureColor from shared library
+- add a shared library
+- remove default values for frequency type and histogram style in HistogramForm
+
+## PR Merge
+- fix: batch details in compare mode- Use batchId on map export and publish- Generate map images with batch data- feat: batch implementation in mapCompare- Publish Plots and Report instances on Marketplace- feat: Batch implementation v1- Publish a map on marketplace- Chore: Automatic Deploy FluentBit- fix: role chips on reports form- Update refresh token behavior- Update Add maps to visual testing examples in acceptance tests- Fix some acceptance tests- fix: error routes- fix: map summary and fonts- Fix backend logout steps- Fix variable not found: PRIVATE_MASTER_KEY- Update Restricted Scope in maps and reports- fix: MapSummary base layers and scrollbar in tables- Fix embeded map layout- Update Content Security Policy to use dynamic frame ancestors- First iteration to allow to include public maps inside iframes- Add current branch to TruffleHog check- fix: last api responses- fix(backend): fix more api responses- fix(backend): api examples- Update frontend dependencies and setup- Update TypeScript setup to 6/7 in backend- Save external oauth2 client secret encrypted- feat: Prevent accidental data loss when leaving edit/create forms- Fix client secret on datasources- fix(backend): Fix histogram values- Fix some UI issues- Remove data_id column from assets table- Fix assets- Fix swagger versions- refactor: unify error handling in controllers- Remove duplicated code in frontend- Remove duplicated code from Pages components- fix: plot configuration on edit mode and add default preview- Move some duplicated code to shared- Add a shared library- Fix numeric category color- Fix acceptance tests- Refactor MapsForm- Fix nested JSON data for plots- fix(schema): update histogram configuration patterns to allow empty values- fix: auth when JWT is too big to set in cookies- fix: form validations and plot schema- interval validation for histogram configuration- Update error message when map export fails- Add a11y check to delete dialog with dependencies- Add validation to auth/callback code parameter- Fix some issues
+
+## feat
+- enhance MapLayersDropdown tests with batch data handling and auto-restore behavior
+- update mapRender to use batchExecutionId fron onlyLayers
+- update useMapData unit tests
+- add batchId to sources and layers
+- add batchId to mapRender
+- add batchId to mapsLayers
+- update visibility icons in MapLayersDropdown
+- batch implementation in mapCompare
+- save batch selection
+- update unknownId api tests
+- add publish to marketplace button on report instances
+- publish report instances to marketplace
+- add more batch functionality and update slider styles
+- minor changes
+- publish plot on marketplace
+- implement batch UI
+- enhance map componentes with batch execution context
+- add publish button on map plots
+- update sseResourceManager to use batchId
+- add optional bid to updateLayer
+- implement PVBatch and PVBatchGeneral components with slider functionality and tests
+- add publish to marketplace button on maps
+- add publish map to marketplace
+- implement batch data handling in map components and related interfaces
+- add marketplace setup
+- add updateLayer api test
+- add ucs batch data to updateLayer response
+- update auth controller tests
+- Create Automatic Deploy FluentBit
+- save traces on api tests fails
+- add data-testid to MapCompare
+- update useAuth unit tests
+- updated chips in restrictedScope form and permissions
+- refactor restricted maps tests
+- add restricted fields to reports
+- auto-login when exists cookie
+- npm audit fix
+- add read and write permissions field on restricted maps
+- update Content Security Policy to use dynamic frame ancestors
+- restricted lists on maps and reports
+- add restricted fields to maps and reports
+- update hasAccessToRecord
+- refactor duplicated code at report controller
+- add permissions entry to getUser
+- add UserLanguageMenu component and integrate language selection in Toolbar
+- update schemas responses
+- enhance user experience by updating empty state handling for anonymous users across components
+- update mapSummary and related components to handle user login
+- enhance report access control wit anonymous user
+- allow non users access to public reports
+- add allowReports prop to manage report action visibility across components
+- allow non users to export plots in public maps
+- add user authentication handling to map components and forms
+- allow non users to export data from public maps
+- enhance authentication flow with session evidence and redirect handling
+- fetch optional in useMunicipalityBoundaries
+- allow non users access to plots on a public map
+- enhance read-only functionality and update style_url references in Maps component
+- remove 401 response from public schemas
+- allow non users to download file instance of public reports
+- allow non uers to list instances of public reports
+- add actions.readOnly to list in reports
+- allow non users to list public reports
+- add style_url_name in map responses
+- allow to export public maps as image
+- update MapsFilter and MapsList components to conditionally render filters based on user session and simplify data handling in tests
+- add actions to map responses
+- enhance useCrudPage with user role checks for create permissions
+- integrate CookiePreferencesButton with user session handling
+- allow public map view and handle login/logout
+- updatescopes in updateLayer
+- add hasAccessToRecord to map controller
+- update list response in map controller
+- remove auth check in map routes
+- use global react-i18next mock in frontend
+- update deps and ts config in frontend
+- Update TypeScript setup to 6/7
+- add UnsavedChangesGuard component and integrate it into forms
+- change the order of frequency and layer/plots in reports form
+- change hierarchy of +Add buttons in mapForm
+- remove data_id column from assets table
+- task-24279 allow open map on list view
+- remove unused deps
+- use azure mirror for backend docker image while ubuntu is down
+- update ExportPlot component
+- add uuid package to dependencies
+- update pages/Maps component
+- implement handleController error for centralized error management and avoid duplications
+- refactor useCrudPage in frontend
+- update typescript to 6
+- update mapsform unit tests
+- add MapsForm dialogs unit tests
+- add MapsForm/hooks unit tests
+- extract components and hooks from MapsForm
+- enhance HistogramForm tests with interval, minValue, and maxValue validations
+- add interval validation for histogram configuration
+- enhance date handling for epoch millisecond timestamps in time series processing
+- add PVNumberField component
+
+
+# Changelog from D03.04.1.Mar2026 to Alpha-PV-1.0.0
  
 ## feat
 - Add changelog and update sbom file
@@ -1980,6 +2263,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

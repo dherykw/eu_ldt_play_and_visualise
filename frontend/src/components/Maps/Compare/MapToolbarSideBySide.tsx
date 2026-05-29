@@ -9,10 +9,10 @@ import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
 import ThreeDRotationIcon from '@mui/icons-material/ThreeDRotation';
 import { Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { MAP_MODES } from '../../../config/config.const';
 import PVButton from '../../PVButton/PVButton';
 import { LayerConfig, MapBatchData } from '../maps.interfaces';
 import MapLayersDropdown from './MapLayersDropdown';
-import { MAP_MODES } from '../../../config/config.const';
 
 interface MapToolbarSideBySideProps {
   readonly layers: LayerConfig[];
@@ -21,6 +21,7 @@ interface MapToolbarSideBySideProps {
   readonly onSetMode: (mode: string) => void;
   readonly is3DEnabled: boolean;
   readonly batchData?: MapBatchData[];
+  readonly savedBatchExecutionId?: string;
 }
 
 function MapToolbarSideBySide({
@@ -30,6 +31,7 @@ function MapToolbarSideBySide({
   onSetMode,
   is3DEnabled,
   batchData,
+  savedBatchExecutionId,
 }: MapToolbarSideBySideProps) {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
@@ -50,7 +52,12 @@ function MapToolbarSideBySide({
       }}
       data-testid="map-toolbar-side-by-side"
     >
-      <MapLayersDropdown layers={layers} setLayers={setLayers} batchData={batchData} />
+      <MapLayersDropdown
+        layers={layers}
+        setLayers={setLayers}
+        batchData={batchData}
+        savedBatchExecutionId={savedBatchExecutionId}
+      />
       <PVButton
         variants={{ type: 'primary', scope: 'mapCompare' }}
         modifiers={{

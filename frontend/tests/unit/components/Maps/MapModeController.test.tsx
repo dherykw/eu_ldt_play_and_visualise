@@ -53,12 +53,13 @@ jest.mock('../../../../src/components/FirstPersonView/processLayersToGeoJSON', (
 
 import { act, render, waitFor } from '@testing-library/react';
 import { LayerProps } from 'react-map-gl/maplibre';
-import MapModeController from '../../../../src/components/Maps/MapModeController';
+import type { FirstPersonControllerProps } from '../../../../src/components/FirstPersonView/FirstPersonController';
 import MapCompare from '../../../../src/components/Maps/Compare/MapCompare';
-import { MAP_MODES } from '../../../../src/config/config.const';
+import MapModeController from '../../../../src/components/Maps/MapModeController';
 import { LayerConfig, MapSource } from '../../../../src/components/Maps/maps.interfaces';
 import MapView, { MapViewProps } from '../../../../src/components/Maps/MapView';
-import type { FirstPersonControllerProps } from '../../../../src/components/FirstPersonView/FirstPersonController';
+import { MAP_MODES } from '../../../../src/config/config.const';
+import { IApiService } from '../../../../src/services/api';
 
 jest.mock('../../../../src/components/Maps/Compare/MapCompare');
 jest.mock('../../../../src/components/Maps/MapView');
@@ -95,6 +96,15 @@ const mockLayersBBDD: LayerConfig[] = [
   { id: 'bbdd-layer-1', rhfId: 'rhf-1', configuration: { type: 'raster' } },
 ];
 
+const mockApiService: IApiService = {
+  getAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+  request: jest.fn(),
+  subscribeToSse: jest.fn(),
+};
+
 describe('MapModeController', () => {
   beforeEach(() => {
     lastReceivedMapCompareProps = null;
@@ -113,6 +123,7 @@ describe('MapModeController', () => {
   it('should render MapCompare and pass the correct props when in COMPARE mode', () => {
     render(
       <MapModeController
+        apiService={mockApiService}
         sources={[]}
         layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
@@ -143,6 +154,7 @@ describe('MapModeController', () => {
   it('should render MapViewComponent with interactiveLayers undefined when in COMPARE mode', () => {
     render(
       <MapModeController
+        apiService={mockApiService}
         sources={[]}
         layers={mockLayersBBDD}
         // @ts-expect-error Testing undefined case
@@ -174,6 +186,7 @@ describe('MapModeController', () => {
   it('should render MapViewComponent with correct props when not in COMPARE mode', () => {
     render(
       <MapModeController
+        apiService={mockApiService}
         sources={[]}
         layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
@@ -204,6 +217,7 @@ describe('MapModeController', () => {
   it('should render MapViewComponent with interactiveLayers undefined when not in COMPARE mode', () => {
     render(
       <MapModeController
+        apiService={mockApiService}
         sources={[]}
         layers={mockLayersBBDD}
         // @ts-expect-error Testing undefined case
@@ -238,6 +252,7 @@ describe('MapModeController', () => {
 
     render(
       <MapModeController
+        apiService={mockApiService}
         sources={[]}
         layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
@@ -291,6 +306,7 @@ describe('MapModeController', () => {
 
     const { rerender } = render(
       <MapModeController
+        apiService={mockApiService}
         sources={[]}
         layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
@@ -326,6 +342,7 @@ describe('MapModeController', () => {
 
     rerender(
       <MapModeController
+        apiService={mockApiService}
         sources={[]}
         layers={mockLayersBBDD}
         interactiveLayers={['interactive-layer']}
@@ -350,5 +367,89 @@ describe('MapModeController', () => {
     );
 
     expect(mockOnApplyCompareResult).toHaveBeenCalledWith(comparedLayers);
+  });
+
+  it('should pass batchData to MapCompare when in COMPARE mode', () => {
+    const mockBatchData = [
+      {
+        id: 'batch-layer-1',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+
+    render(
+      <MapModeController
+        apiService={mockApiService}
+        sources={[]}
+        layers={mockLayersBBDD}
+        interactiveLayers={['interactive-layer']}
+        initialViewState={{
+          bounds: [
+            [0, 1],
+            [1, 2],
+          ],
+          zoom: 1,
+        }}
+        style={{ width: '100%', height: '100%' }}
+        mapRef={{ current: null }}
+        onMapError={jest.fn()}
+        isLoadingMapData={false}
+        currentMapMode={MAP_MODES.COMPARE}
+        is3DEnabled={false}
+        combineBoundary={{ minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 }}
+        maxPitch={0}
+        mapKey=""
+        batchData={mockBatchData}
+      />,
+    );
+
+    expect(lastReceivedMapCompareProps).not.toBeNull();
+    expect((lastReceivedMapCompareProps as unknown as { batchData: unknown }).batchData).toEqual(
+      mockBatchData,
+    );
+  });
+
+  it('should not pass batchData to MapView when not in COMPARE mode', () => {
+    const mockBatchData = [
+      {
+        id: 'batch-layer-1',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+
+    render(
+      <MapModeController
+        apiService={mockApiService}
+        sources={[]}
+        layers={mockLayersBBDD}
+        interactiveLayers={['interactive-layer']}
+        initialViewState={{
+          bounds: [
+            [0, 1],
+            [1, 2],
+          ],
+          zoom: 1,
+        }}
+        style={{ width: '100%', height: '100%' }}
+        mapRef={{ current: null }}
+        onMapError={jest.fn()}
+        isLoadingMapData={false}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        is3DEnabled={false}
+        combineBoundary={{ minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 }}
+        maxPitch={0}
+        mapKey=""
+        batchData={mockBatchData}
+      />,
+    );
+
+    expect(lastReceivedMapCompareProps).toBeNull();
+    expect(lastReceivedMapViewProps).not.toBeNull();
   });
 });

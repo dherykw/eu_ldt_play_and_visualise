@@ -6,8 +6,8 @@
  *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
-import MapToolbarSideBySide from '../../../../../src/components/Maps/Compare/MapToolbarSideBySide';
 import MapLayersDropdown from '../../../../../src/components/Maps/Compare/MapLayersDropdown';
+import MapToolbarSideBySide from '../../../../../src/components/Maps/Compare/MapToolbarSideBySide';
 import { LayerConfig } from '../../../../../src/components/Maps/maps.interfaces';
 import { MAP_MODES } from '../../../../../src/config/config.const';
 
@@ -101,5 +101,49 @@ describe('MapToolbarSideBySide', () => {
 
     const button3D = screen.getByRole('button', { name: 'domains.maps.buttons.3Dview' });
     expect(button3D).toBeDisabled();
+  });
+
+  it('should pass batchData and savedBatchExecutionId to MapLayersDropdown', () => {
+    const batchData = [
+      {
+        id: 'layer1',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+
+    render(
+      <MapToolbarSideBySide
+        layers={defaultProps.layers}
+        setLayers={defaultProps.setLayers}
+        currentMode={defaultProps.currentMode}
+        onSetMode={defaultProps.onSetMode}
+        is3DEnabled={defaultProps.is3DEnabled}
+        batchData={batchData}
+        savedBatchExecutionId="exec-123"
+      />,
+    );
+
+    const actualProps = MockedMapLayersDropdown.mock.calls[0][0];
+    expect(actualProps.batchData).toEqual(batchData);
+    expect(actualProps.savedBatchExecutionId).toBe('exec-123');
+  });
+
+  it('should pass undefined batchData and savedBatchExecutionId when not provided', () => {
+    render(
+      <MapToolbarSideBySide
+        layers={defaultProps.layers}
+        setLayers={defaultProps.setLayers}
+        currentMode={defaultProps.currentMode}
+        onSetMode={defaultProps.onSetMode}
+        is3DEnabled={defaultProps.is3DEnabled}
+      />,
+    );
+
+    const actualProps = MockedMapLayersDropdown.mock.calls[0][0];
+    expect(actualProps.batchData).toBeUndefined();
+    expect(actualProps.savedBatchExecutionId).toBeUndefined();
   });
 });

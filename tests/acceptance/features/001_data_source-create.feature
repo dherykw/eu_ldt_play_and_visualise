@@ -35,7 +35,8 @@ Feature: [P&V-DAT01] Create and configure a new data source
     And I filter data source with "AT_Scenarios"
     And new "AT_Scenarios" data source is displayed in list
 
-  @TC12568
+  @TC12568 @skip
+    # need external data source
   Scenario: P&V-DAT01-FTC03 - The system successfully creates a new External data source with valid data
     When I fill required fields for data source:
       | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client secret |

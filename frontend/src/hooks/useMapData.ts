@@ -14,13 +14,13 @@ import {
 } from '../components/Maps/maps.interfaces';
 import { CustomError, IApiService } from '../services/api';
 import { SseResourceManager } from '../services/api/sseResourceManager';
-import { LayerBid, useSseResources } from './useSseResources';
+import { LayerBids, useSseResources } from './useSseResources';
 
 const useMapData = (
   apiService: IApiService,
   map_id: string,
   additionalLayerIds: string[] = [],
-  bid?: LayerBid,
+  bids?: LayerBids,
 ): UseSourcesDataHookResult => {
   const [layerIds, setLayerIds] = useState<string[]>([]);
   const [metadataError, setMetadataError] = useState<MapError | null>(null);
@@ -91,7 +91,7 @@ const useMapData = (
     return Array.from(new Set(combined));
   }, [layerIds, additionalLayerIds]);
 
-  const sseResult = useSseResources(sseManager, allLayerIds, bid);
+  const sseResult = useSseResources(sseManager, allLayerIds, bids);
   const { resources, errors: resourceErrors } = sseResult;
   const areResourcesLoading = sseResult.isLoading;
 
@@ -107,9 +107,9 @@ const useMapData = (
         data: resource.data,
         attribution: resource.attribution ?? '',
       };
-      if (bid?.layerId === resource.id) {
+      if (bids && resource.id in bids) {
         const sourceWithBid: MapSource = {
-          id: `${resource.id}::${bid.executionId}`,
+          id: `${resource.id}::${bids[resource.id]}`,
           type: 'geojson',
           data: resource.data,
           attribution: resource.attribution ?? '',
@@ -120,7 +120,7 @@ const useMapData = (
     };
     const sources = resources.flatMap(transformResourceToSource);
     return sources;
-  }, [resources, bid]);
+  }, [resources, bids]);
 
   const mapErrors = useMemo((): MapError[] => {
     const allErrors = [...resourceErrors];

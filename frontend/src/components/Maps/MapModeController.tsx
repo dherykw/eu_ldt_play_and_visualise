@@ -9,6 +9,7 @@ import { Box } from '@mui/material';
 import { CSSProperties, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import { MAP_MODES } from '../../config/config.const';
+import { LayerBids } from '../../hooks/useSseResources';
 import { GeographicalBoundary } from '../../models/municipalities.model';
 import { IApiService } from '../../services/api';
 import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
@@ -21,7 +22,6 @@ import {
   MapSource,
 } from './maps.interfaces';
 import MapView from './MapView';
-import { LayerBid } from '../../hooks/useSseResources';
 
 const FirstPersonController = lazy(() =>
   import('../FirstPersonView/FirstPersonController').then((module) => ({
@@ -49,7 +49,7 @@ export interface MapModeControllerProps {
   readonly mapKey: string;
   readonly combineBoundary: GeographicalBoundary;
   readonly batchData?: MapBatchData[];
-  readonly bid?: LayerBid;
+  readonly bids?: LayerBids;
 }
 
 function MapModeController({
@@ -71,14 +71,14 @@ function MapModeController({
   mapKey,
   combineBoundary,
   batchData,
-  bid,
+  bids,
 }: MapModeControllerProps): React.ReactElement {
   const [comparedLayers, setComparedLayers] = useState<LayerConfig[] | null>(null);
   const prevModeRef = useRef(currentMapMode);
 
   const layersFor2D: LayerProps[] = useMemo(
-    () => (comparedLayers ?? layers).map((layer) => mapLayerConfigToLayerProps(layer, bid)),
-    [layers, comparedLayers, bid],
+    () => (comparedLayers ?? layers).map((layer) => mapLayerConfigToLayerProps(layer, bids)),
+    [layers, comparedLayers, bids],
   );
 
   useEffect(() => {

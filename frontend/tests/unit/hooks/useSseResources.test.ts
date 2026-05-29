@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import { act, renderHook } from '@testing-library/react';
-import { LayerBid, useSseResources } from '../../../src/hooks/useSseResources';
+import { LayerBids, useSseResources } from '../../../src/hooks/useSseResources';
 import { SseCallbacks, SseResourceManager } from '../../../src/services/api/sseResourceManager';
 
 describe('useSseResources', () => {
@@ -163,17 +163,17 @@ describe('useSseResources', () => {
       onData = callbacks.onData;
     });
     const manager = mockManager as unknown as SseResourceManager;
-    const bid1: LayerBid = { layerId: 'a', executionId: 'bid-1' };
+    const bids1: LayerBids = { a: 'bid-1' };
     const { result, rerender } = renderHook(
-      ({ manager, ids, bid }) => useSseResources(manager, ids, bid),
+      ({ manager, ids, bids }) => useSseResources(manager, ids, bids),
       {
-        initialProps: { manager, ids, bid: bid1 as LayerBid | undefined },
+        initialProps: { manager, ids, bids: bids1 as LayerBids | undefined },
       },
     );
     expect(mockManager.startFetching).toHaveBeenCalledTimes(2);
     // ids without bid ('b') are fetched without executionId
     expect(mockManager.startFetching).toHaveBeenCalledWith(['b'], expect.any(Object));
-    // ids with bid ('a' matching bid.layerId) are fetched with executionId
+    // ids with bid ('a' matching bids key) are fetched with executionId
     expect(mockManager.startFetching).toHaveBeenCalledWith(['a'], expect.any(Object), 'bid-1');
     expect(mockManager.updateResourceBid).not.toHaveBeenCalled();
 
@@ -186,8 +186,8 @@ describe('useSseResources', () => {
       { id: 'b', data: { value: 200 } },
     ]);
 
-    const bid2: LayerBid = { layerId: 'a', executionId: 'bid-2' };
-    rerender({ manager, ids, bid: bid2 });
+    const bids2: LayerBids = { a: 'bid-2' };
+    rerender({ manager, ids, bids: bids2 });
 
     expect(mockManager.updateResourceBid).toHaveBeenCalledTimes(1);
     expect(mockManager.updateResourceBid).toHaveBeenCalledWith('a', 'bid-2');
@@ -205,8 +205,8 @@ describe('useSseResources', () => {
   it('should separate ids with and without bid when starting fetch', () => {
     const ids = ['target-layer', 'other-layer'];
     const manager = mockManager as unknown as SseResourceManager;
-    const bid: LayerBid = { layerId: 'target-layer', executionId: 'exec-123' };
-    renderHook(() => useSseResources(manager, ids, bid));
+    const bids: LayerBids = { 'target-layer': 'exec-123' };
+    renderHook(() => useSseResources(manager, ids, bids));
 
     // Should be called twice: once for non-bid ids, once for bid ids
     expect(mockManager.startFetching).toHaveBeenCalledTimes(2);
@@ -225,17 +225,20 @@ describe('useSseResources', () => {
       onData = callbacks.onData;
     });
     const manager = mockManager as unknown as SseResourceManager;
-    const { rerender } = renderHook(({ manager, ids, bid }) => useSseResources(manager, ids, bid), {
-      initialProps: { manager, ids, bid: undefined as LayerBid | undefined },
-    });
+    const { rerender } = renderHook(
+      ({ manager, ids, bids }) => useSseResources(manager, ids, bids),
+      {
+        initialProps: { manager, ids, bids: undefined as LayerBids | undefined },
+      },
+    );
 
     act(() => {
       onData({ id: 'a', data: { val: 1 } });
     });
 
-    // Change bid to a non-existing layerId
-    const newBid: LayerBid = { layerId: 'non-existing', executionId: 'exec-1' };
-    rerender({ manager, ids, bid: newBid });
+    // Change bids to a non-existing layerId
+    const newBids: LayerBids = { 'non-existing': 'exec-1' };
+    rerender({ manager, ids, bids: newBids });
 
     expect(mockManager.updateResourceBid).not.toHaveBeenCalled();
   });
@@ -250,5 +253,75 @@ describe('useSseResources', () => {
       expect.arrayContaining(['a', 'b', 'c']),
       expect.any(Object),
     );
+  });
+
+  it('should handle multiple bids for different layers simultaneously', () => {
+    const ids = ['layer-a', 'layer-b', 'layer-c'];
+    const manager = mockManager as unknown as SseResourceManager;
+    const bids: LayerBids = { 'layer-a': 'exec-1', 'layer-b': 'exec-2' };
+    renderHook(() => useSseResources(manager, ids, bids));
+
+    // layer-c has no bid, layers a and b have bids
+    expect(mockManager.startFetching).toHaveBeenCalledWith(['layer-c'], expect.any(Object));
+    // Each layer with a different executionId gets its own startFetching call
+    expect(mockManager.startFetching).toHaveBeenCalledWith(
+      ['layer-a'],
+      expect.any(Object),
+      'exec-1',
+    );
+    expect(mockManager.startFetching).toHaveBeenCalledWith(
+      ['layer-b'],
+      expect.any(Object),
+      'exec-2',
+    );
+  });
+
+  it('should group layers with same executionId in a single startFetching call', () => {
+    const ids = ['layer-a', 'layer-b', 'layer-c'];
+    const manager = mockManager as unknown as SseResourceManager;
+    // Both layer-a and layer-b share the same executionId
+    const bids: LayerBids = { 'layer-a': 'shared-exec', 'layer-b': 'shared-exec' };
+    renderHook(() => useSseResources(manager, ids, bids));
+
+    // layer-c without bid
+    expect(mockManager.startFetching).toHaveBeenCalledWith(['layer-c'], expect.any(Object));
+    // layers a and b grouped together with same executionId
+    expect(mockManager.startFetching).toHaveBeenCalledWith(
+      expect.arrayContaining(['layer-a', 'layer-b']),
+      expect.any(Object),
+      'shared-exec',
+    );
+    // Total: 2 calls (one for no-bid, one for shared bid)
+    expect(mockManager.startFetching).toHaveBeenCalledTimes(2);
+  });
+
+  it('should call updateResourceBid for multiple existing resources when bids change', () => {
+    const ids = ['layer-a', 'layer-b'];
+    let onData: SseCallbacks['onData'] = () => {};
+    mockManager.startFetching.mockImplementation((_, callbacks: SseCallbacks) => {
+      onData = callbacks.onData;
+    });
+    const manager = mockManager as unknown as SseResourceManager;
+
+    // Start without bids
+    const { rerender } = renderHook(
+      ({ manager, ids, bids }) => useSseResources(manager, ids, bids),
+      {
+        initialProps: { manager, ids, bids: undefined as LayerBids | undefined },
+      },
+    );
+
+    act(() => {
+      onData({ id: 'layer-a', data: 'data-a' });
+      onData({ id: 'layer-b', data: 'data-b' });
+    });
+
+    // Now set bids for both layers
+    const bids: LayerBids = { 'layer-a': 'exec-1', 'layer-b': 'exec-2' };
+    rerender({ manager, ids, bids });
+
+    expect(mockManager.updateResourceBid).toHaveBeenCalledTimes(2);
+    expect(mockManager.updateResourceBid).toHaveBeenCalledWith('layer-a', 'exec-1');
+    expect(mockManager.updateResourceBid).toHaveBeenCalledWith('layer-b', 'exec-2');
   });
 });

@@ -292,91 +292,91 @@ describe('useProcessedMapSources', () => {
   });
 
   describe('bid change handling', () => {
-    it('should reprocess sources when bid changes', () => {
+    it('should reprocess sources when bids change', () => {
       const source = createMockSource('source-1');
       const layers = [createMockLayer('source-1')];
-      const bid1 = { layerId: 'source-1', executionId: 'exec-1' };
-      const bid2 = { layerId: 'source-1', executionId: 'exec-2' };
+      const bids1 = { 'source-1': 'exec-1' };
+      const bids2 = { 'source-1': 'exec-2' };
 
       const { result, rerender } = renderHook(
         ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
         {
-          initialProps: { sources: [source], layers, bid: bid1 },
+          initialProps: { sources: [source], layers, bid: bids1 },
         },
       );
 
-      rerender({ sources: [source], layers, bid: bid2 });
+      rerender({ sources: [source], layers, bid: bids2 });
 
       expect(result.current).toBeDefined();
       expect(Array.isArray(result.current)).toBe(true);
       expect(result.current.length).toBe(1);
     });
 
-    it('should reprocess sources when bid layerId changes', () => {
+    it('should reprocess sources when bids keys change', () => {
       const source = createMockSource('source-1');
       const layers = [createMockLayer('source-1')];
-      const bid1 = { layerId: 'source-1', executionId: 'exec-1' };
-      const bid2 = { layerId: 'source-2', executionId: 'exec-1' };
+      const bids1: Record<string, string> = { 'source-1': 'exec-1' };
+      const bids2: Record<string, string> = { 'source-2': 'exec-1' };
 
       const { result, rerender } = renderHook(
         ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
         {
-          initialProps: { sources: [source], layers, bid: bid1 },
+          initialProps: { sources: [source], layers, bid: bids1 },
         },
       );
 
-      rerender({ sources: [source], layers, bid: bid2 });
+      rerender({ sources: [source], layers, bid: bids2 });
 
       expect(result.current).toBeDefined();
       expect(result.current.length).toBe(1);
     });
 
-    it('should not reprocess sources when bid remains unchanged', () => {
+    it('should not reprocess sources when bids remain unchanged', () => {
       const source = createMockSource('source-1');
       const layers = [createMockLayer('source-1')];
-      const bid = { layerId: 'source-1', executionId: 'exec-1' };
+      const bids = { 'source-1': 'exec-1' };
 
       const { result, rerender } = renderHook(
         ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
         {
-          initialProps: { sources: [source], layers, bid },
+          initialProps: { sources: [source], layers, bid: bids },
         },
       );
 
       const firstResult = result.current;
 
-      rerender({ sources: [source], layers, bid });
+      rerender({ sources: [source], layers, bid: bids });
 
       expect(result.current).toBe(firstResult);
     });
 
-    it('should reprocess when bid goes from undefined to defined', () => {
+    it('should reprocess when bids goes from undefined to defined', () => {
       const source = createMockSource('source-1');
       const layers = [createMockLayer('source-1')];
-      const bid = { layerId: 'source-1', executionId: 'exec-1' };
+      const bids = { 'source-1': 'exec-1' };
 
       const { result, rerender } = renderHook(
         ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
         {
-          initialProps: { sources: [source], layers, bid: undefined as typeof bid | undefined },
+          initialProps: { sources: [source], layers, bid: undefined as typeof bids | undefined },
         },
       );
 
-      rerender({ sources: [source], layers, bid });
+      rerender({ sources: [source], layers, bid: bids });
 
       expect(result.current).toBeDefined();
       expect(result.current.length).toBe(1);
     });
 
-    it('should reprocess when bid goes from defined to undefined', () => {
+    it('should reprocess when bids goes from defined to undefined', () => {
       const source = createMockSource('source-1');
       const layers = [createMockLayer('source-1')];
-      const bid = { layerId: 'source-1', executionId: 'exec-1' };
+      const bids = { 'source-1': 'exec-1' };
 
       const { result, rerender } = renderHook(
         ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
         {
-          initialProps: { sources: [source], layers, bid: bid as typeof bid | undefined },
+          initialProps: { sources: [source], layers, bid: bids as typeof bids | undefined },
         },
       );
 
@@ -384,6 +384,26 @@ describe('useProcessedMapSources', () => {
 
       expect(result.current).toBeDefined();
       expect(result.current.length).toBe(1);
+    });
+
+    it('should reprocess when a new layer is added to bids', () => {
+      const source1 = createMockSource('source-1');
+      const source2 = createMockSource('source-2');
+      const layers = [createMockLayer('source-1'), createMockLayer('source-2')];
+      const bids1 = { 'source-1': 'exec-1' };
+      const bids2 = { 'source-1': 'exec-1', 'source-2': 'exec-2' };
+
+      const { result, rerender } = renderHook(
+        ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
+        {
+          initialProps: { sources: [source1, source2], layers, bid: bids1 },
+        },
+      );
+
+      rerender({ sources: [source1, source2], layers, bid: bids2 });
+
+      expect(result.current).toBeDefined();
+      expect(result.current.length).toBe(2);
     });
   });
 });

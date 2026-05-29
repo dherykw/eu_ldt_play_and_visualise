@@ -28,6 +28,8 @@ export const useSseResources = (
   const [errors, setErrors] = useState<MapError[]>([]);
   const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
   const fetchedIdsRef = useRef<Set<string>>(new Set());
+  const bidRef = useRef<LayerBid | undefined>(bid);
+  bidRef.current = bid;
 
   const resourceIdKey = useMemo(() => {
     const sortedIds = [...resourceIds].sort((a, b) => a.localeCompare(b));
@@ -75,6 +77,7 @@ export const useSseResources = (
       return;
     }
 
+    const currentBid = bidRef.current;
     const newIds = parsedResourceIds.filter((id) => !fetchedIdsRef.current.has(id));
     const existingIds = parsedResourceIds.filter((id) => fetchedIdsRef.current.has(id));
 
@@ -93,26 +96,28 @@ export const useSseResources = (
         onComplete: handleResourceComplete,
       };
 
-      const idsWithBid = bid ? newIds.filter((id) => id === bid.layerId) : [];
-      const idsWithoutBid = bid ? newIds.filter((id) => id !== bid.layerId) : newIds;
+      const idsWithBid = currentBid ? newIds.filter((id) => id === currentBid.layerId) : [];
+      const idsWithoutBid = currentBid ? newIds.filter((id) => id !== currentBid.layerId) : newIds;
 
       if (idsWithoutBid.length > 0) {
         manager.startFetching(idsWithoutBid, callbacks);
       }
-      if (idsWithBid.length > 0 && bid) {
-        manager.startFetching(idsWithBid, callbacks, bid.executionId);
+      if (idsWithBid.length > 0 && currentBid) {
+        manager.startFetching(idsWithBid, callbacks, currentBid.executionId);
       }
     }
 
-    if (existingIds.length > 0 && bid) {
-      const targetId = existingIds.find((id) => id === bid.layerId);
+    if (existingIds.length > 0 && currentBid) {
+      const targetId = existingIds.find((id) => id === currentBid.layerId);
       if (targetId) {
-        setLoadingIds((prev) => {
-          const updated = new Set(prev);
-          updated.add(targetId);
-          return updated;
-        });
-        manager.updateResourceBid(targetId, bid.executionId);
+        const didUpdate = manager.updateResourceBid(targetId, currentBid.executionId);
+        if (didUpdate) {
+          setLoadingIds((prev) => {
+            const updated = new Set(prev);
+            updated.add(targetId);
+            return updated;
+          });
+        }
       }
     }
   }, [
@@ -122,7 +127,6 @@ export const useSseResources = (
     handleResourceData,
     handleResourceError,
     handleResourceComplete,
-    bid,
   ]);
 
   useEffect(() => {

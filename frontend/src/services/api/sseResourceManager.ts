@@ -74,18 +74,19 @@ export class SseResourceManager {
     this.activeCallbacks.clear();
   }
 
-  public updateResourceBid(resourceId: string, bid?: string): void {
+  public updateResourceBid(resourceId: string, bid?: string): boolean {
     if (this.activeBids.get(resourceId) === bid) {
-      return;
+      return false;
     }
 
     const callbacks = this.activeCallbacks.get(resourceId);
     if (!callbacks) {
-      return;
+      return false;
     }
 
     this.activeBids.set(resourceId, bid);
     this.createConnectionForResource(resourceId, callbacks, bid);
+    return true;
   }
 
   public hasConnection(resourceId: string): boolean {

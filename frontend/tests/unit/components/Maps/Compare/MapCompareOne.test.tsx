@@ -39,6 +39,7 @@ jest.mock('../../../../../src/components/PVBatchGeneral/BatchExecutionsContext',
 const mockStartFetching = jest.fn();
 const mockUpdateResourceBid = jest.fn();
 const mockHasConnection = jest.fn().mockReturnValue(false);
+const mockClose = jest.fn();
 const mockAbort = jest.fn();
 
 jest.mock('../../../../../src/services/api/sseResourceManager', () => ({
@@ -46,6 +47,7 @@ jest.mock('../../../../../src/services/api/sseResourceManager', () => ({
     startFetching: mockStartFetching,
     updateResourceBid: mockUpdateResourceBid,
     hasConnection: mockHasConnection,
+    close: mockClose,
     abort: mockAbort,
   })),
 }));
@@ -218,7 +220,7 @@ describe('MapCompareOne', () => {
         />,
       );
 
-      expect(mockUpdateResourceBid).toHaveBeenCalledWith('layer1', 'exec-1');
+      expect(mockClose).toHaveBeenCalledWith('layer1');
       expect(mockStartFetching).toHaveBeenCalledWith(
         ['layer1'],
         expect.objectContaining({
@@ -251,7 +253,7 @@ describe('MapCompareOne', () => {
       expect(mockStartFetching).not.toHaveBeenCalled();
     });
 
-    it('should not call startFetching when connection already exists', () => {
+    it('should always close and re-start fetching regardless of existing connection', () => {
       mockSelectedExecution.current = { layerId: 'layer1', executionId: 'exec-1' };
       mockHasConnection.mockReturnValue(true);
 
@@ -269,8 +271,16 @@ describe('MapCompareOne', () => {
         />,
       );
 
-      expect(mockUpdateResourceBid).toHaveBeenCalledWith('layer1', 'exec-1');
-      expect(mockStartFetching).not.toHaveBeenCalled();
+      expect(mockClose).toHaveBeenCalledWith('layer1');
+      expect(mockStartFetching).toHaveBeenCalledWith(
+        ['layer1'],
+        expect.objectContaining({
+          onData: expect.any(Function),
+          onError: expect.any(Function),
+          onComplete: expect.any(Function),
+        }),
+        'exec-1',
+      );
     });
 
     it('should update local sources when onData callback receives a resource', () => {
@@ -685,6 +695,105 @@ describe('MapCompareOne', () => {
         MockedMapToolbar.mock.calls[MockedMapToolbar.mock.calls.length - 1][0];
       expect(lastToolbarCall.batchData[0].id).toBe('layer1');
       expect(lastToolbarCall.batchData[0].batch.parameters[0].name).toBe('new');
+    });
+
+    it('should close previous connection and start fresh when selectedExecution changes', () => {
+      mockSelectedExecution.current = { layerId: 'layer1', executionId: 'exec-1' };
+
+      const { rerender } = render(
+        <MapCompareOne
+          apiService={defaultProps.apiService}
+          sources={defaultProps.sources}
+          layers={defaultProps.layers}
+          interactiveLayers={defaultProps.interactiveLayers}
+          style={defaultProps.style}
+          onMapError={defaultProps.onMapError}
+          isLoadingMapData={defaultProps.isLoadingMapData}
+          is3DEnabled={defaultProps.is3DEnabled}
+          combineBoundary={defaultProps.combineBoundary}
+        />,
+      );
+
+      expect(mockClose).toHaveBeenCalledTimes(1);
+      expect(mockStartFetching).toHaveBeenCalledTimes(1);
+
+      // Change execution
+      mockSelectedExecution.current = { layerId: 'layer1', executionId: 'exec-2' };
+
+      rerender(
+        <MapCompareOne
+          apiService={defaultProps.apiService}
+          sources={defaultProps.sources}
+          layers={defaultProps.layers}
+          interactiveLayers={defaultProps.interactiveLayers}
+          style={defaultProps.style}
+          onMapError={defaultProps.onMapError}
+          isLoadingMapData={defaultProps.isLoadingMapData}
+          is3DEnabled={defaultProps.is3DEnabled}
+          combineBoundary={defaultProps.combineBoundary}
+        />,
+      );
+
+      expect(mockClose).toHaveBeenCalledTimes(2);
+      expect(mockClose).toHaveBeenLastCalledWith('layer1');
+      expect(mockStartFetching).toHaveBeenCalledTimes(2);
+      expect(mockStartFetching).toHaveBeenLastCalledWith(
+        ['layer1'],
+        expect.objectContaining({
+          onData: expect.any(Function),
+          onError: expect.any(Function),
+          onComplete: expect.any(Function),
+        }),
+        'exec-2',
+      );
+    });
+
+    it('should use fresh callbacks after execution change so new data updates sources', () => {
+      mockSelectedExecution.current = { layerId: 'layer1', executionId: 'exec-1' };
+      mockedGetProcessedMapSource.mockImplementation((source) => source);
+
+      const { rerender } = render(
+        <MapCompareOne
+          apiService={defaultProps.apiService}
+          sources={defaultProps.sources}
+          layers={defaultProps.layers}
+          interactiveLayers={defaultProps.interactiveLayers}
+          style={defaultProps.style}
+          onMapError={defaultProps.onMapError}
+          isLoadingMapData={defaultProps.isLoadingMapData}
+          is3DEnabled={defaultProps.is3DEnabled}
+          combineBoundary={defaultProps.combineBoundary}
+        />,
+      );
+
+      // Change execution
+      mockSelectedExecution.current = { layerId: 'layer1', executionId: 'exec-2' };
+
+      rerender(
+        <MapCompareOne
+          apiService={defaultProps.apiService}
+          sources={defaultProps.sources}
+          layers={defaultProps.layers}
+          interactiveLayers={defaultProps.interactiveLayers}
+          style={defaultProps.style}
+          onMapError={defaultProps.onMapError}
+          isLoadingMapData={defaultProps.isLoadingMapData}
+          is3DEnabled={defaultProps.is3DEnabled}
+          combineBoundary={defaultProps.combineBoundary}
+        />,
+      );
+
+      // Get the SECOND set of callbacks (from the re-fetch after execution change)
+      const freshCallbacks: SseCallbacks = mockStartFetching.mock.calls[1][1];
+
+      act(() => {
+        freshCallbacks.onData({ id: 'source1', data: { updated: true } });
+      });
+
+      expect(mockedGetProcessedMapSource).toHaveBeenLastCalledWith(
+        expect.objectContaining({ id: 'source1', data: { updated: true } }),
+        defaultProps.layers,
+      );
     });
   });
 });

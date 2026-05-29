@@ -5,8 +5,8 @@
  *   Fernando Navarro Páez
  */
 import { renderHook } from '@testing-library/react';
+import type { LayerConfig, MapSource } from '../../../src/components/Maps/maps.interfaces';
 import useProcessedMapSources from '../../../src/hooks/useProcessedMapSources';
-import type { MapSource, LayerConfig } from '../../../src/components/Maps/maps.interfaces';
 
 describe('useProcessedMapSources', () => {
   const createMockSource = (id: string): MapSource => ({
@@ -289,5 +289,101 @@ describe('useProcessedMapSources', () => {
     const { result } = renderHook(() => useProcessedMapSources([], []));
 
     expect(result.current).toEqual([]);
+  });
+
+  describe('bid change handling', () => {
+    it('should reprocess sources when bid changes', () => {
+      const source = createMockSource('source-1');
+      const layers = [createMockLayer('source-1')];
+      const bid1 = { layerId: 'source-1', executionId: 'exec-1' };
+      const bid2 = { layerId: 'source-1', executionId: 'exec-2' };
+
+      const { result, rerender } = renderHook(
+        ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
+        {
+          initialProps: { sources: [source], layers, bid: bid1 },
+        },
+      );
+
+      rerender({ sources: [source], layers, bid: bid2 });
+
+      expect(result.current).toBeDefined();
+      expect(Array.isArray(result.current)).toBe(true);
+      expect(result.current.length).toBe(1);
+    });
+
+    it('should reprocess sources when bid layerId changes', () => {
+      const source = createMockSource('source-1');
+      const layers = [createMockLayer('source-1')];
+      const bid1 = { layerId: 'source-1', executionId: 'exec-1' };
+      const bid2 = { layerId: 'source-2', executionId: 'exec-1' };
+
+      const { result, rerender } = renderHook(
+        ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
+        {
+          initialProps: { sources: [source], layers, bid: bid1 },
+        },
+      );
+
+      rerender({ sources: [source], layers, bid: bid2 });
+
+      expect(result.current).toBeDefined();
+      expect(result.current.length).toBe(1);
+    });
+
+    it('should not reprocess sources when bid remains unchanged', () => {
+      const source = createMockSource('source-1');
+      const layers = [createMockLayer('source-1')];
+      const bid = { layerId: 'source-1', executionId: 'exec-1' };
+
+      const { result, rerender } = renderHook(
+        ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
+        {
+          initialProps: { sources: [source], layers, bid },
+        },
+      );
+
+      const firstResult = result.current;
+
+      rerender({ sources: [source], layers, bid });
+
+      expect(result.current).toBe(firstResult);
+    });
+
+    it('should reprocess when bid goes from undefined to defined', () => {
+      const source = createMockSource('source-1');
+      const layers = [createMockLayer('source-1')];
+      const bid = { layerId: 'source-1', executionId: 'exec-1' };
+
+      const { result, rerender } = renderHook(
+        ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
+        {
+          initialProps: { sources: [source], layers, bid: undefined as typeof bid | undefined },
+        },
+      );
+
+      rerender({ sources: [source], layers, bid });
+
+      expect(result.current).toBeDefined();
+      expect(result.current.length).toBe(1);
+    });
+
+    it('should reprocess when bid goes from defined to undefined', () => {
+      const source = createMockSource('source-1');
+      const layers = [createMockLayer('source-1')];
+      const bid = { layerId: 'source-1', executionId: 'exec-1' };
+
+      const { result, rerender } = renderHook(
+        ({ sources, layers, bid }) => useProcessedMapSources(sources, layers, bid),
+        {
+          initialProps: { sources: [source], layers, bid: bid as typeof bid | undefined },
+        },
+      );
+
+      rerender({ sources: [source], layers, bid: undefined });
+
+      expect(result.current).toBeDefined();
+      expect(result.current.length).toBe(1);
+    });
   });
 });

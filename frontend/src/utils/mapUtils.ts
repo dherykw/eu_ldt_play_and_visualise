@@ -12,6 +12,7 @@ import {
   getFeatureColor,
   LAYER_TYPES_WITH_TEXT_FIELD,
   mapLayerConfigToLayerProps as sharedMapLayerConfigToLayerProps,
+  getSourceKey,
 } from '@ldt-pv/shared';
 import {
   LayerConfig,
@@ -19,6 +20,7 @@ import {
   MapSource,
   MapStyleInfo,
 } from '../components/Maps/maps.interfaces';
+import { LayerBid } from '../hooks/useSseResources';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
 
@@ -28,7 +30,7 @@ export const removeAuxiliaryColorFields = <T extends Record<string, unknown>>(co
   ) as T;
 };
 
-export const mapLayerConfigToLayerProps = (layer: LayerConfig): LayerProps => {
+export const mapLayerConfigToLayerProps = (layer: LayerConfig, bid?: LayerBid): LayerProps => {
   const layersWithoutSource = ['background', 'custom'];
   const { configuration, rhfId, id } = layer;
 
@@ -47,7 +49,13 @@ export const mapLayerConfigToLayerProps = (layer: LayerConfig): LayerProps => {
     },
   };
 
-  const { layer: layerData, beforeId } = sharedMapLayerConfigToLayerProps(inputLayer);
+  if (bid?.layerId === layer.id) {
+    (inputLayer.configuration as { batchExecutionId?: string }).batchExecutionId = bid.executionId;
+  }
+
+  const sourceKey = getSourceKey(inputLayer);
+
+  const { layer: layerData, beforeId } = sharedMapLayerConfigToLayerProps(inputLayer, sourceKey);
 
   if (!layerData.id) {
     return {
@@ -164,14 +172,31 @@ export const getMapStyleInfo = (mapStyle: StyleSpecification): MapStyleInfo => {
   return { fonts: Array.from(fonts) };
 };
 
-export const getProcessedMapSource = (mapSource: MapSource, layers: LayerConfig[]): MapSource => {
+export const getProcessedMapSource = (
+  mapSource: MapSource,
+  layers: LayerConfig[],
+  bid?: LayerBid,
+): MapSource => {
   if (!mapSource.data || typeof mapSource.data !== 'object' || !('features' in mapSource.data)) {
     return mapSource;
   }
 
   const featureCollection = mapSource.data as GeoJSON.FeatureCollection;
 
-  const applicableLayers = layers.filter((layer) => layer.id === mapSource.id);
+  const applicableLayers = layers.filter((layer) => {
+    const configuration = {
+      ...layer.configuration,
+      key: layer.configuration.key,
+    };
+    if (bid?.layerId === layer.id) {
+      (configuration as { batchExecutionId?: string }).batchExecutionId = bid.executionId;
+    }
+    const inputLayer = { id: layer.id, configuration };
+    const layerSourceKey = getSourceKey(inputLayer);
+    const matches = layerSourceKey === mapSource.id;
+    return matches;
+  });
+
   if (applicableLayers.length === 0) {
     return mapSource;
   }

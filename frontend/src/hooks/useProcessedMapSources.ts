@@ -8,8 +8,13 @@ import { useEffect, useRef, useState } from 'react';
 import { deepEqual } from '../utils/deepEqual';
 import { getProcessedMapSource } from '../utils/mapUtils';
 import { LayerConfig, MapSource } from '../components/Maps/maps.interfaces';
+import { LayerBid } from './useSseResources';
 
-const useProcessedMapSources = (combinedSources: MapSource[], layers: LayerConfig[]) => {
+const useProcessedMapSources = (
+  combinedSources: MapSource[],
+  layers: LayerConfig[],
+  bid?: LayerBid,
+) => {
   const [processedSources, setProcessedSources] = useState<MapSource[]>([]);
   const prevCombinedSourcesRef = useRef<MapSource[] | null>(null);
   const prevLayersRef = useRef<LayerConfig[] | null>(null);
@@ -23,12 +28,14 @@ const useProcessedMapSources = (combinedSources: MapSource[], layers: LayerConfi
     const sourcesChanged = !deepEqual(prevCombinedSourcesRef.current, combinedSources);
 
     if (sourcesChanged) {
-      const finalSources = combinedSources.map((source) => getProcessedMapSource(source, layers));
+      const finalSources = combinedSources.map((source) =>
+        getProcessedMapSource(source, layers, bid),
+      );
       setProcessedSources(finalSources);
     }
 
     prevCombinedSourcesRef.current = combinedSources;
-  }, [combinedSources, layers]);
+  }, [combinedSources, layers, bid]);
 
   useEffect(() => {
     if (prevLayersRef.current === null) {
@@ -48,12 +55,14 @@ const useProcessedMapSources = (combinedSources: MapSource[], layers: LayerConfi
     const layersChanged = !deepEqual(prevKeyAndColor, currentKeyAndColor);
 
     if (layersChanged && combinedSources.length > 0) {
-      const finalSources = combinedSources.map((source) => getProcessedMapSource(source, layers));
+      const finalSources = combinedSources.map((source) =>
+        getProcessedMapSource(source, layers, bid),
+      );
       setProcessedSources(finalSources);
     }
 
     prevLayersRef.current = layers;
-  }, [layers, combinedSources]);
+  }, [layers, combinedSources, bid]);
 
   return processedSources;
 };

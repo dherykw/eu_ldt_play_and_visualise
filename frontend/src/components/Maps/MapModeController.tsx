@@ -21,6 +21,7 @@ import {
   MapSource,
 } from './maps.interfaces';
 import MapView from './MapView';
+import { LayerBid } from '../../hooks/useSseResources';
 
 const FirstPersonController = lazy(() =>
   import('../FirstPersonView/FirstPersonController').then((module) => ({
@@ -48,6 +49,7 @@ export interface MapModeControllerProps {
   readonly mapKey: string;
   readonly combineBoundary: GeographicalBoundary;
   readonly batchData?: MapBatchData[];
+  readonly bid?: LayerBid;
 }
 
 function MapModeController({
@@ -69,13 +71,14 @@ function MapModeController({
   mapKey,
   combineBoundary,
   batchData,
+  bid,
 }: MapModeControllerProps): React.ReactElement {
   const [comparedLayers, setComparedLayers] = useState<LayerConfig[] | null>(null);
   const prevModeRef = useRef(currentMapMode);
 
   const layersFor2D: LayerProps[] = useMemo(
-    () => (comparedLayers ?? layers).map(mapLayerConfigToLayerProps),
-    [layers, comparedLayers],
+    () => (comparedLayers ?? layers).map((layer) => mapLayerConfigToLayerProps(layer, bid)),
+    [layers, comparedLayers, bid],
   );
 
   useEffect(() => {

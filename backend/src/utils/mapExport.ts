@@ -108,7 +108,7 @@ export function getLayers(layers: MapLayersPlots[]) {
     }));
 }
 
-export async function getData(dataId: string, type: DataLayerDataType) {
+export async function getData(dataId: string, type: DataLayerDataType, bid?: string) {
   const { data } = await fetchDataLayerData(
     dataId,
     {
@@ -117,7 +117,8 @@ export async function getData(dataId: string, type: DataLayerDataType) {
       getDataFromAPI,
       getUCSToken,
     },
-    type
+    type,
+    bid
   );
   return data;
 }

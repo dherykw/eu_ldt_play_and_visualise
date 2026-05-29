@@ -100,14 +100,27 @@ const useMapData = (
       id: string;
       data: unknown;
       attribution?: string;
-    }): MapSource => ({
-      id: resource.id,
-      type: 'geojson',
-      data: resource.data,
-      attribution: resource.attribution ?? '',
-    });
-    return resources.map(transformResourceToSource);
-  }, [resources]);
+    }): MapSource[] => {
+      const baseSource: MapSource = {
+        id: resource.id,
+        type: 'geojson',
+        data: resource.data,
+        attribution: resource.attribution ?? '',
+      };
+      if (bid?.layerId === resource.id) {
+        const sourceWithBid: MapSource = {
+          id: `${resource.id}::${bid.executionId}`,
+          type: 'geojson',
+          data: resource.data,
+          attribution: resource.attribution ?? '',
+        };
+        return [baseSource, sourceWithBid];
+      }
+      return [baseSource];
+    };
+    const sources = resources.flatMap(transformResourceToSource);
+    return sources;
+  }, [resources, bid]);
 
   const mapErrors = useMemo((): MapError[] => {
     const allErrors = [...resourceErrors];

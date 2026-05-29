@@ -27,7 +27,7 @@ export const DEFAULT_EXPORT_CONFIG: Omit<ExportParams, 'layers'> = {
 export interface Category {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   lifecycleStatus: string;
   isRoot: boolean;
   parentId: string | null;

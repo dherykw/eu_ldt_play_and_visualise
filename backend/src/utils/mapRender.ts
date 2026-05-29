@@ -12,7 +12,7 @@ import mbgl, {
 } from '@maplibre/maplibre-gl-native';
 import { IncomingMessage } from 'node:http';
 import https from 'node:https';
-import { sortLayers, mapLayerConfigToLayerProps } from '@ldt-pv/shared';
+import { sortLayers, mapLayerConfigToLayerProps, getSourceKey } from '@ldt-pv/shared';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { getProcessedMapSource } from './getProcessedMapSource.js';
 import {
@@ -93,6 +93,36 @@ export async function loadBaseStyle(styleUrl: string): Promise<object> {
   }
 }
 
+export function getFilteredLayers(
+  layers: MapResponse['layers'] = [],
+  onlyLayers: string[] = []
+): MapResponse['layers'] {
+  if (onlyLayers.length === 0) {
+    return layers;
+  }
+
+  return layers.filter((layer) => {
+    if (!layer?.layerId) return false;
+    const baseLayerId = layer.layerId.split('::')[0];
+    return onlyLayers.some(id => id.split('::')[0] === baseLayerId);
+  });
+}
+
+export function getBatchExecutionId(
+  layer: MapResponse['layers'][number],
+  onlyLayers: string[] = []
+): string | undefined {
+  const matchingOnlyLayer = onlyLayers.find(
+    id => id.split('::')[0] === layer.layerId?.split('::')[0]
+  );
+  
+  const batchFromOnlyLayers = matchingOnlyLayer?.includes('::')
+    ? matchingOnlyLayer.split('::')[1]
+    : undefined;
+  
+  return batchFromOnlyLayers ?? layer.configuration?.batchExecutionId ?? undefined;
+}
+
 export async function renderMap(
   mapData: Omit<MapResponse, 'owner'>,
   width: number,
@@ -116,17 +146,13 @@ export async function renderMap(
       height
     );
 
-    const filteredLayers =
-      onlyLayers.length > 0
-        ? (mapData?.layers.filter(
-            (layer) => layer?.layerId && onlyLayers.includes(layer.layerId)
-          ) ?? [])
-        : (mapData?.layers ?? []);
+    const filteredLayers = getFilteredLayers(mapData?.layers, onlyLayers);
 
-    const sortedLayers = sortLayers(filteredLayers);
+    const topologicalOrder = sortLayers(filteredLayers);
+    const sortedLayers = [...topologicalOrder].reverse();
 
     const uniqueLayersMap = new Map(
-      sortedLayers.map((layer) => [layer.id, layer])
+      sortedLayers.map((layer) => [getSourceKey(layer), layer])
     );
 
     const uniqueLayers = [...uniqueLayersMap.values()];
@@ -134,20 +160,23 @@ export async function renderMap(
     map.load(dataStyle);
 
     for (const layer of uniqueLayers) {
-      const rawDataSource = await getData(layer.id, DataLayerDataType.GEO);
+      const batchExecutionId = getBatchExecutionId(layer, onlyLayers);
+      const rawDataSource = await getData(layer.id, DataLayerDataType.GEO, batchExecutionId);
       const dataSource = getProcessedMapSource(
-        layer.id,
+        layer,
         rawDataSource,
         sortedLayers
       );
-      map.addSource(layer.id, {
+      const sourceKey = getSourceKey(layer);
+      map.addSource(sourceKey, {
         type: 'geojson',
         data: dataSource ?? { type: 'FeatureCollection', features: [] },
       });
     }
 
     sortedLayers.forEach((layer) => {
-      const config = mapLayerConfigToLayerProps(layer);
+      const sourceKey = getSourceKey(layer);
+      const config = mapLayerConfigToLayerProps(layer, sourceKey);
       map.addLayer(config.layer);
     });
 

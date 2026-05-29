@@ -38,7 +38,11 @@ function PublishForm({
   const { t } = useTranslation();
 
   const categoryOptions = useMemo(
-    () => categories.map((cat) => ({ value: cat.id, label: `${cat.name} - ${cat.description}` })),
+    () =>
+      categories.map((cat) => ({
+        value: cat.id,
+        label: cat.description ? `${cat.name} - ${cat.description}` : cat.name,
+      })),
     [categories],
   );
   const { control, handleSubmit } = useForm<PublishFormData>({

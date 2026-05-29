@@ -173,4 +173,101 @@ describe('SseResourceManager', () => {
     });
     expect(onComplete).toHaveBeenCalledWith('layer1');
   });
+
+  it('should return true for hasConnection when a connection exists', () => {
+    const callbacks: SseCallbacks = {
+      onData: jest.fn(),
+      onError: jest.fn(),
+      onComplete: jest.fn(),
+    };
+    manager.startFetching(['layer1'], callbacks);
+    expect(manager.hasConnection('layer1')).toBe(true);
+    expect(manager.hasConnection('nonexistent')).toBe(false);
+  });
+
+  it('should return false for hasConnection after close', () => {
+    const callbacks: SseCallbacks = {
+      onData: jest.fn(),
+      onError: jest.fn(),
+      onComplete: jest.fn(),
+    };
+    manager.startFetching(['layer1'], callbacks);
+    manager.close('layer1');
+    expect(manager.hasConnection('layer1')).toBe(false);
+  });
+
+  it('should include bid parameter in SSE URL when provided', () => {
+    const callbacks: SseCallbacks = {
+      onData: jest.fn(),
+      onError: jest.fn(),
+      onComplete: jest.fn(),
+    };
+    manager.startFetching(['layer1'], callbacks, 'exec-123');
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+      'dataLayers/layer1/updateLayer?type=geo&bid=exec-123',
+      expect.any(Function),
+      expect.any(Function),
+    );
+  });
+
+  it('should not include bid parameter when bid is undefined', () => {
+    const callbacks: SseCallbacks = {
+      onData: jest.fn(),
+      onError: jest.fn(),
+      onComplete: jest.fn(),
+    };
+    manager.startFetching(['layer1'], callbacks, undefined);
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+      'dataLayers/layer1/updateLayer?type=geo',
+      expect.any(Function),
+      expect.any(Function),
+    );
+  });
+
+  it('should create a new connection with updated bid via updateResourceBid', () => {
+    const callbacks: SseCallbacks = {
+      onData: jest.fn(),
+      onError: jest.fn(),
+      onComplete: jest.fn(),
+    };
+    manager.startFetching(['layer1'], callbacks, 'exec-1');
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
+
+    manager.updateResourceBid('layer1', 'exec-2');
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
+    expect(mockApiService.subscribeToSse).toHaveBeenLastCalledWith(
+      'dataLayers/layer1/updateLayer?type=geo&bid=exec-2',
+      expect.any(Function),
+      expect.any(Function),
+    );
+  });
+
+  it('should not create a new connection if bid has not changed', () => {
+    const callbacks: SseCallbacks = {
+      onData: jest.fn(),
+      onError: jest.fn(),
+      onComplete: jest.fn(),
+    };
+    manager.startFetching(['layer1'], callbacks, 'exec-1');
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
+
+    manager.updateResourceBid('layer1', 'exec-1');
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not create a connection if resource has no active callbacks', () => {
+    manager.updateResourceBid('nonexistent', 'exec-1');
+    expect(mockApiService.subscribeToSse).not.toHaveBeenCalled();
+  });
+
+  it('should not create duplicate connections for same resource via startFetching', () => {
+    const callbacks: SseCallbacks = {
+      onData: jest.fn(),
+      onError: jest.fn(),
+      onComplete: jest.fn(),
+    };
+    manager.startFetching(['layer1'], callbacks);
+    manager.startFetching(['layer1'], callbacks);
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
+  });
 });

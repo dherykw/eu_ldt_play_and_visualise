@@ -9,12 +9,15 @@
 import { Box } from '@mui/material';
 import { CSSProperties, useEffect, useMemo, useState } from 'react';
 import { StyleSpecification } from 'react-map-gl/maplibre';
+import { GeographicalBoundary } from '../../../models/municipalities.model';
+import { IApiService } from '../../../services/api';
 import { mergeVisibilityFromCompare } from '../../../utils/mapCompareLayers';
+import { useBatchExecutions } from '../../PVBatchGeneral/BatchExecutionsContext';
 import { LayerConfig, MapBatchData, MapLibreErrorMessage, MapSource } from '../maps.interfaces';
 import MapCompareOne from './MapCompareOne';
-import { GeographicalBoundary } from '../../../models/municipalities.model';
 
 interface MapCompareProps {
+  readonly apiService: IApiService;
   readonly sources: MapSource[];
   readonly layers: LayerConfig[];
   readonly interactiveLayers: string[];
@@ -30,6 +33,7 @@ interface MapCompareProps {
 }
 
 function MapCompare({
+  apiService,
   sources,
   layers,
   interactiveLayers,
@@ -45,6 +49,8 @@ function MapCompare({
 }: MapCompareProps): React.ReactElement {
   const [leftLayers, setLeftLayers] = useState<LayerConfig[]>(layers);
   const [rightLayers, setRightLayers] = useState<LayerConfig[]>(layers);
+  const { selectedExecution } = useBatchExecutions();
+  const savedBatchExecutionId = selectedExecution?.executionId;
 
   useEffect(() => {
     setLeftLayers(layers);
@@ -82,6 +88,7 @@ function MapCompare({
         data-testid="map-compare-left"
       >
         <MapCompareOne
+          apiService={apiService}
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}
@@ -94,6 +101,7 @@ function MapCompare({
           is3DEnabled={is3DEnabled}
           combineBoundary={combineBoundary}
           batchData={batchData}
+          savedBatchExecutionId={savedBatchExecutionId}
         />
       </Box>
       <Box
@@ -106,6 +114,7 @@ function MapCompare({
         data-testid="map-compare-right"
       >
         <MapCompareOne
+          apiService={apiService}
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}
@@ -118,6 +127,7 @@ function MapCompare({
           is3DEnabled={is3DEnabled}
           combineBoundary={combineBoundary}
           batchData={batchData}
+          savedBatchExecutionId={savedBatchExecutionId}
         />
       </Box>
     </Box>

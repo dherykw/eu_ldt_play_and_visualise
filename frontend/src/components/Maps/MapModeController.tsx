@@ -5,9 +5,14 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
-import { CSSProperties, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@mui/material';
+import { CSSProperties, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
+import { MAP_MODES } from '../../config/config.const';
+import { GeographicalBoundary } from '../../models/municipalities.model';
+import { IApiService } from '../../services/api';
+import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
+import MapCompare from './Compare/MapCompare';
 import {
   LayerConfig,
   MapBatchData,
@@ -15,10 +20,6 @@ import {
   MapLibreErrorMessage,
   MapSource,
 } from './maps.interfaces';
-import MapCompare from './Compare/MapCompare';
-import { MAP_MODES } from '../../config/config.const';
-import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
-import { GeographicalBoundary } from '../../models/municipalities.model';
 import MapView from './MapView';
 import { LayerBid } from '../../hooks/useSseResources';
 
@@ -29,6 +30,7 @@ const FirstPersonController = lazy(() =>
 );
 
 export interface MapModeControllerProps {
+  readonly apiService: IApiService;
   readonly sources: MapSource[];
   readonly layers: LayerConfig[];
   readonly interactiveLayers: string[];
@@ -51,6 +53,7 @@ export interface MapModeControllerProps {
 }
 
 function MapModeController({
+  apiService,
   sources,
   layers,
   interactiveLayers,
@@ -93,6 +96,7 @@ function MapModeController({
       {currentMapMode === MAP_MODES.COMPARE && (
         <MapCompare
           key={mapKey}
+          apiService={apiService}
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}

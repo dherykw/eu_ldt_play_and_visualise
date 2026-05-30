@@ -254,7 +254,6 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Map summary is not available
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "LAY_01-FTC01"
     When I click Open on "LAY_01-FTC01" map
     Then I see button "Summary" is disabled in maps actions
 

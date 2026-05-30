@@ -83,7 +83,7 @@ export class MapsPage extends CommonPage {
         this.mapCompareLocator = this.page.getByTestId('map-compare-one')
         this.layerPlotButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
         this.mapButtonLocator = this.mapVisualisationForm.getByTestId('map-information-button')
-        this.interactiveSwitchLocator = this.page.getByRole('checkbox', {name: UI.INTERACTIVE_LABEL})
+        this.interactiveSwitchLocator = this.page.getByRole('switch', {name: UI.INTERACTIVE_LABEL})
         this.colorBox = this.page.getByTestId('layer-color-configuration')
     }
 
@@ -430,7 +430,7 @@ export class MapsPage extends CommonPage {
         await this.page.addStyleTag({
             content: `${mapTrackingSelector} { display: none !important; }`
       });
-  
+
         await expect(this.mapCompareLocator).toHaveCount(2)
         await this.waitForZoomToNotChange()
         await this.waitForZoomToNotChange(1)

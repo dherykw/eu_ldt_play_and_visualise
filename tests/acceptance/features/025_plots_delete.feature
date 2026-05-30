@@ -61,7 +61,6 @@ Feature: [P&V-PLO03] Delete a plot (ID: 12709)
   @TC12710
   Scenario: P&V-DAT03-FTC01 - The system successfully deleted the plot
     And I filter data with "AT_Test_plots_delete"
-    And I wait for 2 seconds
     And I open more "AT_Test_plots_delete" in table
     And I click "Plots" menu item
     And I open more "DEL_Plot" in table

@@ -39,16 +39,16 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ01-FTC01 - The system successfully displays map when selected from the gallery.
     Given I am logged in as technician
     When I navigate to "Maps"
-    And I set filter with "MAP_admin"
+    And I set filter with "MAP_admin" 
     Then I can see maps:
       | MAP_admin_pub |
       | MAP_admin_priv |
-    When I set filter with "MAP_tech"
+    When I set filter with "MAP_tech" 
     Then I can see maps:
       | MAP_tech_priv |
       | MAP_tech_pub  |
       | MAP_tech_res  |
-    When I set filter with "MAP_admin_pub"
+    When I set filter with "MAP_admin_pub" 
     And I click Open on "MAP_admin_pub" map
     And I click "Map Settings" button
     Then Map is displayed in view mode
@@ -66,7 +66,7 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ07-FTC01 - The system successfully hides a visible layer.
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_admin_pub"
+    And I set filter with "MAP_admin_pub" 
     And I click Open on "MAP_admin_pub" map
     And I click "Map Settings" button
     And I open Layers information
@@ -79,7 +79,7 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ07-FTC03 - The system does not display hidden layers in the 2D mode.
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_tech_priv"
+    And I set filter with "MAP_tech_priv" 
     And I open more "MAP_tech_priv" in maps
     And I click "Edit" menu item
     Then a form to add a new map visualisation is displayed
@@ -98,7 +98,7 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ08-FTC01 - The system successfully shows a hidden layer.
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_admin_pub"
+    And I set filter with "MAP_admin_pub" 
     And I click Open on "MAP_admin_pub" map
     And I click "Map Settings" button
     And I open Layers information
@@ -112,7 +112,7 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ02-FTC01 - The system successfully displays the map in 2D when the option is enabled.
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_admin_pub"
+    And I set filter with "MAP_admin_pub" 
     When I click Open on "MAP_admin_pub" map
     Then I see button "2D view" is enabled in maps actions
     And I see button "Compare" is enabled in maps actions
@@ -123,7 +123,7 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     And requests for "tiles.openfreemap.org/planet" are blocked
-    And I set filter with "MAP_admin_pub"
+    And I set filter with "MAP_admin_pub" 
     When I click Open on "MAP_admin_pub" map
     Then map error message "Map loading error (tiles.openfreemap.org)Retry" appear
 
@@ -131,7 +131,7 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu.
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_tech_pub"
+    And I set filter with "MAP_tech_pub" 
     And I click Open on "MAP_tech_pub" map
     When I click "Compare" button
     Then I see button "2D view" is disabled in maps actions
@@ -149,7 +149,7 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ11-FTC01 - The system successfully switches from side-by-side mode to standard mode.
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_tech_pub"
+    And I set filter with "MAP_tech_pub" 
     And I click Open on "MAP_tech_pub" map
     When I click "Compare" button
     Then I should see maps in compare view
@@ -162,7 +162,7 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 - The system does and does not display hidden layers in the 3D mode.
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_admin_pub"
+    And I set filter with "MAP_admin_pub" 
     And I click Open on "MAP_admin_pub" map
     When I click "2D view" button
     And I click "3D view" menu item
@@ -178,15 +178,14 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu. - 3D view compare
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_tech_pub"
+    And I set filter with "MAP_tech_pub" 
     And I click Open on "MAP_tech_pub" map
     When I click "Compare" button
     And I see button "Exit Compare" is enabled in maps actions
     Then I should see maps in compare view
     When I click on "3D view" in left map
-    And I click on "3D view" in right map
-    And I wait for 5 seconds
-    Then maps should be same
+    When I click on "3D view" in right map
+    And maps should be same
     When I click on "Layers" in left map
     And I hide 1 layer
     Then maps should not be same
@@ -199,7 +198,7 @@ Feature: [P&V-VIZ01] Select map to display
   P&V-NAV06-FTC01 - The system successfully disables auto-tracking and map stop following the device position and orientation
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_admin_pub"
+    And I set filter with "MAP_admin_pub" 
     And I click Open on "MAP_admin_pub" map
     And capture map image
     When I click "Location" button
@@ -215,7 +214,7 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-NAV05-FTC04 - The system displays an error when the technician attempts to enable auto-tracking, and the technician has not given GPS permissions to the tool
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_admin_pub"
+    And I set filter with "MAP_admin_pub" 
     And I click Open on "MAP_admin_pub" map
     And there are no permissions to geoLocation
     When I click "Location" button

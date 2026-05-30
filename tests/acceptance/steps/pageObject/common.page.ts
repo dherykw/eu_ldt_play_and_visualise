@@ -163,7 +163,6 @@ export class CommonPage {
                 .toBeVisible();
             await expect(this.dialogLocator)
                 .toContainText(message);
-            await this.page.waitForTimeout(500)
         } else {
             await expect(this.dialogLocator)
                 .not
@@ -176,16 +175,16 @@ export class CommonPage {
             .click();
     }
 
-    async setFilterWith(name: string, skipCheck=false) {
+    async setFilterWith(name: string, skipCheck: boolean) {
         await this.page.waitForLoadState("networkidle");
-        await this.page.waitForTimeout(1000);
+        if (!await this.page.getByRole("grid").isVisible()) await this.page.waitForTimeout(500);
         await this.filterContainer.getByRole("textbox", {name: UI.FILTER_SEARCH_LABEL})
             .fill(name);
         await this.filterContainer.getByRole("textbox", {name: UI.FILTER_SEARCH_LABEL})
             .press('Enter');
-
+        
         await this.page.waitForLoadState("networkidle");
-
+        
         if (!skipCheck) {
             if (await this.page.getByTestId(UI.KANBAN_CONTAINER).isVisible()) {
                 await expect(this.page.getByLabel(name).first()).toBeVisible({timeout: 5000});
@@ -193,7 +192,6 @@ export class CommonPage {
                 await expect(this.page.getByRole('gridcell', { name }).first()).toBeVisible({timeout: 5000});
             }
         }
-        await this.page.waitForTimeout(1000);
     }
 
     async openMoreInTable(name: string, expectedMenuItems = true) {

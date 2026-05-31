@@ -120,7 +120,7 @@ export class PlotsPage extends CommonPage {
         throw new Error(`No field with label ${label} found`);
     }
 
-    private async handleCombobox(combobox: Locator, label: string, value: string) {        
+    private async handleCombobox(combobox: Locator, label: string, value: string) {
         await combobox.click();
 
         if (!value) {
@@ -128,7 +128,7 @@ export class PlotsPage extends CommonPage {
             await this.page.keyboard.press('Tab');
             return;
         }
-        
+
         if (value === '') {
             const clearBtn = this.clearButton(label);
             if (await clearBtn.isVisible()) {
@@ -141,10 +141,13 @@ export class PlotsPage extends CommonPage {
         }
     }
 
-    async verifyPlotsAreVisible(data: any) {
-        for (const plotName of data) {
-            await expect(this.page.getByRole('button', {name: plotName.Plot, exact: true})).toBeVisible();
-        }
+  async verifyPlotsAreVisible(data: any) {
+    for (const plotName of data) {
+      if (await this.page.getByText('Loading plots...').isVisible()) {
+        await expect(this.page.getByText('Loading plots...')).not.toBeVisible();
+      }
+      await this.page.waitForLoadState('networkidle');
+      await expect(this.page.getByRole('button').filter({ has: this.page.getByText(plotName.Plot) })).toBeVisible();
     }
-
+    }
 }

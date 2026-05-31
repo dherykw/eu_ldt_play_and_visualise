@@ -111,7 +111,7 @@ Given("I am logged in( as admin)( as technician)( as user)", async ({page, $step
         }
     ]);
     await page.goto(`${homePageUrl}?auth=success`);
-    await page.waitForResponse(response => 
+    await page.waitForResponse(response =>
         response.url().includes('cookies') && response.status() === 200
     );
     await loginPage.acceptCookiesIfVisible();
@@ -140,4 +140,11 @@ When(/^I fill (username|password) "([^"]*)"$/, async ({page}, fieldName: string,
     if (fieldName === 'username') await loginPage.usernameLocator.fill(value);
     if (fieldName === 'password') await loginPage.passwordLocator.fill(value);
     await mockPolicy(page)
+});
+
+Given('I am not logged in', async ({ page }) => {
+  await mockPolicy(page);
+  await page.goto(`${homePageUrl}`);
+  // await page.waitForResponse((response) => response.url().includes('cookies') && response.status() === 200);
+  await loginPage.acceptCookiesIfVisible();
 });

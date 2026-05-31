@@ -27,7 +27,7 @@ Feature:  Verify access for unauthorised user
 
   Scenario: Verify visibility of map options buttons
     Given I am not logged in
-    And I set filter with "Map_report_create"
-    When I open more "Map_report_create" in maps
+    And I set filter with "testMap4"
+    When I open more "testMap4" in maps
     Then I check "Edit" menu item is not visible
     And I check "Delete" menu item is not visible

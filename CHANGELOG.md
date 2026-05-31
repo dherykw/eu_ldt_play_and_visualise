@@ -1,28 +1,7 @@
 # Changelog from Alpha-PV-1.0.0 to PV-1.0.0
  
-## refactor
-- update marketplace categories endpoint
-- add RestrictedScope component
-- rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
-- rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
-- simplify error messages for data layer retrieval and update related tests
-- remove unused errorUtils mocks from various controller tests
-- remove some duplicarions
-- refactor error handling and improve error messages across controllers and service and update related tests
-- refactor useCrudPages
-- reports clean up in frontend
-- enhance error handling by adding missing field error message and updating existing messages
-- replace manual error handling with centralized error management in dataLayer and datasource controllers
-- refactor handle errors in municipalities controller
-- centralize error handling in map controller and service
-- uipdate useCrudPage
-- remove duplicated code from Maps component
-- remove duplicated code from some Pages components
-- move plots generators to shared
-- move mapLayerConfigToLayerProps to shared
-- use getFeatureColor from shared library
-- add a shared library
-- remove default values for frequency type and histogram style in HistogramForm
+## PR Merge
+- fix lock file for playwright- Revert 'Fix UI tests'- chore(): Add changelog- Fix UI tests- fix: batch loading error and allow multiple request- chore(): Add changelog- fix: batch details in compare mode- Use batchId on map export and publish- Generate map images with batch data- feat: batch implementation in mapCompare- Publish Plots and Report instances on Marketplace- feat: Batch implementation v1- Publish a map on marketplace- Chore: Automatic Deploy FluentBit- fix: role chips on reports form- Update refresh token behavior- Update Add maps to visual testing examples in acceptance tests- Fix some acceptance tests- fix: error routes- fix: map summary and fonts- Fix backend logout steps- Fix variable not found: PRIVATE_MASTER_KEY- Update Restricted Scope in maps and reports- fix: MapSummary base layers and scrollbar in tables- Fix embeded map layout- Update Content Security Policy to use dynamic frame ancestors- First iteration to allow to include public maps inside iframes- Add current branch to TruffleHog check- fix: last api responses- fix(backend): fix more api responses- fix(backend): api examples- Update frontend dependencies and setup- Update TypeScript setup to 6/7 in backend- Save external oauth2 client secret encrypted- feat: Prevent accidental data loss when leaving edit/create forms- Fix client secret on datasources- fix(backend): Fix histogram values- Fix some UI issues- Remove data_id column from assets table- Fix assets- Fix swagger versions- refactor: unify error handling in controllers- Remove duplicated code in frontend- Remove duplicated code from Pages components- fix: plot configuration on edit mode and add default preview- Move some duplicated code to shared- Add a shared library- Fix numeric category color- Fix acceptance tests- Refactor MapsForm- Fix nested JSON data for plots- fix(schema): update histogram configuration patterns to allow empty values- fix: auth when JWT is too big to set in cookies- fix: form validations and plot schema- interval validation for histogram configuration- Update error message when map export fails- Add a11y check to delete dialog with dependencies- Add validation to auth/callback code parameter- Fix some issues
 
 ## fix
 - refactor batch execution state management and improve resource fetching logic
@@ -180,6 +159,30 @@
 - update package-lock.json
 - fix sonarq issues
 
+## refactor
+- update marketplace categories endpoint
+- add RestrictedScope component
+- rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
+- rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
+- simplify error messages for data layer retrieval and update related tests
+- remove unused errorUtils mocks from various controller tests
+- remove some duplicarions
+- refactor error handling and improve error messages across controllers and service and update related tests
+- refactor useCrudPages
+- reports clean up in frontend
+- enhance error handling by adding missing field error message and updating existing messages
+- replace manual error handling with centralized error management in dataLayer and datasource controllers
+- refactor handle errors in municipalities controller
+- centralize error handling in map controller and service
+- uipdate useCrudPage
+- remove duplicated code from Maps component
+- remove duplicated code from some Pages components
+- move plots generators to shared
+- move mapLayerConfigToLayerProps to shared
+- use getFeatureColor from shared library
+- add a shared library
+- remove default values for frequency type and histogram style in HistogramForm
+
 ## feat
 - enhance MapLayersDropdown tests with batch data handling and auto-restore behavior
 - update mapRender to use batchExecutionId fron onlyLayers
@@ -280,8 +283,6 @@
 - enhance date handling for epoch millisecond timestamps in time series processing
 - add PVNumberField component
 
-## PR Merge
-- Fix UI tests- fix: batch loading error and allow multiple request- chore(): Add changelog- fix: batch details in compare mode- Use batchId on map export and publish- Generate map images with batch data- feat: batch implementation in mapCompare- Publish Plots and Report instances on Marketplace- feat: Batch implementation v1- Publish a map on marketplace- Chore: Automatic Deploy FluentBit- fix: role chips on reports form- Update refresh token behavior- Update Add maps to visual testing examples in acceptance tests- Fix some acceptance tests- fix: error routes- fix: map summary and fonts- Fix backend logout steps- Fix variable not found: PRIVATE_MASTER_KEY- Update Restricted Scope in maps and reports- fix: MapSummary base layers and scrollbar in tables- Fix embeded map layout- Update Content Security Policy to use dynamic frame ancestors- First iteration to allow to include public maps inside iframes- Add current branch to TruffleHog check- fix: last api responses- fix(backend): fix more api responses- fix(backend): api examples- Update frontend dependencies and setup- Update TypeScript setup to 6/7 in backend- Save external oauth2 client secret encrypted- feat: Prevent accidental data loss when leaving edit/create forms- Fix client secret on datasources- fix(backend): Fix histogram values- Fix some UI issues- Remove data_id column from assets table- Fix assets- Fix swagger versions- refactor: unify error handling in controllers- Remove duplicated code in frontend- Remove duplicated code from Pages components- fix: plot configuration on edit mode and add default preview- Move some duplicated code to shared- Add a shared library- Fix numeric category color- Fix acceptance tests- Refactor MapsForm- Fix nested JSON data for plots- fix(schema): update histogram configuration patterns to allow empty values- fix: auth when JWT is too big to set in cookies- fix: form validations and plot schema- interval validation for histogram configuration- Update error message when map export fails- Add a11y check to delete dialog with dependencies- Add validation to auth/callback code parameter- Fix some issues
 
 
 # Changelog from D03.04.1.Mar2026 to Alpha-PV-1.0.0
@@ -2266,6 +2267,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

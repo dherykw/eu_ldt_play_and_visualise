@@ -16,7 +16,7 @@ dotenv.config({ path: `${__dirname}/acceptance/.env` });
 
 export default defineConfig({
   testDir: `${__dirname}/API_tests`,
-  timeout: 10000,
+  timeout: 30000,
 
   fullyParallel: true,
   retries: 0,

@@ -148,9 +148,7 @@ test.describe('DataSources CRUD', () => {
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
   });
 
-  //TODO below test is skipped
-  //need to get correct external oauth to check it
-  test.skip('Manage Client Secret on External OAuth2', async () => {
+  test('Manage Client Secret on External OAuth2', async () => {
     const api = await newApiContext();
     const name = `test-oauth2-${randSuffix()}`;
     const createPayload: any = {

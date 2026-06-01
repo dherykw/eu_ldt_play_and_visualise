@@ -210,3 +210,11 @@ When(
 Then(/^I should see (\d+) maps$/, async ({}, numberOfMaps:number) => {
   await mapsPage.verifyNumberOfMaps(numberOfMaps);
 });
+
+When(/^I navigate directly to embed URL for map "([^"]*)"$/, async ({ page }, mapName: string) => {
+  await mapsPage.navigateToEmbedUrlForMap(mapName);
+});
+
+Then('the map is displayed in view mode', async ({}) => {
+  await mapsPage.mapDetailsAreVisible();
+});

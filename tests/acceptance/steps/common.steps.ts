@@ -171,3 +171,12 @@ Then(
     await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
   }
 );
+
+Then(/^the "([^"]*)" button should( not|) be visible$/, async ({ page, $step }, buttonName: string) => {
+  const button = page.getByRole('button', { name: buttonName });
+  if ($step.title.includes(' not')) {
+    await expect(button).not.toBeVisible();
+  } else {
+    await expect(button).toBeVisible();
+  }
+});

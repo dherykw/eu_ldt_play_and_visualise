@@ -23,7 +23,7 @@ const UI = {
   LOGOUT_HEADING: 'Log out',
   FILTER_SEARCH_LABEL: 'Search',
   FORBIDDEN_ERROR_TEXT: 'Error Code: 403',
-  FORBIDDEN_HEADING: "Oops! It seems you don't have permission to access.",
+  FORBIDDEN_HEADING: "It seems you don't have permission to access this page",
   KANBAN_CONTAINER: 'map-grid-container',
 } as const;
 

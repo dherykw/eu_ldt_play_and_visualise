@@ -294,7 +294,7 @@ describe('MapLayersDropdown', () => {
           layers={defaultLayers}
           setLayers={mockSetLayers}
           batchData={batchDataForLayer1}
-          savedBatchExecutionId="exec-from-prop"
+          savedBatchExecutionIds={{ 'layer1-id': 'exec-from-prop' }}
         />,
       );
       fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
@@ -320,7 +320,7 @@ describe('MapLayersDropdown', () => {
           layers={defaultLayers}
           setLayers={mockSetLayers}
           batchData={batchDataForLayer1}
-          savedBatchExecutionId="exec-from-prop"
+          savedBatchExecutionIds={{ 'layer1-id': 'exec-from-prop' }}
         />,
       );
       fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
@@ -339,7 +339,7 @@ describe('MapLayersDropdown', () => {
           layers={defaultLayers}
           setLayers={mockSetLayers}
           batchData={batchDataForLayer1}
-          savedBatchExecutionId="exec-saved"
+          savedBatchExecutionIds={{ 'layer1-id': 'exec-saved' }}
         />,
       );
       fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
@@ -349,6 +349,40 @@ describe('MapLayersDropdown', () => {
 
       const batchGeneral = screen.getByTestId('pv-batch-general-mock');
       expect(batchGeneral.getAttribute('data-saved-id')).toBe('exec-saved');
+    });
+
+    it('should use per-layer savedBatchExecutionIds for different layers', () => {
+      const multiLayerBatchData = [
+        ...batchDataForLayer1,
+        {
+          id: 'layer2-id',
+          batch: {
+            parameters: [{ id: 'p2', name: 'param2', type: 'string', unit: 'km', values: ['a'] }],
+            executions: [{ id: 'e3', parameters: [{ id: 'p2', value: 'a' }] }],
+          },
+        },
+      ];
+
+      render(
+        <MapLayersDropdown
+          layers={defaultLayers}
+          setLayers={mockSetLayers}
+          batchData={multiLayerBatchData}
+          savedBatchExecutionIds={{ 'layer1-id': 'exec-layer1', 'layer2-id': 'exec-layer2' }}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'domains.maps.fields.layers' }));
+
+      const sliderButtons = screen.getAllByAltText('sliders').map((img) => img.closest('button')!);
+
+      fireEvent.click(sliderButtons[0]);
+      expect(screen.getAllByTestId('pv-batch-general-mock')[0].getAttribute('data-saved-id')).toBe(
+        'exec-layer1',
+      );
+
+      fireEvent.click(sliderButtons[1]);
+      const batchPanels = screen.getAllByTestId('pv-batch-general-mock');
+      expect(batchPanels[1].getAttribute('data-saved-id')).toBe('exec-layer2');
     });
   });
 

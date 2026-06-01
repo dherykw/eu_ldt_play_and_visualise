@@ -24,14 +24,14 @@ interface MapLayersDropdownProps {
   readonly layers: LayerConfig[];
   readonly setLayers: React.Dispatch<React.SetStateAction<LayerConfig[]>>;
   readonly batchData?: MapBatchData[];
-  readonly savedBatchExecutionId?: string;
+  readonly savedBatchExecutionIds?: Record<string, string>;
 }
 
 function MapLayersDropdown({
   layers,
   setLayers,
   batchData,
-  savedBatchExecutionId,
+  savedBatchExecutionIds,
 }: MapLayersDropdownProps) {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const open = Boolean(anchorEl);
@@ -196,7 +196,7 @@ function MapLayersDropdown({
                             savedBatchExecutionId={
                               l.id && l.id in selectedExecutions
                                 ? selectedExecutions[l.id]
-                                : savedBatchExecutionId
+                                : savedBatchExecutionIds?.[l.id ?? '']
                             }
                           />
                         </Box>

@@ -48,7 +48,7 @@ interface MapCompareOneProps {
   readonly is3DEnabled: boolean;
   readonly combineBoundary: GeographicalBoundary;
   readonly batchData?: MapBatchData[];
-  readonly savedBatchExecutionId?: string;
+  readonly savedBatchExecutionIds?: Record<string, string>;
 }
 
 function MapCompareOneInner({
@@ -65,7 +65,7 @@ function MapCompareOneInner({
   is3DEnabled,
   combineBoundary,
   batchData: parentBatchData,
-  savedBatchExecutionId,
+  savedBatchExecutionIds,
 }: MapCompareOneProps): React.ReactElement {
   const mapRef = useRef<MapRef | null>(null);
   const [currentLayers, setCurrentLayers] = useState<LayerConfig[]>([]);
@@ -191,7 +191,7 @@ function MapCompareOneInner({
         onSetMode={setMapViewMode}
         is3DEnabled={is3DEnabled}
         batchData={localBatchData}
-        savedBatchExecutionId={savedBatchExecutionId}
+        savedBatchExecutionIds={savedBatchExecutionIds}
       />
       <MapView
         key={mapKey}
@@ -226,7 +226,7 @@ function MapCompareOne({
   is3DEnabled,
   combineBoundary,
   batchData,
-  savedBatchExecutionId,
+  savedBatchExecutionIds,
 }: MapCompareOneProps): React.ReactElement {
   return (
     <BatchExecutionsProvider>
@@ -244,7 +244,7 @@ function MapCompareOne({
         is3DEnabled={is3DEnabled}
         combineBoundary={combineBoundary}
         batchData={batchData}
-        savedBatchExecutionId={savedBatchExecutionId}
+        savedBatchExecutionIds={savedBatchExecutionIds}
       />
     </BatchExecutionsProvider>
   );

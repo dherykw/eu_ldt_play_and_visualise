@@ -49,8 +49,7 @@ function MapCompare({
 }: MapCompareProps): React.ReactElement {
   const [leftLayers, setLeftLayers] = useState<LayerConfig[]>(layers);
   const [rightLayers, setRightLayers] = useState<LayerConfig[]>(layers);
-  const { selectedExecution } = useBatchExecutions();
-  const savedBatchExecutionId = selectedExecution?.executionId;
+  const { selectedExecutions: savedBatchExecutionIds } = useBatchExecutions();
 
   useEffect(() => {
     setLeftLayers(layers);
@@ -101,7 +100,7 @@ function MapCompare({
           is3DEnabled={is3DEnabled}
           combineBoundary={combineBoundary}
           batchData={batchData}
-          savedBatchExecutionId={savedBatchExecutionId}
+          savedBatchExecutionIds={savedBatchExecutionIds}
         />
       </Box>
       <Box
@@ -127,7 +126,7 @@ function MapCompare({
           is3DEnabled={is3DEnabled}
           combineBoundary={combineBoundary}
           batchData={batchData}
-          savedBatchExecutionId={savedBatchExecutionId}
+          savedBatchExecutionIds={savedBatchExecutionIds}
         />
       </Box>
     </Box>

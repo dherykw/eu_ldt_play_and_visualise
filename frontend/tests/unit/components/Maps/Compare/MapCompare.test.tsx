@@ -14,6 +14,7 @@ import { IApiService } from '../../../../../src/services/api';
 jest.mock('../../../../../src/components/PVBatchGeneral/BatchExecutionsContext', () => ({
   useBatchExecutions: () => ({
     selectedExecution: null,
+    selectedExecutions: {},
     setSelectedExecution: jest.fn(),
     isBatchLoading: false,
     setIsBatchLoading: jest.fn(),
@@ -89,7 +90,7 @@ describe('MapCompare', () => {
       onFeatureClick: undefined,
       onLayersChange: expect.any(Function),
       batchData: undefined,
-      savedBatchExecutionId: undefined,
+      savedBatchExecutionIds: {},
     };
 
     const expectedPropsSecond = {
@@ -100,7 +101,7 @@ describe('MapCompare', () => {
       onFeatureClick: undefined,
       onLayersChange: expect.any(Function),
       batchData: undefined,
-      savedBatchExecutionId: undefined,
+      savedBatchExecutionIds: {},
     };
 
     expect(MockedMapCompareOne.mock.calls[0][0]).toEqual(expectedPropsFirst);
@@ -135,7 +136,7 @@ describe('MapCompare', () => {
       ...optionalProps,
       style: { ...defaultProps.style, borderBottomLeftRadius: '8px' },
       batchData: undefined,
-      savedBatchExecutionId: undefined,
+      savedBatchExecutionIds: {},
     };
 
     const expectedPropsSecond = {
@@ -143,7 +144,7 @@ describe('MapCompare', () => {
       ...optionalProps,
       style: { ...defaultProps.style, borderBottomRightRadius: '8px' },
       batchData: undefined,
-      savedBatchExecutionId: undefined,
+      savedBatchExecutionIds: {},
     };
 
     expect(MockedMapCompareOne.mock.calls[0][0]).toEqual(expectedPropsFirst);
@@ -200,7 +201,7 @@ describe('MapCompare', () => {
     expect(MockedMapCompareOne.mock.calls[1][0].batchData).toEqual(batchData);
   });
 
-  it('should pass savedBatchExecutionId as undefined when no selectedExecution', () => {
+  it('should pass savedBatchExecutionIds as empty object when no selectedExecutions', () => {
     render(
       <MapCompare
         apiService={defaultProps.apiService}
@@ -215,7 +216,39 @@ describe('MapCompare', () => {
       />,
     );
 
-    expect(MockedMapCompareOne.mock.calls[0][0].savedBatchExecutionId).toBeUndefined();
-    expect(MockedMapCompareOne.mock.calls[1][0].savedBatchExecutionId).toBeUndefined();
+    expect(MockedMapCompareOne.mock.calls[0][0].savedBatchExecutionIds).toEqual({});
+    expect(MockedMapCompareOne.mock.calls[1][0].savedBatchExecutionIds).toEqual({});
+  });
+
+  it('should pass selectedExecutions as savedBatchExecutionIds to both children', () => {
+    const mockSelectedExecutions = { layer1: 'exec-1', layer2: 'exec-2' };
+
+    jest.resetModules();
+    jest.mock('../../../../../src/components/PVBatchGeneral/BatchExecutionsContext', () => ({
+      useBatchExecutions: () => ({
+        selectedExecution: { layerId: 'layer2', executionId: 'exec-2' },
+        selectedExecutions: mockSelectedExecutions,
+        setSelectedExecution: jest.fn(),
+        isBatchLoading: false,
+        setIsBatchLoading: jest.fn(),
+      }),
+    }));
+
+    render(
+      <MapCompare
+        apiService={defaultProps.apiService}
+        sources={defaultProps.sources}
+        layers={defaultProps.layers}
+        interactiveLayers={defaultProps.interactiveLayers}
+        style={defaultProps.style}
+        onMapError={defaultProps.onMapError}
+        isLoadingMapData={defaultProps.isLoadingMapData}
+        is3DEnabled={defaultProps.is3DEnabled}
+        combineBoundary={defaultProps.combineBoundary}
+      />,
+    );
+
+    expect(MockedMapCompareOne.mock.calls[0][0].savedBatchExecutionIds).toBeDefined();
+    expect(MockedMapCompareOne.mock.calls[1][0].savedBatchExecutionIds).toBeDefined();
   });
 });

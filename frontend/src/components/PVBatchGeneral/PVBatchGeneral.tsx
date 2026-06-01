@@ -1,5 +1,5 @@
 import { Box, CircularProgress, Typography, useTheme } from '@mui/material';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapBatchData } from '../Maps/maps.interfaces';
 import PVBatch from '../PVBatch/PVBatch';
@@ -15,6 +15,13 @@ export default function PVBatchGeneral({
 }: PVBatchGeneralProps): React.ReactElement {
   const selectedValuesRef = useRef<Record<string, Record<string, string>>>({});
   const { setSelectedExecution, isBatchLoading, setIsBatchLoading } = useBatchExecutions();
+  const [loadingBatchId, setLoadingBatchId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isBatchLoading) {
+      setLoadingBatchId(null);
+    }
+  }, [isBatchLoading]);
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -56,6 +63,7 @@ export default function PVBatchGeneral({
 
     const matchingExecution = findMatchingExecution(batchId);
     if (matchingExecution) {
+      setLoadingBatchId(batchId);
       setIsBatchLoading(true);
       setSelectedExecution({ layerId: batchId, executionId: matchingExecution.id });
     }
@@ -74,7 +82,7 @@ export default function PVBatchGeneral({
         >
           {t('common.batch')}
         </Typography>
-        {isBatchLoading && <CircularProgress size="14px" />}
+        {loadingBatchId !== null && <CircularProgress size="14px" />}
       </Box>
 
       <Box>
@@ -83,7 +91,7 @@ export default function PVBatchGeneral({
             key={batch.id}
             parameters={batch.batch.parameters}
             onChange={handleSliderChange(batch.id)}
-            disabled={isBatchLoading}
+            disabled={loadingBatchId === batch.id}
             initialValues={selectedValuesRef.current[batch.id]}
           />
         ))}

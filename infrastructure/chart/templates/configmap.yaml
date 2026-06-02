@@ -20,5 +20,7 @@ data:
   FRONTEND_URL: {{ .Values.app.frontendUrl | quote }}
   COOKIE_DOMAIN: {{ .Values.app.cookieDomain | quote }}
   TOOLS_LIST_API: {{ .Values.app.toolsListApi | quote }}
+  MARKETPLACE_URL: {{ .Values.app.marketplaceUrl | quote }}
+  TOOL0_ALLOY_PIP: {{ .Values.logging.alloyExternalIp | quote }}
   ENVIRONMENT_NAME: {{ .Values.app.environmentName | quote }}
   NODE_TLS_REJECT_UNAUTHORIZED: "0"

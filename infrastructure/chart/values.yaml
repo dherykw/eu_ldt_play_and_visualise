@@ -19,6 +19,7 @@ app:
   frontendUrl: ""
   cookieDomain: .server.example
   toolsListApi: ""
+  marketplaceUrl: ""
   apiBaseUrl: ""
   environmentName: local
   # 8080 for production nginx image, 5173 for dev/int Vite image
@@ -33,6 +34,9 @@ images:
   frontend:
     image: "eu-ldt-pv-local-fe:latest"
     tag: latest
+
+logging:
+  alloyExternalIp: ""
 
 acr:
   registry: euldtshared.azurecr.io

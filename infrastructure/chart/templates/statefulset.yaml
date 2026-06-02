@@ -62,6 +62,28 @@ spec:
                   name: tool1-config
                   key: ENVIRONMENT_NAME
           volumeMounts:
+            - name: fluentbit-buffer
+              mountPath: /app/dist/plugins/logging/logs
+        - name: fluent-bit
+          image: cr.fluentbit.io/fluent/fluent-bit:2.2-debug
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 100Mi
+            limits:
+              cpu: 200m
+              memory: 200Mi
+          volumeMounts:
+            - name: fluentbit-buffer
+              mountPath: /var/log
+            - name: fluent-config
+              mountPath: /fluent-bit/etc/
+          env:
+            - name: TAG
+              value: tool1-be
+            - name: DB_PATH
+              value: /var/log/tool1-be.db
         - name: tool1-fe
           image: {{ include "tool1.frontendImage" . }}
           imagePullPolicy: {{ .Values.images.pullPolicy }}
@@ -135,3 +157,8 @@ spec:
         - name: pg-init-volume
           configMap:
             name: tool1-pg-init
+        - name: fluentbit-buffer
+          emptyDir: {}
+        - name: fluent-config
+          configMap:
+            name: fluent-configmap

@@ -124,9 +124,13 @@ app:
   frontendUrl: "$(escape_yaml_value "${FRONTEND_URL:-}")"
   cookieDomain: "$(escape_yaml_value "${COOKIE_DOMAIN:-}")"
   toolsListApi: "$(escape_yaml_value "${TOOLS_LIST_API:-}")"
+  marketplaceUrl: "$(escape_yaml_value "${MARKETPLACE_URL:-}")"
   apiBaseUrl: "$(escape_yaml_value "${TOOL1_API_BASE_URL:-}")"
   environmentName: local
   frontendPort: ${FRONTEND_PORT:-8080}
+
+logging:
+  alloyExternalIp: "$(escape_yaml_value "${TOOL0_ALLOY_PIP:-}")"
 
 images:
   useLocal: ${USE_LOCAL}

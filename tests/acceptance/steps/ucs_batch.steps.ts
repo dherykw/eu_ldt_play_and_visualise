@@ -4,6 +4,7 @@
  * Authors:
  *   Fernando Navarro Paez
  */
+import { randomUUID } from 'crypto';
 import { expect, type Page } from '@playwright/test';
 import { Given, Then, When } from '../support/hooks';
 
@@ -18,7 +19,7 @@ const UCS_BATCH_RESPONSE = {
           coordinates: [13.3776, 49.7384],
         },
         properties: {
-          id: 'ucs-batch-plzen',
+          id: randomUUID(),
           name: 'Plzen',
         },
       },
@@ -38,15 +39,15 @@ const UCS_BATCH_RESPONSE = {
     ],
     executions: [
       {
-        id: 'execution-baseline',
+        id: randomUUID(),
         parameters: [{ id: 'scenario', value: 'baseline' }],
       },
       {
-        id: 'execution-optimistic',
+        id: randomUUID(),
         parameters: [{ id: 'scenario', value: 'optimistic' }],
       },
       {
-        id: 'execution-pessimistic',
+        id: randomUUID(),
         parameters: [{ id: 'scenario', value: 'pessimistic' }],
       },
     ],

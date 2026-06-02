@@ -5,11 +5,10 @@
  *   Piotr Gajownik
  */
 import {When, Then, Before} from "../support/hooks";
-import {checkAxeIfTagged} from "../support/commonFunctions";
 import {MapsPage} from "./pageObject/maps.page";
 import {DataLayerPage} from "./pageObject/dataLayer.page";
 import {DataTable} from "playwright-bdd";
-import {blockResponses, updateResponse} from "../support/commonFunctions";
+import {blockResponses, updateResponse, checkAxeIfTagged} from "../support/commonFunctions";
 
 
 let mapsPage: MapsPage

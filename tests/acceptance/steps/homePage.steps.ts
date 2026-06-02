@@ -145,6 +145,5 @@ When(/^I fill (username|password) "([^"]*)"$/, async ({page}, fieldName: string,
 Given('I am not logged in', async ({ page }) => {
   await mockPolicy(page);
   await page.goto(`${homePageUrl}`);
-  // await page.waitForResponse((response) => response.url().includes('cookies') && response.status() === 200);
   await loginPage.acceptCookiesIfVisible();
 });

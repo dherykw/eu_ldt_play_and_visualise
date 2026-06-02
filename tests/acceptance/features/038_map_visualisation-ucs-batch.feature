@@ -2,10 +2,9 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Fernando Navarro Paez
-@webGL
 Feature: UCS batch map visualisation
 
-  Scenario: UCS batch experiments
+  Scenario: Visualize UCS batch scenarios
     Given I am logged in as technician
     And UCS batch response is mocked
     And I navigate to "Maps"

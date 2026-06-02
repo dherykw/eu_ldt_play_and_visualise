@@ -78,6 +78,12 @@
     "configuration": {}
   },
   {
+    "name": "UCS_Batch_Test",
+    "dataSource": "UCS_Batch_Test",
+    "type": "STATIC",
+    "configuration": {}
+  },
+  {
     "name": "AT_Test_Create",
     "dataSource": "AT_Populated_places",
     "type": "STATIC",

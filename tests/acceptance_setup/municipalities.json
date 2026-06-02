@@ -208,5 +208,15 @@
       "maxLatitude": 36.756047,
       "maxLongitude": -4.340513
     }
+  },
+  {
+    "name": "Plzen",
+    "region": "Czech",
+    "geographicalBoundary": {
+      "minLatitude": 49.71316,
+      "minLongitude": 13.31818,
+      "maxLatitude": 49.77927,
+      "maxLongitude": 13.43285
+    }
   }
 ]

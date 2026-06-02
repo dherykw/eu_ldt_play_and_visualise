@@ -10,13 +10,13 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { inputStyleSx } from '../../assets/styles/ComponentStyles';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
-import PVSnackbar from '../PVSnackbar/PVSnackbar';
+import { Category, PublishFormData } from '../../hooks/usePublish';
+import { CustomError } from '../../services/api/IApiService';
+import PVNumberField from '../Forms/PVNumberField';
 import PVSelect from '../Forms/PVSelect';
 import PVTextField from '../Forms/PVTextField';
-import PVNumberField from '../Forms/PVNumberField';
 import { isValidNumber } from '../Forms/validations/isValidNumber';
-import { CustomError } from '../../services/api/IApiService';
-import { PublishFormData, Category } from '../../hooks/usePublish';
+import PVSnackbar from '../PVSnackbar/PVSnackbar';
 
 export interface PublishFormProps {
   readonly onSubmit: (data: PublishFormData) => void;
@@ -66,7 +66,7 @@ function PublishForm({
           <PVSnackbar severity="error" message={error.message} />
         </Box>
       )}
-      {!loadingCategories && categories.length === 0 && (
+      {!loadingCategories && categories.length === 0 && !error && (
         <Box sx={{ mt: 2 }} data-testid="no-categories-error">
           <PVSnackbar
             severity="error"

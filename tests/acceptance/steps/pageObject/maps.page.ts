@@ -7,6 +7,7 @@
 import { Locator, Page, expect } from '@playwright/test';
 import { CommonPage, UI_REQ_LABEL_SUFFIX } from './common.page';
 import { compareImages, draggingItems } from '../../support/commonFunctions';
+import { getToken } from '../../../acceptance_setup/getToken';
 
 const UI = {
   DATA_LAYER_FORM_TESTID: 'data-layer-form',
@@ -598,5 +599,28 @@ export class MapsPage extends CommonPage {
 
   async verifyNumberOfMaps(numberOfMaps: number) {
     await expect(this.mapItems).toHaveCount(numberOfMaps);
+  }
+
+  async navigateToEmbedUrlForMap(mapName: string) {
+    const apiUrl = (process.env.API_URL as string).replace(/\/$/, '');
+    const homeUrl = (process.env.HOME_URL as string).replace(/\/$/, '');
+    
+    const tokens = await getToken();
+    const response = await this.page.request.get(`${apiUrl}/api/maps/name/${encodeURIComponent(mapName)}`, {
+      headers: {
+        'Cookie': `access_token=${tokens.access_token}`
+      }
+    });
+    
+    expect(response.status(), `Failed to fetch map "${mapName}"`).toBe(200);
+    
+    const data = await response.json();
+    
+    expect(Array.isArray(data) && data.length === 1, `Map "${mapName}" not found or multiple maps found`).toBe(true);
+    
+    const mapId = data[0].id;
+    
+    await this.page.goto(`${homeUrl}/embed/maps_visualisation/${mapId}`);
+    await this.page.waitForLoadState('networkidle');
   }
 }

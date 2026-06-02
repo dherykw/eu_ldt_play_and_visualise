@@ -8,13 +8,7 @@ import { test, expect, request } from '@playwright/test';
 import { baseURL, newApiContext } from './utils/apiClient';
 import { ApiUser } from '../acceptance_setup/getToken';
 
-// TODO need to configure "Marketplace service for local tests"
-// else
-//{
-// "error": "Error fetching publish categories",
-// "details": "Marketplace service not configured"
-// }
-test.describe.skip('Marketplace CRUD Operations', () => {
+test.describe('Marketplace CRUD Operations', () => {
   test('Marketplace Categories', async () => {
     const urlCategories = baseURL + '/marketplace/categories';
 

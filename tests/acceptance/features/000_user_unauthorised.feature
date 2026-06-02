@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-Feature:  Verify access for unauthorised user
+Feature:  Verify access for not logged in user
 
   Scenario: Verify visibility of public map - Kanban
     Given I am not logged in

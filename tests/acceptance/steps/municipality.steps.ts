@@ -24,7 +24,7 @@ When(/^I (fill|edit) required fields for municipality "([^"]*)"/, async ({
                                                                            $tags,
                                                                            browser
                                                                          }, operation: string, name: string) => {
-  await municipalityPage.fillMunicipalityForm(name, operation.includes("edit"));
+  await municipalityPage.fillMunicipalityForm(name);
   await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
 });
 
@@ -82,10 +82,6 @@ When("I fill invalid boundary information for municipality field {string}", asyn
   await municipalityPage.fillGeoBoundary({ fieldName, lengthAfterDot: 7 });
 });
 
-When("I fill overlapping boundary information for municipality", async ({}) => {
-  //TODO
-});
-
 Given(/^I create municipality for deletion tests$/, async ({ page }) => {
   await page.getByRole("button", { name: "Create" })
     .first()
@@ -100,13 +96,10 @@ Given(/^I create municipality for deletion tests$/, async ({ page }) => {
     .click();
   await municipalityPage.closeAlertDialog();
 });
+
 Then(/^I create municipality "([^"]*)" connected to "([^"]*)"$/, async ({}, name:string, dataSourceName:string) => {
   await municipalityPage.clickButton("Create")
-  await municipalityPage.fillMunicipalityForm(name, false, dataSourceName);
+  await municipalityPage.fillMunicipalityForm(name);
+  await municipalityPage.addDataSource(dataSourceName);
   await municipalityPage.clickButton("Save");
-});
-
-
-Given('I am logged in as admin bla {string}', async ({}) => {
-
 });

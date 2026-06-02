@@ -29,8 +29,10 @@ data:
         Name        loki
         Match       *
         Host        {{ .Values.logging.alloyExternalIp | default "127.0.0.1" }}
-        Port        9999
-        URI         /loki/api/v1/push
+        Port        443
+        tls         on
+        tls.verify  off
+        URI         /alloy/loki/api/v1/push
         Labels      job="app"
         Line_Format  json
 

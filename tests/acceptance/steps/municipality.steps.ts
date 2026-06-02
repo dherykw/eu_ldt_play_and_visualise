@@ -103,8 +103,3 @@ Then(/^I create municipality "([^"]*)" connected to "([^"]*)"$/, async ({}, name
   await municipalityPage.addDataSource(dataSourceName);
   await municipalityPage.clickButton("Save");
 });
-
-
-Given('I am logged in as admin bla {string}', async ({}) => {
-
-});

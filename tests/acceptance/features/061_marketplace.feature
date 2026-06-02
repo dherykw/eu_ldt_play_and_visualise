@@ -38,6 +38,7 @@ Feature: Marketplace
       | Test Plot   | Test plot for marketplace | data       | EUPL-1.2  |
     Then the publish request is called with correct data when clicking "Publish" button
     When I click "Cancel" button in dialog
+    Then the marketplace dialog is closed
 
   @admin
   Scenario: Publish report instances to Marketplace
@@ -53,6 +54,7 @@ Feature: Marketplace
       | Test Report Instance | Test report instance for marketplace | data       | EUPL-1.2 |
     Then the publish request is called with correct data when clicking "Publish" button
     When I click "Cancel" button in dialog
+    Then the marketplace dialog is closed
 
   @admin @errorCase
   Scenario: The system displays an error when marketplace categories cannot be retrieved

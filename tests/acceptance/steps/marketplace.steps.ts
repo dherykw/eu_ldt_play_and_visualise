@@ -118,8 +118,8 @@ Then('the publish request is called with correct data when clicking {string} but
   await page.unroute('**/**/publish**');
 });
 
-Then('the marketplace dialog is displayed', async ({}) => {
-  await commonPage.dialogDisplayed('Marketplace');
+Then(/^the marketplace dialog is (displayed|closed)$/, async ({}, state: string) => {
+  await commonPage.dialogDisplayed('Marketplace', state === 'displayed');
 });
 
 When(/^I publish "([^"]*)" plot to Marketplace$/, async ({ page }, plotName: string) => {

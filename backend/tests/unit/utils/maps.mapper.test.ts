@@ -5,12 +5,12 @@
  *   Fernando Navarro Páez
  */
 import { describe, expect, it } from 'vitest';
-import {
-  toMapResponse,
-  toMapListResponse,
-} from '../../../src/utils/maps.mapper';
 import { MapScope } from '../../../src/types/map.types';
 import { Roles } from '../../../src/types/roles.enum';
+import {
+  toMapListResponse,
+  toMapResponse,
+} from '../../../src/utils/maps.mapper';
 
 const TEST_MAP_BASE = {
   id: 'map-001',
@@ -215,15 +215,15 @@ describe('maps.mapper', () => {
           },
         ],
         layers: [
-          { id: 'dl-002', configuration: {} },
-          { id: 'dl-003', configuration: { key: 'value4' } },
-          { id: 'dl-004', configuration: { key: 'value5' } },
-          { id: 'dl-005', configuration: {} },
+          { id: 'dl-002', layerId: undefined, configuration: {} },
+          { id: 'dl-003', layerId: undefined, configuration: { key: 'value4' } },
+          { id: 'dl-004', layerId: undefined, configuration: { key: 'value5' } },
+          { id: 'dl-005', layerId: undefined, configuration: {} },
         ],
         plots: [
           { id: 'plot-002', configuration: {} },
           { id: 'plot-003', configuration: { key: 'value7' } },
-          { id: 'plot-004', configuration: { key: 'value8' } },
+          { id: 'plot-004', configuration: {} },
           { id: 'plot-005', configuration: {} },
         ],
         actions: {
@@ -303,6 +303,162 @@ describe('maps.mapper', () => {
           reports: true,
         },
       });
+    });
+
+    it('should include layerId from map_datalayer.id in dlRows path', () => {
+      const mockMap = {
+        dataValues: {
+          id: 'map-006',
+          name: 'Map With LayerId',
+          owner_id: 'owner-006',
+          scope_type: MapScope.PUBLIC,
+          description: 'Map to test layerId in dlRows',
+          style_url: 'http://example.com/style6.json',
+          map_image: 'http://example.com/image6.png',
+          Municipalities: [],
+          styleDataLayer: { name: 'LayerId Style' },
+        },
+      };
+
+      const mockDlRows = [
+        {
+          DataLayers: {
+            id: 'dl-010',
+            map_datalayer: { id: 'mdl-010', configuration: { key: 'valA' } },
+          },
+        },
+        {
+          DataLayers: {
+            id: 'dl-011',
+            map_datalayer: { configuration: { key: 'valB' } }, // no id → layerId undefined
+          },
+        },
+      ];
+
+      const result = toMapResponse(mockMap, { dlRows: mockDlRows, plotRows: [] });
+
+      expect(result.layers).toEqual([
+        { id: 'dl-010', layerId: 'mdl-010', configuration: { key: 'valA' } },
+        { id: 'dl-011', layerId: undefined, configuration: { key: 'valB' } },
+      ]);
+    });
+
+    it('should include layerId from dataValues.map_datalayer.id in non-dlRows path', () => {
+      const mockMap = {
+        dataValues: {
+          id: 'map-007',
+          name: 'Map With LayerId DataValues',
+          owner_id: 'owner-007',
+          scope_type: MapScope.PUBLIC,
+          description: 'Map to test layerId in dataValues path',
+          style_url: 'http://example.com/style7.json',
+          map_image: 'http://example.com/image7.png',
+          DataLayers: [
+            {
+              dataValues: {
+                id: 'dl-012',
+                map_datalayer: { id: 'mdl-012', configuration: { key: 'valC' } },
+              },
+            },
+            {
+              dataValues: {
+                id: 'dl-013',
+                map_datalayer: { configuration: { key: 'valD' } }, // no id → layerId undefined
+              },
+            },
+          ],
+          Plots: [],
+          Municipalities: [],
+          styleDataLayer: { name: 'LayerId DataValues Style' },
+        },
+      };
+
+      const result = toMapResponse(mockMap);
+
+      expect(result.layers).toEqual([
+        { id: 'dl-012', layerId: 'mdl-012', configuration: { key: 'valC' } },
+        { id: 'dl-013', layerId: undefined, configuration: { key: 'valD' } },
+      ]);
+    });
+
+    it('should merge hasBatch from plot configuration in plotRows path', () => {
+      const mockMap = {
+        dataValues: {
+          id: 'map-008',
+          name: 'Map With HasBatch PlotRows',
+          owner_id: 'owner-008',
+          scope_type: MapScope.PUBLIC,
+          description: 'Map to test hasBatch in plotRows',
+          style_url: 'http://example.com/style8.json',
+          map_image: 'http://example.com/image8.png',
+          Municipalities: [],
+          styleDataLayer: { name: 'HasBatch Style' },
+        },
+      };
+
+      const mockPlotRows = [
+        {
+          Plots: {
+            id: 'plot-010',
+            map_plot: { configuration: { visualKey: 'val1' } },
+            configuration: { hasBatch: 'true' },
+          },
+        },
+        {
+          Plots: {
+            id: 'plot-011',
+            map_plot: { configuration: { visualKey: 'val2' } },
+            // no hasBatch → not merged
+          },
+        },
+      ];
+
+      const result = toMapResponse(mockMap, { dlRows: [], plotRows: mockPlotRows });
+
+      expect(result.plots).toEqual([
+        { id: 'plot-010', configuration: { visualKey: 'val1', hasBatch: 'true' } },
+        { id: 'plot-011', configuration: { visualKey: 'val2' } },
+      ]);
+    });
+
+    it('should merge hasBatch from dataValues.configuration in non-dlRows path', () => {
+      const mockMap = {
+        dataValues: {
+          id: 'map-009',
+          name: 'Map With HasBatch DataValues',
+          owner_id: 'owner-009',
+          scope_type: MapScope.PUBLIC,
+          description: 'Map to test hasBatch in dataValues path',
+          style_url: 'http://example.com/style9.json',
+          map_image: 'http://example.com/image9.png',
+          DataLayers: [],
+          Plots: [
+            {
+              dataValues: {
+                id: 'plot-012',
+                map_plot: { configuration: { visualKey: 'val3' } },
+                configuration: { hasBatch: 'true' },
+              },
+            },
+            {
+              dataValues: {
+                id: 'plot-013',
+                map_plot: { configuration: { visualKey: 'val4' } },
+                // no hasBatch → not merged
+              },
+            },
+          ],
+          Municipalities: [],
+          styleDataLayer: { name: 'HasBatch DataValues Style' },
+        },
+      };
+
+      const result = toMapResponse(mockMap);
+
+      expect(result.plots).toEqual([
+        { id: 'plot-012', configuration: { visualKey: 'val3', hasBatch: 'true' } },
+        { id: 'plot-013', configuration: { visualKey: 'val4' } },
+      ]);
     });
 
     it('should handle map properties directly on the map object (not in dataValues)', () => {

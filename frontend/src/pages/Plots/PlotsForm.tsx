@@ -141,8 +141,15 @@ function PlotsForm({
 
   const handleActualSubmit: SubmitHandler<PlotsFormData> = (data) => {
     const configFieldsByPlotType: Record<string, string[]> = {
-      [PlotType.BAR_DIAGRAM]: ['xAxisTitle', 'yAxisTitle', 'categories', 'values', 'barStyle'],
-      [PlotType.PIE_CHART]: ['categories', 'values'],
+      [PlotType.BAR_DIAGRAM]: [
+        'xAxisTitle',
+        'yAxisTitle',
+        'categories',
+        'values',
+        'barStyle',
+        'hasBatch',
+      ],
+      [PlotType.PIE_CHART]: ['categories', 'values', 'hasBatch'],
       [PlotType.HISTOGRAM]: [
         'xAxisTitle',
         'yAxisTitle',
@@ -152,8 +159,9 @@ function PlotsForm({
         'interval',
         'minValue',
         'maxValue',
+        'hasBatch',
       ],
-      [PlotType.SCATTERPLOT]: ['xAxisTitle', 'yAxisTitle', 'xAxis', 'yAxis'],
+      [PlotType.SCATTERPLOT]: ['xAxisTitle', 'yAxisTitle', 'xAxis', 'yAxis', 'hasBatch'],
       [PlotType.TIME_SERIES_PLOT]: ['xAxisTitle', 'yAxisTitle', 'categories', 'values'],
     };
 
@@ -205,6 +213,9 @@ function PlotsForm({
       const fetchData = async () => {
         try {
           const result = await fetchLayersData(apiService, dataLayerId);
+          setValue('configuration.hasBatch', result.batch ? 'true' : 'false', {
+            shouldDirty: true,
+          });
           setPlotData(result.data);
           setProperties(result.properties);
           setPlotErrors(result.errors);

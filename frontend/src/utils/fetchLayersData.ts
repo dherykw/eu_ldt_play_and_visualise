@@ -11,6 +11,7 @@ interface FetchLayersDataResponse {
   data: DataItem[] | null;
   properties: string[];
   errors: string[];
+  batch?: unknown;
 }
 
 export default async function fetchLayersData(

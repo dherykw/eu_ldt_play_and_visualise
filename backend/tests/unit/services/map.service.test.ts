@@ -16,29 +16,29 @@ import { Municipality } from '../../../src/models/municipality.model';
 import { Plot } from '../../../src/models/plot.model';
 import { Report } from '../../../src/models/report.model';
 import {
-  insertAsset,
-  updateAssetWithLineage,
+    insertAsset,
+    updateAssetWithLineage,
 } from '../../../src/services/asset.service';
 import { getDataLayerByIdService } from '../../../src/services/dataLayer.service';
 import {
-  createMapService,
-  deleteMapService,
-  getMapByIdService,
-  getMapByNameService,
-  hasReportsActions,
-  listMapsService,
-  updateMapService,
-  validateAndCreateMapLayers,
-  validateAndCreateMapPlots,
-  validateAndSetMunicipalities,
+    createMapService,
+    deleteMapService,
+    getMapByIdService,
+    getMapByNameService,
+    hasReportsActions,
+    listMapsService,
+    updateMapService,
+    validateAndCreateMapLayers,
+    validateAndCreateMapPlots,
+    validateAndSetMunicipalities,
 } from '../../../src/services/map.service';
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
 import { MapScope } from '../../../src/types/map.types';
 import { Roles } from '../../../src/types/roles.enum';
 import {
-  createAssetHandler,
-  deleteAssetHandler,
-  updateAssetHandler,
+    createAssetHandler,
+    deleteAssetHandler,
+    updateAssetHandler,
 } from '../../../src/utils/assetHelper';
 import { getRestrictedCondition } from '../../../src/utils/buildQueryFilter';
 import { generateMapImage } from '../../../src/utils/generateMapImage';
@@ -314,18 +314,21 @@ describe('map.service', () => {
         owner: 'user-id-123',
         description: 'Description Test',
         style_url: mockStyleUrl,
+        style_url_name: undefined,
         map_image: mockB64Image,
         scope: MapScope.PRIVATE,
+        municipalities: undefined,
         layers: [
           {
             id: 'lay1',
+            layerId: undefined,
             configuration: { key: 'lay1-key' },
           },
         ],
         plots: [
           {
             id: 'plot1',
-            configuration: { key: 'plot1-key' },
+            configuration: {},
           },
         ],
         actions: {

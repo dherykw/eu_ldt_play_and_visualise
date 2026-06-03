@@ -48,6 +48,7 @@ const barDiagramConfigSchema = {
     },
     xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
     yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
+    hasBatch: { type: 'string', enum: ['true', 'false'] },
   },
   additionalProperties: false,
 };
@@ -66,6 +67,7 @@ const pieChartConfigSchema = {
       minLength: 1,
       description: 'Numeric column for segment sizes',
     },
+    hasBatch: { type: 'string', enum: ['true', 'false'] },
   },
   additionalProperties: false,
 };
@@ -112,6 +114,7 @@ const histogramConfigSchema = {
     },
     xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
     yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
+    hasBatch: { type: 'string', enum: ['true', 'false'] },
   },
   additionalProperties: false,
 };
@@ -132,6 +135,7 @@ const scatterplotConfigSchema = {
     },
     xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
     yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
+    hasBatch: { type: 'string', enum: ['true', 'false'] },
   },
   additionalProperties: false,
 };
@@ -155,6 +159,7 @@ const timeSeriesConfigSchema = {
     },
     xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
     yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
+    hasBatch: { type: 'string', enum: ['true', 'false'] },
   },
   additionalProperties: false,
 };

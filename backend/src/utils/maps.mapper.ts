@@ -65,22 +65,32 @@ export function toMapResponse(
       }));
 
   const plots: MapLayersPlots[] = opts?.plotRows
-    ? opts.plotRows
-        .filter((r) => r?.Plots?.id)
-        .map((r) => ({
-          id: r.Plots.id,
-          configuration: r.Plots.map_plot?.configuration ?? {},
-        }))
-    : ((map?.dataValues?.Plots ?? []) as any[]).map((p) => ({
-        id: p?.dataValues?.id ?? p?.id,
-        configuration:
-          p?.dataValues?.map_plot?.dataValues?.configuration ??
+  ? opts.plotRows
+      .filter((r) => r?.Plots?.id)
+      .map((r) => ({
+        id: r.Plots.id,
+        configuration: {
+          ...(r.Plots.map_plot?.configuration ?? {}),
+          ...(r.Plots.configuration?.hasBatch !== undefined && {
+            hasBatch: r.Plots.configuration.hasBatch,
+          }),
+        },
+      }))
+  : ((map?.dataValues?.Plots ?? []) as any[]).map((p) => ({
+      id: p?.dataValues?.id ?? p?.id,
+      configuration: {
+        ...(p?.dataValues?.map_plot?.dataValues?.configuration ??
           p?.dataValues?.map_plot?.configuration ??
           p?.map_plot?.configuration ??
-          p?.dataValues?.configuration ??
-          p?.configuration ??
-          {},
-      }));
+          {}),
+        ...(( p?.dataValues?.configuration?.hasBatch ??
+              p?.configuration?.hasBatch) !== undefined && {
+          hasBatch:
+            p?.dataValues?.configuration?.hasBatch ??
+            p?.configuration?.hasBatch,
+        }),
+      },
+    }));
 
   const municipalities: Municipality[] = map?.dataValues?.Municipalities?.map(
     (mun: any) => ({

@@ -196,6 +196,11 @@ function MapsFormListItem({
                       savedBatchExecutionId={
                         isLayer ? item.configuration.batchExecutionId : undefined
                       }
+                      hasBatchForPlot={!isLayer && item.configuration.hasBatch === 'true'}
+                      plotBatch={
+                        !isLayer && item.configuration.hasBatch === 'true' ? item : undefined
+                      }
+                      // hasBatchForPlot={true}
                     />
                   );
                 })}

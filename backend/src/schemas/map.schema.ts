@@ -33,6 +33,7 @@ export const configurationSchema = {
     name: { type: 'string', description: 'Configuration name' },
     visibility: { type: 'boolean', description: 'Visibility flag' },
     dataLayerId: { type: 'string', format: 'uuid', description: 'ID of the data layer' },
+    hasBatch: { type: 'string', enum: ['true', 'false'], description: 'Whether the plot supports batch execution' },
   },
   additionalProperties: false,
   description: 'Configuration object',

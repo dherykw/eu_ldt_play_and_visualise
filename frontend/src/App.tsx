@@ -14,6 +14,7 @@ import AppScaffold from './components/AppScaffold/AppScaffold';
 import CookieBanner from './components/CookieBanner/CookieBanner';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import { BatchExecutionsProvider } from './components/PVBatchGeneral/BatchExecutionsContext';
+import { BatchPlotProvider } from './components/PVBatchGeneral/BatchPlotContext';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { APP_ROUTES } from './config/routes.const';
 import { useActiveSession } from './context/ActiveSessionContext';
@@ -38,7 +39,9 @@ function ReadOnlyMapsVisualisation({ isEmbedded }: { readonly isEmbedded: boolea
   return (
     <ReadOnlyProvider isEmbedded={isEmbedded}>
       <BatchExecutionsProvider>
-        <MapsVisualisation />
+        <BatchPlotProvider>
+          <MapsVisualisation />
+        </BatchPlotProvider>
       </BatchExecutionsProvider>
     </ReadOnlyProvider>
   );

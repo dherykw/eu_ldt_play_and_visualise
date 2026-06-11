@@ -11,22 +11,25 @@ interface FetchLayersDataResponse {
   data: DataItem[] | null;
   properties: string[];
   errors: string[];
-  batch?: unknown;
+  batch?: boolean;
 }
 
 export default async function fetchLayersData(
   apiService: IApiService,
   dataLayerId: string,
+  executionId?: string,
 ): Promise<FetchLayersDataResponse> {
   try {
+    const url = `dataLayers/${dataLayerId}/updateLayer?type=plot${executionId ? `&bid=${executionId}` : ''}`;
     const response = await apiService.request<{
       data: DataItem[] | null;
       properties: string[];
       errors?: string[];
-    }>(`dataLayers/${dataLayerId}/updateLayer?type=plot`, 'GET');
+      batch?: boolean;
+    }>(url, 'GET');
 
-    const { data, properties, errors = [] } = response;
-    return { data, properties, errors };
+    const { data, properties, errors = [], batch } = response;
+    return { data, properties, errors, batch };
   } catch (error: unknown) {
     return {
       data: null,

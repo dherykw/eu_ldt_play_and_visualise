@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import slidersIcon from '../../../assets/images/tune-icon.svg';
 import { MapBatchData, MapError } from '../../../components/Maps/maps.interfaces';
 import PVBatchGeneral from '../../../components/PVBatchGeneral/PVBatchGeneral';
+import PVBatchPlot from '../../../components/PVBatchPlot/PVBatchPlot';
 import PVActionsMenu, { PVActionsMenuItem } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapLayer, MapPlot } from '../../../models/maps.model';
 import { renderTextWithEllipsis } from '../../../utils/ellipsis.utils';
@@ -68,6 +69,8 @@ export interface MapsFormItemProps {
   readonly isReadOnly: boolean;
   readonly batchData?: MapBatchData[];
   readonly savedBatchExecutionId?: string;
+  readonly hasBatchForPlot?: boolean;
+  readonly plotBatch?: MapPlot;
 }
 
 function MapsFormItem({
@@ -83,6 +86,8 @@ function MapsFormItem({
   isReadOnly,
   batchData,
   savedBatchExecutionId,
+  hasBatchForPlot,
+  plotBatch,
 }: MapsFormItemProps): React.ReactElement {
   const { t } = useTranslation();
   const [isBatchOpen, setIsBatchOpen] = useState(false);
@@ -147,7 +152,7 @@ function MapsFormItem({
                     </IconButton>
                   </Tooltip>
                 )}
-                {batchData && batchData.length > 0 && (
+                {((batchData && batchData.length > 0) ?? hasBatchForPlot) && (
                   <Tooltip title={t('domains.maps.layers.batch')} data-testid="batch-toggle-icon">
                     <IconButton
                       sx={{
@@ -188,6 +193,14 @@ function MapsFormItem({
                 <PVBatchGeneral
                   batchData={batchData}
                   savedBatchExecutionId={savedBatchExecutionId}
+                />
+              </Box>
+            )}
+            {hasBatchForPlot && plotBatch && isBatchOpen && (
+              <Box sx={{ marginTop: '16px', paddingRight: '16px', paddingLeft: '16px' }}>
+                <PVBatchPlot
+                  plotId={plotBatch.id}
+                  dataLayerId={plotBatch.configuration.dataLayerId}
                 />
               </Box>
             )}

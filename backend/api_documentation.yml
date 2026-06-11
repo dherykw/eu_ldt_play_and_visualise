@@ -6362,6 +6362,12 @@ paths:
                           type: string
                           format: uuid
                           description: ID of the data layer
+                        hasBatch:
+                          type: string
+                          enum:
+                            - 'true'
+                            - 'false'
+                          description: Whether the plot supports batch execution
                       additionalProperties: false
                       description: Configuration object
                       maxProperties: 250
@@ -6921,6 +6927,12 @@ paths:
                           type: string
                           format: uuid
                           description: ID of the data layer
+                        hasBatch:
+                          type: string
+                          enum:
+                            - 'true'
+                            - 'false'
+                          description: Whether the plot supports batch execution
                       additionalProperties: false
                       description: Configuration object
                       maxProperties: 250

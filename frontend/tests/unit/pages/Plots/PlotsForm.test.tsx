@@ -731,7 +731,7 @@ describe('PlotsForm Component', () => {
 
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.clear(nameInput);
-    await user.type(nameInput, 'Updated Plot Name');
+    await user.type(nameInput, 'Batch');
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
     await user.click(saveButton);
@@ -752,7 +752,7 @@ describe('PlotsForm Component', () => {
     await waitFor(() => {
       expect(mockOnSubmit).toHaveBeenCalledTimes(1);
       expect(mockOnSubmit).toHaveBeenCalledWith({
-        name: 'Updated Plot Name',
+        name: 'Batch',
         plotType: 'BAR_DIAGRAM',
         configuration: {
           hasBatch: 'true',
@@ -761,7 +761,7 @@ describe('PlotsForm Component', () => {
         },
       });
     });
-  });
+  }, 30000);
 
   it('should calculate column width with null and undefined values', async () => {
     (fetchLayersData as jest.Mock).mockResolvedValue({

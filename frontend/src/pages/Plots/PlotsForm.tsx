@@ -184,6 +184,11 @@ function PlotsForm({
 
   const previousPlotTypeRef = useRef(plotType);
 
+  const [plotData, setPlotData] = useState<DataItem[] | null>(null);
+  const [properties, setProperties] = useState<string[]>([]);
+  const [plotErrors, setPlotErrors] = useState<string[]>([]);
+  const [hasBatch, setHasBatch] = useState<string>('false');
+
   useEffect(() => {
     if (previousPlotTypeRef.current !== plotType) {
       previousPlotTypeRef.current = plotType;
@@ -201,19 +206,18 @@ function PlotsForm({
       setValue('configuration.maxValue', '', opts);
       setValue('configuration.xAxis', '', opts);
       setValue('configuration.yAxis', '', opts);
+      setValue('configuration.hasBatch', hasBatch, opts);
     }
-  }, [plotType, setValue]);
-
-  const [plotData, setPlotData] = useState<DataItem[] | null>(null);
-  const [properties, setProperties] = useState<string[]>([]);
-  const [plotErrors, setPlotErrors] = useState<string[]>([]);
+  }, [plotType, setValue, hasBatch]);
 
   useEffect(() => {
     if (dataLayerId) {
       const fetchData = async () => {
         try {
           const result = await fetchLayersData(apiService, dataLayerId);
-          setValue('configuration.hasBatch', result.batch ? 'true' : 'false', {
+          const batchValue = result.batch ? 'true' : 'false';
+          setHasBatch(batchValue);
+          setValue('configuration.hasBatch', batchValue, {
             shouldDirty: true,
           });
           setPlotData(result.data);

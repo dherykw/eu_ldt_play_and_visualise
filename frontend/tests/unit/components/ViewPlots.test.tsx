@@ -5,13 +5,14 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { BatchPlotProvider } from '../../../src/components/PVBatchGeneral/BatchPlotContext';
 import ViewPlots from '../../../src/components/ViewPlots/ViewPlots';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
+import * as usePublishModule from '../../../src/hooks/usePublish';
 import { MapPlot } from '../../../src/pages/Plots/utils/shared';
 import * as fetchPlotsData from '../../../src/utils/fetchPlotsData';
-import * as usePublishModule from '../../../src/hooks/usePublish';
 
 jest.mock('../../../src/pages/Plots/PlotPreview', () => {
   function PlotPreviewMock() {
@@ -124,7 +125,9 @@ describe('ViewPlots Component', () => {
   function renderWithContext(plots: MapPlot[], isEditable = true) {
     return render(
       <ApiServiceContext.Provider value={mockApiService as never}>
-        <ViewPlots plots={plots} isEditable={isEditable} />
+        <BatchPlotProvider>
+          <ViewPlots plots={plots} isEditable={isEditable} />
+        </BatchPlotProvider>
       </ApiServiceContext.Provider>,
     );
   }
@@ -196,6 +199,7 @@ describe('ViewPlots Component', () => {
             expect.objectContaining({ id: 'plot-1' }),
             expect.objectContaining({ id: 'plot-2' }),
           ]),
+          [],
         );
       });
     });
@@ -203,7 +207,9 @@ describe('ViewPlots Component', () => {
     it('should not fetch data when apiService is not available', async () => {
       render(
         <ApiServiceContext.Provider value={null}>
-          <ViewPlots plots={mockPlots} isEditable={true} />
+          <BatchPlotProvider>
+            <ViewPlots plots={mockPlots} isEditable={true} />
+          </BatchPlotProvider>
         </ApiServiceContext.Provider>,
       );
 
@@ -296,7 +302,9 @@ describe('ViewPlots Component', () => {
 
       rerender(
         <ApiServiceContext.Provider value={mockApiService as never}>
-          <ViewPlots plots={updatedPlots} isEditable={true} />
+          <BatchPlotProvider>
+            <ViewPlots plots={updatedPlots} isEditable={true} />
+          </BatchPlotProvider>
         </ApiServiceContext.Provider>,
       );
 

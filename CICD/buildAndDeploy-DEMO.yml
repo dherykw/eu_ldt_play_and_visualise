@@ -5,50 +5,14 @@ trigger: none
 pool:
   vmImage: 'ubuntu-latest'
 
-variables:
-  tag: '$(Build.BuildId)'
-  CONTAINER_IMAGE_TOOL_BE_TAG: 'be-$(Build.BuildId)'
-  CONTAINER_IMAGE_TOOL_FE_TAG: 'fe-$(Build.BuildId)'
-
 jobs:
-- job: buildAndPushDockerfileDEMO
-  displayName: "Build Tool Images; Push to ACR; Deploy Tool - DEMO"
-  variables:
-  - group: 'TOOL1 - PV - DEMO'
-  - group: 'Tool 1 - Resources Configuration - DEMO'
-  steps:
-    - task: Docker@2
-      displayName: Build and push backend
-      inputs:
-        command: buildAndPush
-        repository: eu-ldt-pv-demo
-        dockerfile: Dockerfile.backend
-        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
-        tags: |
-          be-$(tag)
-
-    - task: Docker@2
-      displayName: Build and push frontend
-      inputs:
-        command: buildAndPush
-        repository: eu-ldt-pv-demo
-        dockerfile: Dockerfile.frontend
-        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
-        tags: |
-          fe-$(tag)
-
 - job: deploymentDEMO
-  dependsOn: buildAndPushDockerfileDEMO
   displayName: "Kubectl Tool1 deployment - DEMO"
   variables:
   - group: 'TOOL1 - PV - DEMO'
   - group: 'Tool 1 - Resources Configuration - DEMO'
   - group: 'Toolbox Shared Infrastructure - DEMO'
   steps:
-    - script: |
-        echo "##vso[task.setvariable variable=CONTAINER_IMAGE_TOOL_BE_TAG]be-$(Build.BuildId)"
-        echo "##vso[task.setvariable variable=CONTAINER_IMAGE_TOOL_FE_TAG]fe-$(Build.BuildId)"
-      displayName: "Set image tag variables"
     - task: replacetokens@5
       displayName: "Replace tokens Tools"
       inputs:

@@ -201,6 +201,7 @@ function MapsFormItem({
                 <PVBatchPlot
                   plotId={plotBatch.id}
                   dataLayerId={plotBatch.configuration.dataLayerId}
+                  savedBatchExecutionId={savedBatchExecutionId}
                 />
               </Box>
             )}

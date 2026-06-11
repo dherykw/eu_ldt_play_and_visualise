@@ -63,13 +63,24 @@ jest.mock('../../../../../src/context/ActiveSessionContext', () => ({
 jest.mock('../../../../../src/components/PVBatchGeneral/BatchExecutionsContext', () => ({
   useBatchExecutions: jest.fn(() => ({
     selectedExecution: null,
+    selectedExecutions: {},
     setSelectedExecution: jest.fn(),
+    setSelectedExecutions: jest.fn(),
     isBatchLoading: false,
     setIsBatchLoading: jest.fn(),
   })),
   BatchExecutionsProvider: ({ children }: { readonly children: React.ReactNode }) => (
     <>{children}</>
   ),
+}));
+
+jest.mock('../../../../../src/components/PVBatchGeneral/BatchPlotContext', () => ({
+  useBatchPlot: jest.fn(() => ({
+    plotExecutions: [],
+    setPlotExecution: jest.fn(),
+    removePlotExecution: jest.fn(),
+  })),
+  BatchPlotProvider: ({ children }: { readonly children: React.ReactNode }) => <>{children}</>,
 }));
 
 jest.mock('../../../../../src/pages/Maps/MapsForms/../hooks/useDependencyCheck', () => ({

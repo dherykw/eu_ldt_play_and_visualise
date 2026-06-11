@@ -6368,6 +6368,9 @@ paths:
                             - 'true'
                             - 'false'
                           description: Whether the plot supports batch execution
+                        batchExecutionId:
+                          type: string
+                          description: Selected batch execution ID for this plot
                       additionalProperties: false
                       description: Configuration object
                       maxProperties: 250
@@ -6933,6 +6936,9 @@ paths:
                             - 'true'
                             - 'false'
                           description: Whether the plot supports batch execution
+                        batchExecutionId:
+                          type: string
+                          description: Selected batch execution ID for this plot
                       additionalProperties: false
                       description: Configuration object
                       maxProperties: 250

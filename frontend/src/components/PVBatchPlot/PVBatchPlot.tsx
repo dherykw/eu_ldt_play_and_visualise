@@ -45,6 +45,9 @@ export default function PVBatchPlot({
             const savedParam = savedExecution?.parameters.find((ep) => ep.id === p.id);
             selectedValuesRef.current[p.id] = savedParam ? savedParam.value : p.values[0];
           });
+          if (savedExecution) {
+            setPlotExecution(plotId, savedExecution.id);
+          }
         }
       } catch {
         // Silently fail
@@ -54,7 +57,7 @@ export default function PVBatchPlot({
     };
 
     fetchBatch();
-  }, [dataLayerId, apiService, savedBatchExecutionId]);
+  }, [dataLayerId, apiService, savedBatchExecutionId, plotId, setPlotExecution]);
 
   const findMatchingExecution = () => {
     if (!batchData) return null;

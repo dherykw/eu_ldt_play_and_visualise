@@ -193,9 +193,7 @@ function MapsFormListItem({
                       actions={actions}
                       isReadOnly={isReadOnly}
                       batchData={itemBatchData}
-                      savedBatchExecutionId={
-                        isLayer ? item.configuration.batchExecutionId : undefined
-                      }
+                      savedBatchExecutionId={item.configuration.batchExecutionId}
                       hasBatchForPlot={!isLayer && item.configuration.hasBatch === 'true'}
                       plotBatch={
                         !isLayer && item.configuration.hasBatch === 'true' ? item : undefined

@@ -185,6 +185,46 @@ jobs:
         script: |
           helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
           helm repo update
+    - task: Kubernetes@1
+      displayName: "Delete ingress-nginx ClusterRoles (cleanup)"
+      continueOnError: true
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        command: 'delete'
+        arguments: 'clusterrole ingress-nginx ingress-nginx-admission --ignore-not-found'
+    - task: Kubernetes@1
+      displayName: "Delete ingress-nginx ClusterRoleBindings (cleanup)"
+      continueOnError: true
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        command: 'delete'
+        arguments: 'clusterrolebinding ingress-nginx ingress-nginx-admission --ignore-not-found'
+    - task: Kubernetes@1
+      displayName: "Delete ingress-nginx ValidatingWebhook (cleanup)"
+      continueOnError: true
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        command: 'delete'
+        arguments: 'validatingwebhookconfiguration ingress-nginx-admission --ignore-not-found'
+    - task: Kubernetes@1
+      displayName: "Delete ingress-nginx IngressClass (cleanup)"
+      continueOnError: true
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        command: 'delete'
+        arguments: 'ingressclass nginx --ignore-not-found'
     - task: HelmDeploy@0
       displayName: "Install ingress-nginx (Tool1)"
       inputs:

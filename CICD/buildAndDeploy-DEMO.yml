@@ -17,7 +17,7 @@ jobs:
       displayName: "Replace tokens Tools"
       inputs:
         rootDirectory: infrastructure/demo
-        targetFiles: 'statefulSet.yml,configMap.yml,secretsMap.yml,tool1-fe-config-configmap.yaml'
+        targetFiles: 'statefulSet.yml,configMap.yml,secretsMap.yml,tool1-fe-config-configmap.yaml,ingress.yml'
         tokenPattern: custom
         tokenPrefix: _%
         tokenSuffix: '%_'

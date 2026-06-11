@@ -186,6 +186,16 @@ jobs:
           helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
           helm repo update
     - task: Kubernetes@1
+      displayName: "Delete ingress-nginx namespace (cleanup)"
+      continueOnError: true
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        command: 'delete'
+        arguments: 'namespace ingress-nginx --ignore-not-found'
+    - task: Kubernetes@1
       displayName: "Delete ingress-nginx ClusterRoles (cleanup)"
       continueOnError: true
       inputs:
@@ -237,7 +247,7 @@ jobs:
         chartType: 'Name'
         chartName: 'ingress-nginx/ingress-nginx'
         releaseName: 'ingress-nginx'
-        arguments: '--create-namespace'
+        arguments: '--create-namespace --set controller.service.annotations."service\.beta\.kubernetes\.io/azure-load-balancer-internal"=true --set controller.service.annotations."service\.beta\.kubernetes\.io/azure-load-balancer-health-probe-request-path"=/healthz'
     - task: Kubernetes@1
       displayName: "Apply Ingress ConfigMap (Tool1)"
       inputs:

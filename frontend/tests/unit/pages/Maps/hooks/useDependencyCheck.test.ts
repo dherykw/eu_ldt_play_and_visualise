@@ -5,9 +5,9 @@
  *   Fernando Navarro Páez
  */
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { IApiService } from '../../../../../src/services/api/IApiService';
 import { MapLayer, MapPlot } from '../../../../../src/models/maps.model';
 import { useDependencyCheck } from '../../../../../src/pages/Maps/hooks/useDependencyCheck';
+import { IApiService } from '../../../../../src/services/api/IApiService';
 import {
   IMapLayerDependencies,
   IMapPlotDependencies,
@@ -180,7 +180,12 @@ describe('useDependencyCheck', () => {
       });
 
       expect(mockApiService.request).not.toHaveBeenCalled();
-      expect(result.current.itemToDelete).toBeNull();
+      expect(result.current.itemToDelete).toEqual({
+        type: 'layer',
+        item: mockLayer,
+        hasDependencies: false,
+        dependencies: null,
+      });
     });
 
     it('should set checking state during API call', async () => {
@@ -331,7 +336,12 @@ describe('useDependencyCheck', () => {
       });
 
       expect(mockApiService.request).not.toHaveBeenCalled();
-      expect(result.current.itemToDelete).toBeNull();
+      expect(result.current.itemToDelete).toEqual({
+        type: 'plot',
+        item: mockPlot,
+        hasDependencies: false,
+        dependencies: null,
+      });
     });
 
     it('should set checking state during API call', async () => {

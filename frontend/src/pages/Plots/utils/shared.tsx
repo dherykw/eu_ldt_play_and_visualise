@@ -19,6 +19,7 @@ export interface PlotConfig {
   name: string;
   visibility: boolean;
   dataLayerId: string;
+  hasBatch?: string;
 }
 
 export interface MapPlot {

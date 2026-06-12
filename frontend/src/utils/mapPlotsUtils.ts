@@ -53,6 +53,7 @@ export const handleActualPlotSubmit = async (
       name: selectedPlot.name,
       visibility: true,
       dataLayerId: plotData.dataLayerId,
+      hasBatch: selectedPlot.configuration.hasBatch,
     },
   };
 

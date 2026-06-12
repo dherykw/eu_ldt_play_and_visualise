@@ -20,7 +20,8 @@ export default async function fetchLayersData(
   executionId?: string,
 ): Promise<FetchLayersDataResponse> {
   try {
-    const url = `dataLayers/${dataLayerId}/updateLayer?type=plot${executionId ? `&bid=${executionId}` : ''}`;
+    const bidParam = executionId ? `&bid=${executionId}` : '';
+    const url = `dataLayers/${dataLayerId}/updateLayer?type=plot${bidParam}`;
     const response = await apiService.request<{
       data: DataItem[] | null;
       properties: string[];

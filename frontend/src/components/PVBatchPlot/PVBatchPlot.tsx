@@ -1,5 +1,5 @@
 import { Box, CircularProgress, Typography, useTheme } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApiService } from '../../context/ApiServiceContext';
 import PVBatch from '../PVBatch/PVBatch';
@@ -29,35 +29,35 @@ export default function PVBatchPlot({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  useEffect(() => {
-    const fetchBatch = async () => {
-      try {
-        const response = await apiService.request<{ batch?: BatchData }>(
-          `dataLayers/${dataLayerId}/updateLayer?type=geo`,
-          'GET',
-        );
-        if (response.batch) {
-          setBatchData(response.batch);
-          const savedExecution = savedBatchExecutionId
-            ? response.batch.executions.find((e) => e.id === savedBatchExecutionId)
-            : null;
-          response.batch.parameters.forEach((p) => {
-            const savedParam = savedExecution?.parameters.find((ep) => ep.id === p.id);
-            selectedValuesRef.current[p.id] = savedParam ? savedParam.value : p.values[0];
-          });
-          if (savedExecution) {
-            setPlotExecution(plotId, savedExecution.id);
-          }
+  const fetchBatch = useCallback(async () => {
+    try {
+      const response = await apiService.request<{ batch?: BatchData }>(
+        `dataLayers/${dataLayerId}/updateLayer?type=geo`,
+        'GET',
+      );
+      if (response.batch) {
+        setBatchData(response.batch);
+        const savedExecution = savedBatchExecutionId
+          ? response.batch.executions.find((e) => e.id === savedBatchExecutionId)
+          : null;
+        response.batch.parameters.forEach((p) => {
+          const savedParam = savedExecution?.parameters.find((ep) => ep.id === p.id);
+          selectedValuesRef.current[p.id] = savedParam ? savedParam.value : p.values[0];
+        });
+        if (savedExecution) {
+          setPlotExecution(plotId, savedExecution.id);
         }
-      } catch {
-        // Silently fail
-      } finally {
-        setIsFetchingBatch(false);
       }
-    };
-
-    fetchBatch();
+    } catch {
+      // Silently fail
+    } finally {
+      setIsFetchingBatch(false);
+    }
   }, [dataLayerId, apiService, savedBatchExecutionId, plotId, setPlotExecution]);
+
+  useEffect(() => {
+    fetchBatch();
+  }, [fetchBatch]);
 
   const findMatchingExecution = () => {
     if (!batchData) return null;

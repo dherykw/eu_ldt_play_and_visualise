@@ -13,6 +13,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { MapStyleInfo } from '../../../../../src/components/Maps/maps.interfaces';
 import { useBatchExecutions } from '../../../../../src/components/PVBatchGeneral/BatchExecutionsContext';
+import { useBatchPlot } from '../../../../../src/components/PVBatchGeneral/BatchPlotContext';
 import { useActiveSession } from '../../../../../src/context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { ReadOnlyProvider, useReadOnly } from '../../../../../src/context/ReadOnlyContext';
@@ -750,6 +751,302 @@ describe('MapsForm', () => {
 
     expect(mockSetValue).toHaveBeenCalledWith(
       'layers.0.configuration.batchExecutionId',
+      'new-exec-id',
+      { shouldDirty: true },
+    );
+  });
+
+  it('should not call setSelectedExecutions a second time when batch is already restored (line 253)', async () => {
+    const mockSetSelectedExecutions = jest.fn();
+    (useBatchExecutions as jest.Mock).mockReturnValue({
+      selectedExecution: null,
+      selectedExecutions: {},
+      setSelectedExecution: jest.fn(),
+      setSelectedExecutions: mockSetSelectedExecutions,
+      isBatchLoading: false,
+      setIsBatchLoading: jest.fn(),
+    });
+
+    (useMapLayers as jest.Mock).mockReturnValue({
+      layerFields: [{ id: 'layer-1', configuration: { batchExecutionId: 'exec-1' } }],
+      showLayerForm: false,
+      layerControl: {},
+      is3DEnabled: false,
+      setIs3DEnabled: jest.fn(),
+      handleAddLayer: jest.fn(),
+      handleEditLayer: jest.fn(),
+      handleDeleteLayer: jest.fn(),
+      handleToggleVisibility: jest.fn(),
+      handleReorder: jest.fn(),
+      handleCancelLayer: jest.fn(),
+      handleLayerFormSubmit: jest.fn(),
+      validateLayerName: jest.fn(),
+      validateLayerKey: jest.fn(),
+      setLayerValue: jest.fn(),
+    });
+
+    let capturedOnBatchData: ((data: unknown[]) => void) | undefined;
+    (MapsFormVisualization as unknown as jest.Mock).mockImplementation(({ onBatchData }) => {
+      capturedOnBatchData = onBatchData;
+      return <div data-testid="maps-form-visualization" />;
+    });
+
+    await act(async () => {
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      renderWithProviders(<MapsForm {...defaultMapsFormProps} />);
+    });
+
+    await act(async () => {
+      capturedOnBatchData?.([{ layerId: 'layer-1' }]);
+    });
+
+    await act(async () => {
+      capturedOnBatchData?.([{ layerId: 'layer-1' }]);
+    });
+
+    expect(mockSetSelectedExecutions).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not call setSelectedExecutions when batch data arrives but layers have no batchExecutionId (line 257)', async () => {
+    const mockSetSelectedExecutions = jest.fn();
+    (useBatchExecutions as jest.Mock).mockReturnValue({
+      selectedExecution: null,
+      selectedExecutions: {},
+      setSelectedExecution: jest.fn(),
+      setSelectedExecutions: mockSetSelectedExecutions,
+      isBatchLoading: false,
+      setIsBatchLoading: jest.fn(),
+    });
+
+    (useMapLayers as jest.Mock).mockReturnValue({
+      layerFields: [{ id: 'layer-1', configuration: {} }],
+      showLayerForm: false,
+      layerControl: {},
+      is3DEnabled: false,
+      setIs3DEnabled: jest.fn(),
+      handleAddLayer: jest.fn(),
+      handleEditLayer: jest.fn(),
+      handleDeleteLayer: jest.fn(),
+      handleToggleVisibility: jest.fn(),
+      handleReorder: jest.fn(),
+      handleCancelLayer: jest.fn(),
+      handleLayerFormSubmit: jest.fn(),
+      validateLayerName: jest.fn(),
+      validateLayerKey: jest.fn(),
+      setLayerValue: jest.fn(),
+    });
+
+    let capturedOnBatchData: ((data: unknown[]) => void) | undefined;
+    (MapsFormVisualization as unknown as jest.Mock).mockImplementation(({ onBatchData }) => {
+      capturedOnBatchData = onBatchData;
+      return <div data-testid="maps-form-visualization" />;
+    });
+
+    await act(async () => {
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      renderWithProviders(<MapsForm {...defaultMapsFormProps} />);
+    });
+
+    await act(async () => {
+      capturedOnBatchData?.([{ layerId: 'layer-1' }]);
+    });
+
+    expect(mockSetSelectedExecutions).not.toHaveBeenCalled();
+  });
+
+  it('should not call setValue when selectedExecution layerId is not found in layerFields (line 277)', async () => {
+    (useBatchExecutions as jest.Mock).mockReturnValue({
+      selectedExecution: { layerId: 'non-existent-layer', executionId: 'exec-1' },
+      selectedExecutions: {},
+      setSelectedExecution: jest.fn(),
+      setSelectedExecutions: jest.fn(),
+      isBatchLoading: false,
+      setIsBatchLoading: jest.fn(),
+    });
+
+    (useMapLayers as jest.Mock).mockReturnValue({
+      layerFields: [{ id: 'layer-1', configuration: { batchExecutionId: 'exec-1' } }],
+      showLayerForm: false,
+      layerControl: {},
+      is3DEnabled: false,
+      setIs3DEnabled: jest.fn(),
+      handleAddLayer: jest.fn(),
+      handleEditLayer: jest.fn(),
+      handleDeleteLayer: jest.fn(),
+      handleToggleVisibility: jest.fn(),
+      handleReorder: jest.fn(),
+      handleCancelLayer: jest.fn(),
+      handleLayerFormSubmit: jest.fn(),
+      validateLayerName: jest.fn(),
+      validateLayerKey: jest.fn(),
+      setLayerValue: jest.fn(),
+    });
+
+    await act(async () => {
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      renderWithProviders(<MapsForm {...defaultMapsFormProps} />);
+    });
+
+    expect(mockSetValue).not.toHaveBeenCalledWith(
+      expect.stringContaining('batchExecutionId'),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('should not call setValue when selectedExecution executionId already matches layer batchExecutionId (line 280)', async () => {
+    (useBatchExecutions as jest.Mock).mockReturnValue({
+      selectedExecution: { layerId: 'layer-1', executionId: 'same-exec-id' },
+      selectedExecutions: {},
+      setSelectedExecution: jest.fn(),
+      setSelectedExecutions: jest.fn(),
+      isBatchLoading: false,
+      setIsBatchLoading: jest.fn(),
+    });
+
+    (useMapLayers as jest.Mock).mockReturnValue({
+      layerFields: [{ id: 'layer-1', configuration: { batchExecutionId: 'same-exec-id' } }],
+      showLayerForm: false,
+      layerControl: {},
+      is3DEnabled: false,
+      setIs3DEnabled: jest.fn(),
+      handleAddLayer: jest.fn(),
+      handleEditLayer: jest.fn(),
+      handleDeleteLayer: jest.fn(),
+      handleToggleVisibility: jest.fn(),
+      handleReorder: jest.fn(),
+      handleCancelLayer: jest.fn(),
+      handleLayerFormSubmit: jest.fn(),
+      validateLayerName: jest.fn(),
+      validateLayerKey: jest.fn(),
+      setLayerValue: jest.fn(),
+    });
+
+    await act(async () => {
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      renderWithProviders(<MapsForm {...defaultMapsFormProps} />);
+    });
+
+    expect(mockSetValue).not.toHaveBeenCalledWith(
+      'layers.0.configuration.batchExecutionId',
+      'same-exec-id',
+      expect.anything(),
+    );
+  });
+
+  it('should call setPlotExecution when plotFields has plots with batchExecutionId on mount (lines 329-334)', async () => {
+    const mockSetPlotExecution = jest.fn();
+    (useBatchPlot as jest.Mock).mockReturnValue({
+      plotExecutions: [],
+      setPlotExecution: mockSetPlotExecution,
+      removePlotExecution: jest.fn(),
+    });
+
+    (useMapPlots as jest.Mock).mockReturnValue({
+      plotFields: [{ id: 'plot-1', configuration: { batchExecutionId: 'exec-1' } }],
+      showPlotForm: false,
+      plotControl: {},
+      isPlotFormValid: true,
+      hasPlotChanges: false,
+      handleAddPlot: jest.fn(),
+      handleEditPlot: jest.fn(),
+      handleDeletePlot: mockHandleDeletePlot,
+      handleToggleVisibility: jest.fn(),
+      handlePlotFormSubmit: jest.fn(),
+      handleCancelPlot: jest.fn(),
+      selectedPlotIds: [],
+    });
+
+    await act(async () => {
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      renderWithProviders(<MapsForm {...defaultMapsFormProps} />);
+    });
+
+    expect(mockSetPlotExecution).toHaveBeenCalledWith('plot-1', 'exec-1');
+  });
+
+  it('should not call setValue for plot when plotExecution plotId is not found in plotFields (line 340)', async () => {
+    (useBatchPlot as jest.Mock).mockReturnValue({
+      plotExecutions: [{ plotId: 'non-existent-plot', executionId: 'exec-1' }],
+      setPlotExecution: jest.fn(),
+      removePlotExecution: jest.fn(),
+    });
+
+    await act(async () => {
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      renderWithProviders(<MapsForm {...defaultMapsFormProps} />);
+    });
+
+    expect(mockSetValue).not.toHaveBeenCalledWith(
+      expect.stringContaining('plots'),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('should not call setValue for plot when plotExecution executionId already matches plot batchExecutionId (line 342)', async () => {
+    (useBatchPlot as jest.Mock).mockReturnValue({
+      plotExecutions: [{ plotId: 'plot-1', executionId: 'same-exec-id' }],
+      setPlotExecution: jest.fn(),
+      removePlotExecution: jest.fn(),
+    });
+
+    (useMapPlots as jest.Mock).mockReturnValue({
+      plotFields: [{ id: 'plot-1', configuration: { batchExecutionId: 'same-exec-id' } }],
+      showPlotForm: false,
+      plotControl: {},
+      isPlotFormValid: true,
+      hasPlotChanges: false,
+      handleAddPlot: jest.fn(),
+      handleEditPlot: jest.fn(),
+      handleDeletePlot: mockHandleDeletePlot,
+      handleToggleVisibility: jest.fn(),
+      handlePlotFormSubmit: jest.fn(),
+      handleCancelPlot: jest.fn(),
+      selectedPlotIds: [],
+    });
+
+    await act(async () => {
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      renderWithProviders(<MapsForm {...defaultMapsFormProps} />);
+    });
+
+    expect(mockSetValue).not.toHaveBeenCalledWith(
+      'plots.0.configuration.batchExecutionId',
+      'same-exec-id',
+      expect.anything(),
+    );
+  });
+
+  it('should call setValue for plot when plotExecution executionId differs from current batchExecutionId (line 343)', async () => {
+    (useBatchPlot as jest.Mock).mockReturnValue({
+      plotExecutions: [{ plotId: 'plot-1', executionId: 'new-exec-id' }],
+      setPlotExecution: jest.fn(),
+      removePlotExecution: jest.fn(),
+    });
+
+    (useMapPlots as jest.Mock).mockReturnValue({
+      plotFields: [{ id: 'plot-1', configuration: { batchExecutionId: 'old-exec-id' } }],
+      showPlotForm: false,
+      plotControl: {},
+      isPlotFormValid: true,
+      hasPlotChanges: false,
+      handleAddPlot: jest.fn(),
+      handleEditPlot: jest.fn(),
+      handleDeletePlot: mockHandleDeletePlot,
+      handleToggleVisibility: jest.fn(),
+      handlePlotFormSubmit: jest.fn(),
+      handleCancelPlot: jest.fn(),
+      selectedPlotIds: [],
+    });
+
+    await act(async () => {
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      renderWithProviders(<MapsForm {...defaultMapsFormProps} />);
+    });
+
+    expect(mockSetValue).toHaveBeenCalledWith(
+      'plots.0.configuration.batchExecutionId',
       'new-exec-id',
       { shouldDirty: true },
     );

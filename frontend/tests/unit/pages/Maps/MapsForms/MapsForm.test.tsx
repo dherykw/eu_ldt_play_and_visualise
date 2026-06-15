@@ -12,6 +12,7 @@ import React from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { MapStyleInfo } from '../../../../../src/components/Maps/maps.interfaces';
+import { useBatchExecutions } from '../../../../../src/components/PVBatchGeneral/BatchExecutionsContext';
 import { useActiveSession } from '../../../../../src/context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { ReadOnlyProvider, useReadOnly } from '../../../../../src/context/ReadOnlyContext';
@@ -665,5 +666,92 @@ describe('MapsForm', () => {
     });
 
     expect(screen.queryByText(mockPublishSuccessMessage)).not.toBeInTheDocument();
+  });
+
+  it('should call setSelectedExecutions when batchData arrives and layers have batchExecutionId', async () => {
+    const mockSetSelectedExecutions = jest.fn();
+    (useBatchExecutions as jest.Mock).mockReturnValue({
+      selectedExecution: null,
+      selectedExecutions: {},
+      setSelectedExecution: jest.fn(),
+      setSelectedExecutions: mockSetSelectedExecutions,
+      isBatchLoading: false,
+      setIsBatchLoading: jest.fn(),
+    });
+
+    (useMapLayers as jest.Mock).mockReturnValue({
+      layerFields: [{ id: 'layer-1', configuration: { batchExecutionId: 'exec-1' } }],
+      showLayerForm: false,
+      layerControl: {},
+      is3DEnabled: false,
+      setIs3DEnabled: jest.fn(),
+      handleAddLayer: jest.fn(),
+      handleEditLayer: jest.fn(),
+      handleDeleteLayer: jest.fn(),
+      handleToggleVisibility: jest.fn(),
+      handleReorder: jest.fn(),
+      handleCancelLayer: jest.fn(),
+      handleLayerFormSubmit: jest.fn(),
+      validateLayerName: jest.fn(),
+      validateLayerKey: jest.fn(),
+      setLayerValue: jest.fn(),
+    });
+
+    let capturedOnBatchData: ((data: unknown[]) => void) | undefined;
+    (MapsFormVisualization as unknown as jest.Mock).mockImplementation(({ onBatchData }) => {
+      capturedOnBatchData = onBatchData;
+      return <div data-testid="maps-form-visualization" />;
+    });
+
+    await act(async () => {
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      renderWithProviders(<MapsForm {...defaultMapsFormProps} />);
+    });
+
+    await act(async () => {
+      capturedOnBatchData?.([{ layerId: 'layer-1' }]);
+    });
+
+    expect(mockSetSelectedExecutions).toHaveBeenCalledWith({ 'layer-1': 'exec-1' });
+  });
+
+  it('should call setValue with new batchExecutionId when selectedExecution matches a layer with a different executionId', async () => {
+    (useBatchExecutions as jest.Mock).mockReturnValue({
+      selectedExecution: { layerId: 'layer-1', executionId: 'new-exec-id' },
+      selectedExecutions: {},
+      setSelectedExecution: jest.fn(),
+      setSelectedExecutions: jest.fn(),
+      isBatchLoading: false,
+      setIsBatchLoading: jest.fn(),
+    });
+
+    (useMapLayers as jest.Mock).mockReturnValue({
+      layerFields: [{ id: 'layer-1', configuration: { batchExecutionId: 'old-exec-id' } }],
+      showLayerForm: false,
+      layerControl: {},
+      is3DEnabled: false,
+      setIs3DEnabled: jest.fn(),
+      handleAddLayer: jest.fn(),
+      handleEditLayer: jest.fn(),
+      handleDeleteLayer: jest.fn(),
+      handleToggleVisibility: jest.fn(),
+      handleReorder: jest.fn(),
+      handleCancelLayer: jest.fn(),
+      handleLayerFormSubmit: jest.fn(),
+      validateLayerName: jest.fn(),
+      validateLayerKey: jest.fn(),
+      setLayerValue: jest.fn(),
+    });
+
+    await act(async () => {
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      renderWithProviders(<MapsForm {...defaultMapsFormProps} />);
+    });
+
+    expect(mockSetValue).toHaveBeenCalledWith(
+      'layers.0.configuration.batchExecutionId',
+      'new-exec-id',
+      { shouldDirty: true },
+    );
   });
 });

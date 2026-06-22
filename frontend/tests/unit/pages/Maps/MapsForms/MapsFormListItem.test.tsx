@@ -651,4 +651,67 @@ describe('MapsFormListItem', () => {
       expect(screen.getByText('Plot item')).toBeInTheDocument();
     });
   });
+
+  describe('hasBatchForPlot and plotBatch', () => {
+    it('should pass hasBatchForPlot=true and plotBatch=item when plot has hasBatch="true"', () => {
+      const items = [
+        {
+          id: 'plot1',
+          rhfId: 'rhfIdPlot1',
+          configuration: {
+            key: 'plot1',
+            name: 'Plot with batch',
+            visibility: true,
+            dataLayerId: 'layer1',
+            hasBatch: 'true',
+            batchExecutionId: 'exec-123',
+          },
+        },
+      ];
+
+      render(
+        <MapsFormListItem
+          title="Plots"
+          titleButton="Add Plot"
+          items={items}
+          expanded
+          onToggle={jest.fn()}
+          errors={[]}
+          isReadOnly={false}
+        />,
+      );
+
+      // hasBatchForPlot=true causes the batch toggle icon to be rendered
+      expect(screen.getByTestId('batch-toggle-icon')).toBeInTheDocument();
+    });
+
+    it('should pass hasBatchForPlot=false and plotBatch=undefined when plot has no hasBatch', () => {
+      const items = [
+        {
+          id: 'plot1',
+          rhfId: 'rhfIdPlot1',
+          configuration: {
+            key: 'plot1',
+            name: 'Plot without batch',
+            visibility: true,
+            dataLayerId: 'layer1',
+          },
+        },
+      ];
+
+      render(
+        <MapsFormListItem
+          title="Plots"
+          titleButton="Add Plot"
+          items={items}
+          expanded
+          onToggle={jest.fn()}
+          errors={[]}
+          isReadOnly={false}
+        />,
+      );
+
+      expect(screen.queryByTestId('batch-toggle-icon')).not.toBeInTheDocument();
+    });
+  });
 });

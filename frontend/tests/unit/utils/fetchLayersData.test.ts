@@ -334,4 +334,61 @@ describe('fetchLayersData', () => {
       await expect(fetchLayersData(mockApiService, 'layer-123')).resolves.toBeDefined();
     });
   });
+
+  describe('executionId (batch) parameter', () => {
+    it('should not include bid parameter when executionId is undefined', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValue({
+        data: [],
+        properties: [],
+        errors: [],
+      });
+
+      await fetchLayersData(mockApiService, 'layer-123', undefined);
+
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'dataLayers/layer-123/updateLayer?type=plot',
+        'GET',
+      );
+    });
+
+    it('should include bid parameter when executionId is provided', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValue({
+        data: [],
+        properties: [],
+        errors: [],
+      });
+
+      await fetchLayersData(mockApiService, 'layer-123', 'exec-456');
+
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'dataLayers/layer-123/updateLayer?type=plot&bid=exec-456',
+        'GET',
+      );
+    });
+
+    it('should return batch flag from response when present', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValue({
+        data: [{ id: 1, value: 10 }],
+        properties: ['id', 'value'],
+        errors: [],
+        batch: true,
+      });
+
+      const result = await fetchLayersData(mockApiService, 'layer-123', 'exec-456');
+
+      expect(result.batch).toBe(true);
+    });
+
+    it('should return undefined batch flag when not present in response', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValue({
+        data: [],
+        properties: [],
+        errors: [],
+      });
+
+      const result = await fetchLayersData(mockApiService, 'layer-123');
+
+      expect(result.batch).toBeUndefined();
+    });
+  });
 });

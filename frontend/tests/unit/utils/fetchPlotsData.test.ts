@@ -117,7 +117,7 @@ describe('fetchAllPlotsData', () => {
 
       const result = await fetchAllPlotsData(mockApiService, plots);
 
-      expect(mockedFetchLayersData).toHaveBeenCalledWith(mockApiService, 'layer-1');
+      expect(mockedFetchLayersData).toHaveBeenCalledWith(mockApiService, 'layer-1', undefined);
       expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/layer-1/plots/plot-1', 'GET');
       expect(result.size).toBe(1);
       expect(result.get('plot-1')).toEqual({
@@ -247,7 +247,7 @@ describe('fetchAllPlotsData', () => {
       const result = await fetchAllPlotsData(mockApiService, plots);
 
       expect(mockedFetchLayersData).toHaveBeenCalledTimes(1);
-      expect(mockedFetchLayersData).toHaveBeenCalledWith(mockApiService, 'layer-1');
+      expect(mockedFetchLayersData).toHaveBeenCalledWith(mockApiService, 'layer-1', undefined);
       expect(mockApiService.request).toHaveBeenCalledTimes(2);
       expect(result.size).toBe(2);
       expect(result.get('plot-1')?.layerData).toBe(mockLayerData);
@@ -698,6 +698,170 @@ describe('fetchAllPlotsData', () => {
       expect(result.size).toBe(numberOfPlots);
       expect(mockedFetchLayersData).toHaveBeenCalledTimes(numberOfPlots);
       expect(mockApiService.request).toHaveBeenCalledTimes(numberOfPlots);
+    });
+  });
+
+  describe('plotExecutions (batch) support', () => {
+    it('should pass executionId to fetchLayersData when plotExecution matches a plot', async () => {
+      const mockLayerData = [{ id: 1, value: 100 }];
+      const mockPlotInfo = {
+        id: 'plot-1',
+        name: 'Test Plot',
+        plotType: 'BAR_DIAGRAM',
+        configuration: {},
+      };
+
+      const plots = [
+        {
+          id: 'plot-1',
+          configuration: {
+            key: 'key-1',
+            name: 'Plot 1',
+            visibility: true,
+            dataLayerId: 'layer-1',
+          },
+        },
+      ];
+
+      const plotExecutions = [{ plotId: 'plot-1', executionId: 'exec-abc' }];
+
+      mockedFetchLayersData.mockResolvedValue({
+        data: mockLayerData,
+        properties: ['id', 'value'],
+        errors: [],
+      });
+
+      (mockApiService.request as jest.Mock).mockResolvedValue(mockPlotInfo);
+
+      await fetchAllPlotsData(mockApiService, plots, plotExecutions);
+
+      expect(mockedFetchLayersData).toHaveBeenCalledWith(mockApiService, 'layer-1', 'exec-abc');
+    });
+
+    it('should deduplicate layer requests when two plots share same dataLayerId and executionId', async () => {
+      const mockLayerData = [{ id: 1, value: 100 }];
+
+      const plots = [
+        {
+          id: 'plot-1',
+          configuration: { key: 'key-1', name: 'Plot 1', visibility: true, dataLayerId: 'layer-1' },
+        },
+        {
+          id: 'plot-2',
+          configuration: { key: 'key-2', name: 'Plot 2', visibility: true, dataLayerId: 'layer-1' },
+        },
+      ];
+
+      const plotExecutions = [
+        { plotId: 'plot-1', executionId: 'exec-xyz' },
+        { plotId: 'plot-2', executionId: 'exec-xyz' },
+      ];
+
+      mockedFetchLayersData.mockResolvedValue({
+        data: mockLayerData,
+        properties: ['id', 'value'],
+        errors: [],
+      });
+
+      (mockApiService.request as jest.Mock)
+        .mockResolvedValueOnce({
+          id: 'plot-1',
+          name: 'Plot 1',
+          plotType: 'BAR_DIAGRAM',
+          configuration: {},
+        })
+        .mockResolvedValueOnce({
+          id: 'plot-2',
+          name: 'Plot 2',
+          plotType: 'PIE_CHART',
+          configuration: {},
+        });
+
+      const result = await fetchAllPlotsData(mockApiService, plots, plotExecutions);
+
+      expect(mockedFetchLayersData).toHaveBeenCalledTimes(1);
+      expect(mockedFetchLayersData).toHaveBeenCalledWith(mockApiService, 'layer-1', 'exec-xyz');
+      expect(result.size).toBe(2);
+    });
+
+    it('should fetch separately when two plots share same dataLayerId but have different executionIds', async () => {
+      const plots = [
+        {
+          id: 'plot-1',
+          configuration: { key: 'key-1', name: 'Plot 1', visibility: true, dataLayerId: 'layer-1' },
+        },
+        {
+          id: 'plot-2',
+          configuration: { key: 'key-2', name: 'Plot 2', visibility: true, dataLayerId: 'layer-1' },
+        },
+      ];
+
+      const plotExecutions = [
+        { plotId: 'plot-1', executionId: 'exec-1' },
+        { plotId: 'plot-2', executionId: 'exec-2' },
+      ];
+
+      mockedFetchLayersData
+        .mockResolvedValueOnce({ data: [{ id: 1 }], properties: [], errors: [] })
+        .mockResolvedValueOnce({ data: [{ id: 2 }], properties: [], errors: [] });
+
+      (mockApiService.request as jest.Mock)
+        .mockResolvedValueOnce({
+          id: 'plot-1',
+          name: 'Plot 1',
+          plotType: 'BAR_DIAGRAM',
+          configuration: {},
+        })
+        .mockResolvedValueOnce({
+          id: 'plot-2',
+          name: 'Plot 2',
+          plotType: 'PIE_CHART',
+          configuration: {},
+        });
+
+      await fetchAllPlotsData(mockApiService, plots, plotExecutions);
+
+      expect(mockedFetchLayersData).toHaveBeenCalledTimes(2);
+      expect(mockedFetchLayersData).toHaveBeenCalledWith(mockApiService, 'layer-1', 'exec-1');
+      expect(mockedFetchLayersData).toHaveBeenCalledWith(mockApiService, 'layer-1', 'exec-2');
+    });
+
+    it('should pass undefined executionId for plots without a matching plotExecution', async () => {
+      const plots = [
+        {
+          id: 'plot-1',
+          configuration: { key: 'key-1', name: 'Plot 1', visibility: true, dataLayerId: 'layer-1' },
+        },
+        {
+          id: 'plot-2',
+          configuration: { key: 'key-2', name: 'Plot 2', visibility: true, dataLayerId: 'layer-2' },
+        },
+      ];
+
+      const plotExecutions = [{ plotId: 'plot-1', executionId: 'exec-1' }];
+
+      mockedFetchLayersData
+        .mockResolvedValueOnce({ data: [{ id: 1 }], properties: [], errors: [] })
+        .mockResolvedValueOnce({ data: [{ id: 2 }], properties: [], errors: [] });
+
+      (mockApiService.request as jest.Mock)
+        .mockResolvedValueOnce({
+          id: 'plot-1',
+          name: 'Plot 1',
+          plotType: 'BAR_DIAGRAM',
+          configuration: {},
+        })
+        .mockResolvedValueOnce({
+          id: 'plot-2',
+          name: 'Plot 2',
+          plotType: 'PIE_CHART',
+          configuration: {},
+        });
+
+      await fetchAllPlotsData(mockApiService, plots, plotExecutions);
+
+      expect(mockedFetchLayersData).toHaveBeenCalledWith(mockApiService, 'layer-1', 'exec-1');
+      expect(mockedFetchLayersData).toHaveBeenCalledWith(mockApiService, 'layer-2', undefined);
     });
   });
 });

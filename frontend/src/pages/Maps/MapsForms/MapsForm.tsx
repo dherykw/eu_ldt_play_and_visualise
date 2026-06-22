@@ -24,6 +24,7 @@ import {
 } from '../../../components/Maps/maps.interfaces';
 import PublishDialog from '../../../components/Publish/PublishDialog';
 import { useBatchExecutions } from '../../../components/PVBatchGeneral/BatchExecutionsContext';
+import { useBatchPlot } from '../../../components/PVBatchGeneral/BatchPlotContext';
 import PVSnackbar from '../../../components/PVSnackbar/PVSnackbar';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
@@ -315,6 +316,35 @@ function MapsForm({
     setValue,
     apiService,
   });
+
+  const { plotExecutions, setPlotExecution } = useBatchPlot();
+
+  const plotBatchRestoredRef = useRef(false);
+
+  useEffect(() => {
+    if (plotBatchRestoredRef.current) return;
+    const plotsWithBatch = plotFields.filter((p) => p.configuration.batchExecutionId);
+    if (plotsWithBatch.length === 0) return;
+
+    for (const plot of plotsWithBatch) {
+      if (plot.configuration.batchExecutionId) {
+        setPlotExecution(plot.id, plot.configuration.batchExecutionId);
+      }
+    }
+    plotBatchRestoredRef.current = true;
+  }, [plotFields, setPlotExecution]);
+
+  useEffect(() => {
+    plotExecutions.forEach((pe) => {
+      const index = plotFields.findIndex((p) => p.id === pe.plotId);
+      if (index < 0) return;
+      const current = plotFields[index];
+      if (current.configuration.batchExecutionId === pe.executionId) return;
+      setValue(`plots.${index}.configuration.batchExecutionId`, pe.executionId, {
+        shouldDirty: true,
+      });
+    });
+  }, [plotExecutions, plotFields, setValue]);
 
   const onShowCancel = () => {
     navigate(APP_ROUTES.MAPS_VISUALISATION);

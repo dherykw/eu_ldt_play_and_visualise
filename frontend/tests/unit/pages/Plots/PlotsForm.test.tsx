@@ -690,12 +690,78 @@ describe('PlotsForm Component', () => {
         name: 'Updated Plot Name',
         plotType: 'BAR_DIAGRAM',
         configuration: {
+          hasBatch: 'false',
           xAxisTitle: 'X Axis',
           yAxisTitle: 'Y Axis',
         },
       });
     });
   });
+
+  it('should set hasBatch to true when fetchLayersData returns a batch-enabled layer', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [{ id: 1, value: 100 }],
+      properties: ['id', 'value'],
+      errors: [],
+      batch: true,
+    });
+
+    const initialData = {
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {
+        xAxisTitle: 'X Axis',
+        yAxisTitle: 'Y Axis',
+      },
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Batch');
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    await user.click(saveButton);
+
+    let confirmDialog;
+    await waitFor(() => {
+      confirmDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(confirmDialog).toBeInTheDocument();
+    });
+
+    const confirmButton = within(confirmDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.save',
+    });
+    await act(async () => {
+      fireEvent.click(confirmButton);
+    });
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledTimes(1);
+      expect(mockOnSubmit).toHaveBeenCalledWith({
+        name: 'Batch',
+        plotType: 'BAR_DIAGRAM',
+        configuration: {
+          hasBatch: 'true',
+          xAxisTitle: 'X Axis',
+          yAxisTitle: 'Y Axis',
+        },
+      });
+    });
+  }, 30000);
 
   it('should calculate column width with null and undefined values', async () => {
     (fetchLayersData as jest.Mock).mockResolvedValue({

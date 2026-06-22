@@ -7,10 +7,10 @@
  *   Luis Aviles
  *   Pablo Bruixola
  */
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
+import { MapLayer, MapPlot } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
 import { IMapLayerDependencies, IMapPlotDependencies } from '../../../types/dependencies.types';
-import { MapLayer, MapPlot } from '../../../models/maps.model';
 
 interface DependencyCheckItem {
   type: 'layer' | 'plot';
@@ -46,7 +46,10 @@ export function useDependencyCheck({
 
   const checkAndDeleteLayer = useCallback(
     async (layer: MapLayer) => {
-      if (!mapId) return;
+      if (!mapId) {
+        setItemToDelete({ type: 'layer', item: layer, hasDependencies: false, dependencies: null });
+        return;
+      }
 
       setIsCheckingDependencies(true);
       try {
@@ -72,7 +75,10 @@ export function useDependencyCheck({
 
   const checkAndDeletePlot = useCallback(
     async (plot: MapPlot) => {
-      if (!mapId) return;
+      if (!mapId) {
+        setItemToDelete({ type: 'plot', item: plot, hasDependencies: false, dependencies: null });
+        return;
+      }
 
       setIsCheckingDependencies(true);
       try {

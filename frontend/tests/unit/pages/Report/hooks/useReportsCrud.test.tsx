@@ -58,7 +58,7 @@ const MOCK_BASIC_REPORT: ReportsModel = {
   layers: MOCK_LAYERS,
   plots: MOCK_PLOTS,
   frecuency: 'ONE_TIME',
-} as ReportsModel;
+};
 
 const createFormData = (overrides: Partial<ReportsFormData> = {}): ReportsFormData => ({
   name: 'Test Report',
@@ -111,13 +111,15 @@ describe('useReportsCrud', () => {
 
     (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
 
-    mockGeneratePath.mockImplementation((path: string, params?: Record<string, string>) => {
-      if (!params) return path;
-      return Object.entries(params).reduce(
-        (acc, [key, value]) => acc.replace(`:${key}`, value),
-        path,
-      );
-    });
+    mockGeneratePath.mockImplementation(
+      (path: string, params?: { [x: string]: string | null | undefined }) => {
+        if (!params) return path;
+        return Object.entries(params).reduce(
+          (acc, [key, value]) => (value == null ? acc : acc.replace(`:${key}`, value)),
+          path,
+        );
+      },
+    );
 
     mockUseFileDownload.mockReturnValue({
       downloadFile: mockDownloadFile,
@@ -535,7 +537,7 @@ describe('useReportsCrud', () => {
       data: null,
     });
 
-    mockCreate.mockResolvedValue({ id: 'new-id', name: 'New Report' } as ReportsModel);
+    mockCreate.mockResolvedValue({ id: 'new-id', name: 'New Report' });
 
     const { result } = renderHook(
       () => useReportsCrud({ mapId: 'map1', domainKey: 'domains.reports' }),

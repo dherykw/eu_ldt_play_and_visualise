@@ -141,8 +141,15 @@ function PlotsForm({
 
   const handleActualSubmit: SubmitHandler<PlotsFormData> = (data) => {
     const configFieldsByPlotType: Record<string, string[]> = {
-      [PlotType.BAR_DIAGRAM]: ['xAxisTitle', 'yAxisTitle', 'categories', 'values', 'barStyle'],
-      [PlotType.PIE_CHART]: ['categories', 'values'],
+      [PlotType.BAR_DIAGRAM]: [
+        'xAxisTitle',
+        'yAxisTitle',
+        'categories',
+        'values',
+        'barStyle',
+        'hasBatch',
+      ],
+      [PlotType.PIE_CHART]: ['categories', 'values', 'hasBatch'],
       [PlotType.HISTOGRAM]: [
         'xAxisTitle',
         'yAxisTitle',
@@ -152,8 +159,9 @@ function PlotsForm({
         'interval',
         'minValue',
         'maxValue',
+        'hasBatch',
       ],
-      [PlotType.SCATTERPLOT]: ['xAxisTitle', 'yAxisTitle', 'xAxis', 'yAxis'],
+      [PlotType.SCATTERPLOT]: ['xAxisTitle', 'yAxisTitle', 'xAxis', 'yAxis', 'hasBatch'],
       [PlotType.TIME_SERIES_PLOT]: ['xAxisTitle', 'yAxisTitle', 'categories', 'values'],
     };
 
@@ -176,6 +184,11 @@ function PlotsForm({
 
   const previousPlotTypeRef = useRef(plotType);
 
+  const [plotData, setPlotData] = useState<DataItem[] | null>(null);
+  const [properties, setProperties] = useState<string[]>([]);
+  const [plotErrors, setPlotErrors] = useState<string[]>([]);
+  const [hasBatch, setHasBatch] = useState<string>('false');
+
   useEffect(() => {
     if (previousPlotTypeRef.current !== plotType) {
       previousPlotTypeRef.current = plotType;
@@ -193,18 +206,20 @@ function PlotsForm({
       setValue('configuration.maxValue', '', opts);
       setValue('configuration.xAxis', '', opts);
       setValue('configuration.yAxis', '', opts);
+      setValue('configuration.hasBatch', hasBatch, opts);
     }
-  }, [plotType, setValue]);
-
-  const [plotData, setPlotData] = useState<DataItem[] | null>(null);
-  const [properties, setProperties] = useState<string[]>([]);
-  const [plotErrors, setPlotErrors] = useState<string[]>([]);
+  }, [plotType, setValue, hasBatch]);
 
   useEffect(() => {
     if (dataLayerId) {
       const fetchData = async () => {
         try {
           const result = await fetchLayersData(apiService, dataLayerId);
+          const batchValue = result.batch ? 'true' : 'false';
+          setHasBatch(batchValue);
+          setValue('configuration.hasBatch', batchValue, {
+            shouldDirty: true,
+          });
           setPlotData(result.data);
           setProperties(result.properties);
           setPlotErrors(result.errors);

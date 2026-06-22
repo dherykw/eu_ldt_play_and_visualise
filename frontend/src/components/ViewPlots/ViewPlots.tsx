@@ -22,13 +22,14 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { accordionStyleSx } from '../../assets/styles/ComponentStyles';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
-import { usePublish, DEFAULT_EXPORT_CONFIG } from '../../hooks/usePublish';
+import { DEFAULT_EXPORT_CONFIG, usePublish } from '../../hooks/usePublish';
 import PlotPreview from '../../pages/Plots/PlotPreview';
 import { MapPlot } from '../../pages/Plots/utils/shared';
 import theme from '../../theme/theme';
 import { fetchAllPlotsData, PlotData } from '../../utils/fetchPlotsData';
 import ExportPlots from '../ExportPlots/ExportPlots';
 import PublishDialog from '../Publish/PublishDialog';
+import { useBatchPlot } from '../PVBatchGeneral/BatchPlotContext';
 import PVSnackbar from '../PVSnackbar/PVSnackbar';
 
 interface ViewPlotsProps {
@@ -38,6 +39,7 @@ interface ViewPlotsProps {
 
 function ViewPlots({ plots, isEditable }: ViewPlotsProps) {
   const apiService = useContext(ApiServiceContext);
+  const { plotExecutions } = useBatchPlot();
   const [plotsData, setPlotsData] = useState<Map<string, PlotData>>(new Map());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -116,7 +118,7 @@ function ViewPlots({ plots, isEditable }: ViewPlotsProps) {
         setLoading(true);
         setError(null);
 
-        const newData = await fetchAllPlotsData(apiService, newPlots);
+        const newData = await fetchAllPlotsData(apiService, newPlots, plotExecutions);
 
         setPlotsData((prevData) => {
           const updatedData = new Map([...prevData, ...newData]);
@@ -137,6 +139,31 @@ function ViewPlots({ plots, isEditable }: ViewPlotsProps) {
 
     loadPlotsData();
   }, [apiService, plots]);
+
+  useEffect(() => {
+    if (!apiService || plotExecutions.length === 0) return;
+
+    const affectedPlots = plots.filter((plot) =>
+      plotExecutions.some((pe) => pe.plotId === plot.id),
+    );
+
+    if (affectedPlots.length === 0) return;
+
+    const refetchPlots = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const newData = await fetchAllPlotsData(apiService, affectedPlots, plotExecutions);
+        setPlotsData((prevData) => new Map([...prevData, ...newData]));
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unknown error');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    refetchPlots();
+  }, [plotExecutions]);
 
   useEffect(
     () => () => {

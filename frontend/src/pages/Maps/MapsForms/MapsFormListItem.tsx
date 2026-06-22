@@ -178,6 +178,7 @@ function MapsFormListItem({
                   );
 
                   const isLayer = isMapLayer(item);
+                  const hasBatch = !isLayer && item.configuration.hasBatch === 'true';
 
                   return (
                     <MapsSortableFormItem
@@ -193,9 +194,9 @@ function MapsFormListItem({
                       actions={actions}
                       isReadOnly={isReadOnly}
                       batchData={itemBatchData}
-                      savedBatchExecutionId={
-                        isLayer ? item.configuration.batchExecutionId : undefined
-                      }
+                      savedBatchExecutionId={item.configuration.batchExecutionId}
+                      hasBatchForPlot={hasBatch}
+                      plotBatch={hasBatch ? item : undefined}
                     />
                   );
                 })}

@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  */
+import { PlotExecution } from '../components/PVBatchGeneral/BatchPlotContext';
 import { PlotsModel } from '../models/plots.model';
 import { DataItem, MapPlot } from '../pages/Plots/utils/shared';
 import { IApiService } from '../services/api';
@@ -17,18 +18,31 @@ export interface PlotData {
 export async function fetchAllPlotsData(
   apiService: IApiService,
   plots: MapPlot[],
+  plotExecutions: PlotExecution[] = [],
 ): Promise<Map<string, PlotData>> {
   if (!apiService || plots.length === 0) {
     return new Map();
   }
 
   try {
-    const dataLayerIds = new Set(plots.map((plot) => plot.configuration.dataLayerId));
+    const layerFetchKeys = new Map<
+      string,
+      { dataLayerId: string; executionId: string | undefined }
+    >();
+    for (const plot of plots) {
+      const executionId = plotExecutions.find((pe) => pe.plotId === plot.id)?.executionId;
+      const key = `${plot.configuration.dataLayerId}:${executionId ?? ''}`;
+      if (!layerFetchKeys.has(key)) {
+        layerFetchKeys.set(key, { dataLayerId: plot.configuration.dataLayerId, executionId });
+      }
+    }
 
-    const dataLayerPromises = Array.from(dataLayerIds).map(async (dataLayerId) => ({
-      dataLayerId,
-      data: await fetchLayersData(apiService, dataLayerId),
-    }));
+    const dataLayerPromises = Array.from(layerFetchKeys.entries()).map(
+      async ([key, { dataLayerId, executionId }]) => ({
+        key,
+        data: await fetchLayersData(apiService, dataLayerId, executionId),
+      }),
+    );
 
     const plotPromises = plots.map(async (plot) => ({
       plotId: plot.id,
@@ -43,15 +57,15 @@ export async function fetchAllPlotsData(
       Promise.all(plotPromises),
     ]);
 
-    const dataLayerMap = new Map(
-      dataLayerResults.map((result) => [result.dataLayerId, result.data.data]),
-    );
+    const dataLayerMap = new Map(dataLayerResults.map((result) => [result.key, result.data.data]));
 
     const combinedData = new Map<string, PlotData>();
     // eslint-disable-next-line no-restricted-syntax
     for (const plot of plots) {
+      const executionId = plotExecutions.find((pe) => pe.plotId === plot.id)?.executionId;
+      const key = `${plot.configuration.dataLayerId}:${executionId ?? ''}`;
       const plotInfo = plotResults.find((r) => r.plotId === plot.id)?.plotInfo;
-      const layerData = dataLayerMap.get(plot.configuration.dataLayerId) ?? null;
+      const layerData = dataLayerMap.get(key) ?? null;
 
       if (plotInfo) {
         combinedData.set(plot.id, {

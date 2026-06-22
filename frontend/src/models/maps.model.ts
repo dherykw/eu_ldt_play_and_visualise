@@ -46,6 +46,8 @@ export interface LayerConfiguration extends LayerPlotsCommon {
 
 export interface PlotConfiguration extends LayerPlotsCommon {
   dataLayerId: string;
+  hasBatch?: string;
+  batchExecutionId?: string;
 }
 
 export interface MapLayer {

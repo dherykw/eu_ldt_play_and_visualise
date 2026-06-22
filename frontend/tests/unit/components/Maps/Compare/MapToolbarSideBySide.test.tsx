@@ -103,7 +103,7 @@ describe('MapToolbarSideBySide', () => {
     expect(button3D).toBeDisabled();
   });
 
-  it('should pass batchData and savedBatchExecutionId to MapLayersDropdown', () => {
+  it('should pass batchData and savedBatchExecutionIds to MapLayersDropdown', () => {
     const batchData = [
       {
         id: 'layer1',
@@ -122,16 +122,16 @@ describe('MapToolbarSideBySide', () => {
         onSetMode={defaultProps.onSetMode}
         is3DEnabled={defaultProps.is3DEnabled}
         batchData={batchData}
-        savedBatchExecutionId="exec-123"
+        savedBatchExecutionIds={{ layer1: 'exec-123' }}
       />,
     );
 
     const actualProps = MockedMapLayersDropdown.mock.calls[0][0];
     expect(actualProps.batchData).toEqual(batchData);
-    expect(actualProps.savedBatchExecutionId).toBe('exec-123');
+    expect(actualProps.savedBatchExecutionIds).toEqual({ layer1: 'exec-123' });
   });
 
-  it('should pass undefined batchData and savedBatchExecutionId when not provided', () => {
+  it('should pass undefined batchData and savedBatchExecutionIds when not provided', () => {
     render(
       <MapToolbarSideBySide
         layers={defaultProps.layers}
@@ -144,6 +144,6 @@ describe('MapToolbarSideBySide', () => {
 
     const actualProps = MockedMapLayersDropdown.mock.calls[0][0];
     expect(actualProps.batchData).toBeUndefined();
-    expect(actualProps.savedBatchExecutionId).toBeUndefined();
+    expect(actualProps.savedBatchExecutionIds).toBeUndefined();
   });
 });

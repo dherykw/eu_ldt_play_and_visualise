@@ -21,7 +21,7 @@ interface MapToolbarSideBySideProps {
   readonly onSetMode: (mode: string) => void;
   readonly is3DEnabled: boolean;
   readonly batchData?: MapBatchData[];
-  readonly savedBatchExecutionId?: string;
+  readonly savedBatchExecutionIds?: Record<string, string>;
 }
 
 function MapToolbarSideBySide({
@@ -31,7 +31,7 @@ function MapToolbarSideBySide({
   onSetMode,
   is3DEnabled,
   batchData,
-  savedBatchExecutionId,
+  savedBatchExecutionIds,
 }: MapToolbarSideBySideProps) {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps.buttons';
@@ -56,7 +56,7 @@ function MapToolbarSideBySide({
         layers={layers}
         setLayers={setLayers}
         batchData={batchData}
-        savedBatchExecutionId={savedBatchExecutionId}
+        savedBatchExecutionIds={savedBatchExecutionIds}
       />
       <PVButton
         variants={{ type: 'primary', scope: 'mapCompare' }}

@@ -189,14 +189,14 @@ describe('MapCompareOne', () => {
         is3DEnabled={defaultProps.is3DEnabled}
         combineBoundary={defaultProps.combineBoundary}
         batchData={batchData}
-        savedBatchExecutionId="exec-123"
+        savedBatchExecutionIds={{ layer1: 'exec-123' }}
       />,
     );
 
     expect(MockedMapToolbar).toHaveBeenCalledWith(
       expect.objectContaining({
         batchData: batchData,
-        savedBatchExecutionId: 'exec-123',
+        savedBatchExecutionIds: { layer1: 'exec-123' },
       }),
       undefined,
     );

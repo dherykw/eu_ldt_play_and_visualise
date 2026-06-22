@@ -243,6 +243,21 @@
     }
   },
   {
+    "name": "UCS_Batch_Test",
+    "sourceConfiguration": {
+      "type": "EU_LDT_USE_CASES_&_SCENARIOS",
+      "url": "https://ucs-int.ldttoolbox.app/api/v1/experiment-batches/4f8365f6-f7ec-405b-ad82-f24ed28eed4b",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "EU_LDT_IDENTITY_MANAGEMENT",
+      "authServer": null,
+      "clientId": null,
+      "clientSecret": null,
+      "headers": []
+    }
+  },  
+  {
     "name": "Data Platform Building",
     "sourceConfiguration": {
       "type": "EU_LDT_DATA_PLATFORM",

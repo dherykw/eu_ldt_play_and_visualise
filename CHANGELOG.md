@@ -1,165 +1,8 @@
 # Changelog from Alpha-PV-1.0.0 to PV-1.0.0
- 
-## PR Merge
-- fix lock file for playwright- Revert 'Fix UI tests'- chore(): Add changelog- Fix UI tests- fix: batch loading error and allow multiple request- chore(): Add changelog- fix: batch details in compare mode- Use batchId on map export and publish- Generate map images with batch data- feat: batch implementation in mapCompare- Publish Plots and Report instances on Marketplace- feat: Batch implementation v1- Publish a map on marketplace- Chore: Automatic Deploy FluentBit- fix: role chips on reports form- Update refresh token behavior- Update Add maps to visual testing examples in acceptance tests- Fix some acceptance tests- fix: error routes- fix: map summary and fonts- Fix backend logout steps- Fix variable not found: PRIVATE_MASTER_KEY- Update Restricted Scope in maps and reports- fix: MapSummary base layers and scrollbar in tables- Fix embeded map layout- Update Content Security Policy to use dynamic frame ancestors- First iteration to allow to include public maps inside iframes- Add current branch to TruffleHog check- fix: last api responses- fix(backend): fix more api responses- fix(backend): api examples- Update frontend dependencies and setup- Update TypeScript setup to 6/7 in backend- Save external oauth2 client secret encrypted- feat: Prevent accidental data loss when leaving edit/create forms- Fix client secret on datasources- fix(backend): Fix histogram values- Fix some UI issues- Remove data_id column from assets table- Fix assets- Fix swagger versions- refactor: unify error handling in controllers- Remove duplicated code in frontend- Remove duplicated code from Pages components- fix: plot configuration on edit mode and add default preview- Move some duplicated code to shared- Add a shared library- Fix numeric category color- Fix acceptance tests- Refactor MapsForm- Fix nested JSON data for plots- fix(schema): update histogram configuration patterns to allow empty values- fix: auth when JWT is too big to set in cookies- fix: form validations and plot schema- interval validation for histogram configuration- Update error message when map export fails- Add a11y check to delete dialog with dependencies- Add validation to auth/callback code parameter- Fix some issues
-
-## fix
-- refactor batch execution state management and improve resource fetching logic
-- allow multiple request when there are 2 or more layers with batch data
-- improve bid handling in useSseResources and updateResourceBid methods
-- batch details
-- use batchId on map export and publish
-- update mapLayerConfigToLayerProps unit tests
-- update useLlist unit tests
-- update PublisForm price field
-- update PublishDialog unit test
-- update publish to marketplace form
-- resolvve circular dependency beetween apiResponseAnalyzer/types and ucs.utils
-- use dynamic fake token in publish map tests
-- fix minor details
-- update error handling when login fetch is unavailable
-- update create report permissions
-- set minimum height for ListCard component
-- update condition for loading report data in ReportsForm
-- update P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 acceptance test
-- remove serial from 034 map visualisation tests
-- remove console log spy in useAuth tests
-- remove console log statements on token refresh failure
-- suppress console log output in useAuth tests
-- update Add maps to visual testing examples
-- update tests
-- update VIZ01-FTC02 acceptance test
-- update refresh token
-- update 033 map visualisation delete
-- remove modeserial from 034 map visualisation tests
-- update report actions on map.controller
-- update schemas and report controller
-- disabled export map button in edit mode
-- add error handling test for record loading failure
-- update P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 acceptance test
-- update screenshot method to target canvas in map comparison
-- change chip styles in KanbanView
-- update how to hide a layer on compare mode
-- error routes
-- fix variable not found: PRIVATE_MASTER_KEY
-- update Content-Security-Policy to include Google Fonts
-- add redirect to login on token refresh failure
-- fix auth.routes test
-- close session on logout
-- update restricted access to user role
-- update logout in auth.controller
-- mapSummary behavior when user is logged in
-- remove cookies when no user access
-- update performance tests
-- fix readOnly details in mapsForm and filters
-- update VIZ08-FTC01 acceptance test
-- update restricted map at VIZ01-FTC01 test
-- update write access to restricted items
-- update restricted scope in report controller
-- improve font loading
-- user role cannot create maps, dennied access and hide creation buttons
-- update getMapsUsingDataLayer
-- fix restricted permissions in maps
-- update map and report services
-- fix edit icon  visibility on map view
-- update restricted list maps
-- update RestrictedPermissionField
-- fix scrollbar in tables
-- update map list response
-- fix embeded map layout
-- correct dataLayersInfo assignment in useMapSummaryData
-- update 034_map_visualisation feature
-- use admin to edit and delete maps
-- use action.readOnly on lilst reports actions
-- use action.readOnly on lilst map actions
-- update MapsFormToolbar unit tests
-- update report.service unit test
-- update acceptance tests
-- update hasAccessToRecord
-- update acceptance test login steps
-- validate report access to instance generation
-- reportsFilter test error log
-- add current branch to TruffleHog check
-- build ts errors
-- update non users details in maps
-- ensure handleLogout is called correctly in LogoutDialog
-- update useMunicipalityBoundaries
-- fix last api responses
-- user api response
-- fix more api responses
-- api examples
-- update save-backend-env in Makefile
-- generate PRIVATE_MASTER_KEY on replace_tokens
-- fix Makefile syntax error
-- update Makefile
-- save external oauth2 client secret encrypted
-- fix nested buttons errors
-- add normalizeConfiguration function and update PlotsForm to use it
-- fix client secret on datasources
-- fix datePicker design
-- fix remove data-id from assets migration
-- form dessing issues
-- task-24281 frequency form width
-- fix pg client Deprecation Warning
-- update asset name
-- update assets in maps and reports
-- task-24298 align right and left menus
-- update assets.lineage in some types
-- task-24290 fix exports dialogs size between tabs
-- task-24286 correct discard message
-- task 24293 - delete line in maps layers and plots container
-- task-24278 delete checkbox
-- task-24275 scrollbar delete borderRadius
-- task-24270 fix button in capital letter
-- task-24272 map-form-plot must be align to the right
-- fix headings properties
-- fix swagger versions
-- update ExportImageForm component
-- try to fix snyk issue
-- fix snyk navigation issue  in useReportsCrud
-- fix sonarq issues
-- use useAppConfigContext
-- filter irrelevant configuration fields on submit in PlotsForm
-- simplify plot configuration rendering logic
-- add test to reset config fields
-- fix plot configuration on edit mode and add default preview
-- fix lint error
-- add shared to sonarq
-- add ignoreDeprecations 6.0 to frontend
-- install dependencies before building shared workspace
-- add ignoreDeprecations option
-- fix numeric category color
-- fix snyk minor issue
-- fix acceptance tests
-- fix legend generation in map export as image
-- fix sonarq issue
-- update histogram configuration patterns to allow empty values
-- replace hardcoded keys with mock values in DataLayersForm tests to pass Snyk
-- enhance cookie handling and add tests for token chunking and reassembly
-- enhance cookie handling and error logging in authentication flow
-- add test case with nested JSON data for plots
-- fix with nested JSON data for plots
-- enhance plot configuration schemas and add tests for plot creation by type
-- update error message when map export fails
-- add a11y check to delete dialog with dependencies
-- update minimatch version to ^10.0.0
-- add validation to auth/callback code parameter
-- replace PVTextField with PVNumberField in DataLayersForm and HistogramForm
-- remove additionalArguments from Snyk configuration
-- update skipped acceptance tests
--  use --all-project  in snyk
-- run npm install in snyk qualityChecks pipeline
-- update snyk install deps in qualityChecks pipeline
-- update snyk step in qualityChecks pipeline
-- change dependency installation in snyk step
-- fix failing api tests
-- add a test to check 409 response on put with existing name
-- fix acceptance tests of plots
-- update useEffect dependencies to include DOMAIN in PVDataSelect
-- update package-lock.json
-- fix sonarq issues
 
 ## refactor
+
+- update savedBatchExecutionId to savedBatchExecutionIds across map component and slider state between map and mapCompare
 - update marketplace categories endpoint
 - add RestrictedScope component
 - rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
@@ -184,6 +27,17 @@
 - remove default values for frequency type and histogram style in HistogramForm
 
 ## feat
+
+- add final sbom in code
+- add more tests cases for batch execution handling in MapsForm
+- add batch handling tests
+- save plot batchExecutionId and update related components
+- batch plot implementation
+- add hasBatch configuration to plot schemas and update related components
+- add ucs batch acceptance tests
+- add publish to marketplace acceptance tests
+- add publish to marketplace acceptance tests
+- public maps can be embedded
 - enhance MapLayersDropdown tests with batch data handling and auto-restore behavior
 - update mapRender to use batchExecutionId fron onlyLayers
 - update useMapData unit tests
@@ -283,11 +137,179 @@
 - enhance date handling for epoch millisecond timestamps in time series processing
 - add PVNumberField component
 
+## fix
 
+- fix ts error
+- npm audit fix
+- fix bug related with batch plot loading for first time
+- fixed some sonarqube issues
+- mapsModel interface
+- update 038 uuids
+- update 038 ucs batch feature
+- improve error handling for category display
+- refactor batch execution state management and improve resource fetching logic
+- allow multiple request when there are 2 or more layers with batch data
+- improve bid handling in useSseResources and updateResourceBid methods
+- batch details
+- use batchId on map export and publish
+- update mapLayerConfigToLayerProps unit tests
+- update useLlist unit tests
+- update PublisForm price field
+- update PublishDialog unit test
+- update publish to marketplace form
+- resolvve circular dependency beetween apiResponseAnalyzer/types and ucs.utils
+- use dynamic fake token in publish map tests
+- fix minor details
+- update error handling when login fetch is unavailable
+- update create report permissions
+- set minimum height for ListCard component
+- update condition for loading report data in ReportsForm
+- update P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 acceptance test
+- remove serial from 034 map visualisation tests
+- remove console log spy in useAuth tests
+- remove console log statements on token refresh failure
+- suppress console log output in useAuth tests
+- update Add maps to visual testing examples
+- update tests
+- update VIZ01-FTC02 acceptance test
+- update refresh token
+- update 033 map visualisation delete
+- remove modeserial from 034 map visualisation tests
+- update report actions on map.controller
+- update schemas and report controller
+- disabled export map button in edit mode
+- add error handling test for record loading failure
+- update P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 acceptance test
+- update screenshot method to target canvas in map comparison
+- change chip styles in KanbanView
+- update how to hide a layer on compare mode
+- error routes
+- fix variable not found: PRIVATE_MASTER_KEY
+- update Content-Security-Policy to include Google Fonts
+- add redirect to login on token refresh failure
+- fix auth.routes test
+- close session on logout
+- update restricted access to user role
+- update logout in auth.controller
+- mapSummary behavior when user is logged in
+- remove cookies when no user access
+- update performance tests
+- fix readOnly details in mapsForm and filters
+- update VIZ08-FTC01 acceptance test
+- update restricted map at VIZ01-FTC01 test
+- update write access to restricted items
+- update restricted scope in report controller
+- improve font loading
+- user role cannot create maps, dennied access and hide creation buttons
+- update getMapsUsingDataLayer
+- fix restricted permissions in maps
+- update map and report services
+- fix edit icon visibility on map view
+- update restricted list maps
+- update RestrictedPermissionField
+- fix scrollbar in tables
+- update map list response
+- fix embeded map layout
+- correct dataLayersInfo assignment in useMapSummaryData
+- update 034_map_visualisation feature
+- use admin to edit and delete maps
+- use action.readOnly on lilst reports actions
+- use action.readOnly on lilst map actions
+- update MapsFormToolbar unit tests
+- update report.service unit test
+- update acceptance tests
+- update hasAccessToRecord
+- update acceptance test login steps
+- validate report access to instance generation
+- reportsFilter test error log
+- add current branch to TruffleHog check
+- build ts errors
+- update non users details in maps
+- ensure handleLogout is called correctly in LogoutDialog
+- update useMunicipalityBoundaries
+- fix last api responses
+- user api response
+- fix more api responses
+- api examples
+- update save-backend-env in Makefile
+- generate PRIVATE_MASTER_KEY on replace_tokens
+- fix Makefile syntax error
+- update Makefile
+- save external oauth2 client secret encrypted
+- fix nested buttons errors
+- add normalizeConfiguration function and update PlotsForm to use it
+- fix client secret on datasources
+- fix datePicker design
+- fix remove data-id from assets migration
+- form dessing issues
+- task-24281 frequency form width
+- fix pg client Deprecation Warning
+- update asset name
+- update assets in maps and reports
+- task-24298 align right and left menus
+- update assets.lineage in some types
+- task-24290 fix exports dialogs size between tabs
+- task-24286 correct discard message
+- task 24293 - delete line in maps layers and plots container
+- task-24278 delete checkbox
+- task-24275 scrollbar delete borderRadius
+- task-24270 fix button in capital letter
+- task-24272 map-form-plot must be align to the right
+- fix headings properties
+- fix swagger versions
+- update ExportImageForm component
+- try to fix snyk issue
+- fix snyk navigation issue in useReportsCrud
+- fix sonarq issues
+- use useAppConfigContext
+- filter irrelevant configuration fields on submit in PlotsForm
+- simplify plot configuration rendering logic
+- add test to reset config fields
+- fix plot configuration on edit mode and add default preview
+- fix lint error
+- add shared to sonarq
+- add ignoreDeprecations 6.0 to frontend
+- install dependencies before building shared workspace
+- add ignoreDeprecations option
+- fix numeric category color
+- fix snyk minor issue
+- fix acceptance tests
+- fix legend generation in map export as image
+- fix sonarq issue
+- update histogram configuration patterns to allow empty values
+- replace hardcoded keys with mock values in DataLayersForm tests to pass Snyk
+- enhance cookie handling and add tests for token chunking and reassembly
+- enhance cookie handling and error logging in authentication flow
+- add test case with nested JSON data for plots
+- fix with nested JSON data for plots
+- enhance plot configuration schemas and add tests for plot creation by type
+- update error message when map export fails
+- add a11y check to delete dialog with dependencies
+- update minimatch version to ^10.0.0
+- add validation to auth/callback code parameter
+- replace PVTextField with PVNumberField in DataLayersForm and HistogramForm
+- remove additionalArguments from Snyk configuration
+- update skipped acceptance tests
+- use --all-project in snyk
+- run npm install in snyk qualityChecks pipeline
+- update snyk install deps in qualityChecks pipeline
+- update snyk step in qualityChecks pipeline
+- change dependency installation in snyk step
+- fix failing api tests
+- add a test to check 409 response on put with existing name
+- fix acceptance tests of plots
+- update useEffect dependencies to include DOMAIN in PVDataSelect
+- update package-lock.json
+- fix sonarq issues
+
+## PR Merge
+
+- feat: plots batch implementation- fix: improve error handling for category display- Add ucs batch acceptance tests- fix: maintain slider state between map/mapCompare and update loading state- Check public maps can be embedded and publish to marketplace- chore(): Add changelog- fix lock file for playwright- Revert 'Fix UI tests'- chore(): Add changelog- Fix UI tests- fix: batch loading error and allow multiple request- chore(): Add changelog- fix: batch details in compare mode- Use batchId on map export and publish- Generate map images with batch data- feat: batch implementation in mapCompare- Publish Plots and Report instances on Marketplace- feat: Batch implementation v1- Publish a map on marketplace- Chore: Automatic Deploy FluentBit- fix: role chips on reports form- Update refresh token behavior- Update Add maps to visual testing examples in acceptance tests- Fix some acceptance tests- fix: error routes- fix: map summary and fonts- Fix backend logout steps- Fix variable not found: PRIVATE_MASTER_KEY- Update Restricted Scope in maps and reports- fix: MapSummary base layers and scrollbar in tables- Fix embeded map layout- Update Content Security Policy to use dynamic frame ancestors- First iteration to allow to include public maps inside iframes- Add current branch to TruffleHog check- fix: last api responses- fix(backend): fix more api responses- fix(backend): api examples- Update frontend dependencies and setup- Update TypeScript setup to 6/7 in backend- Save external oauth2 client secret encrypted- feat: Prevent accidental data loss when leaving edit/create forms- Fix client secret on datasources- fix(backend): Fix histogram values- Fix some UI issues- Remove data_id column from assets table- Fix assets- Fix swagger versions- refactor: unify error handling in controllers- Remove duplicated code in frontend- Remove duplicated code from Pages components- fix: plot configuration on edit mode and add default preview- Move some duplicated code to shared- Add a shared library- Fix numeric category color- Fix acceptance tests- Refactor MapsForm- Fix nested JSON data for plots- fix(schema): update histogram configuration patterns to allow empty values- fix: auth when JWT is too big to set in cookies- fix: form validations and plot schema- interval validation for histogram configuration- Update error message when map export fails- Add a11y check to delete dialog with dependencies- Add validation to auth/callback code parameter- Fix some issues
 
 # Changelog from D03.04.1.Mar2026 to Alpha-PV-1.0.0
- 
+
 ## feat
+
 - Add changelog and update sbom file
 - update backend docker image
 - add security headers
@@ -338,9 +360,11 @@
 - add error details to logs
 
 ## PR Merge
-- fix: update report issues- Show validation error when a field losses focus- refactor: update API to use layerId instead of layerKey for layer dependency- fix: Change backend and frontend docker file location in build-images.sh scri...- Prevent redundant SSE client updates- Fix API problems- Fix accesibility issues in Cookies dialog- fix: Id validations in create/update map- Chore: Resolved Problem in Sbom- Update import path in some schemas- Update backend schemas- Return JSON string in exportMapData response- Fix export map as data when a datasource is null- Fix some swagger examples- Fix duplicated SSE API calls- Fix access to private reports on private maps- chore: Add changelog and update sbom file- fix: suppress console error logs in various components and tests- Fix Lot 5 performance issue  breaks application- fix: API name conflict- Fix search error and remove act messages on tests- fix more LOT5 issues- fix(schemas): Attribute Validation- Fix some lot5 issues- fix: Disable save button in all forms until fill all required inputs- fix: validate ratio on ExportPlots and disable export button on errors- fix(schema): municipality boundaries validation- fix(frontend): show CookieBanner until user acept cookies- fix: handle inaccessible base layers in map rendering- Add security headers- Protect api/docs endpoint- Filter data used by plot to export as a data file- Manage  acceptance_datetime on backend- Fix application crashing for invalid query parameter (exportData)- Change status code for expired token- Change status code for invalid filters parameter- Fix Wrong status code for invalid filters parameter at instances- Acceptance tests for filters on frontend- chore: add changelog and generate new sbom file- update setFilterWith in acceptance tests- Chore: Add image external- Hide map tracking button before map image comparison- refactor: ListAll api descriptions- show page header on list as h1 headers- fix: Recovery File Testing- Deploy: Delete Demo- Fix acceptance tests- Fix: styles issues- Correcting setup-system script issues- [ISSUE] Allow fixed numeric height in XR- Fix failing tests- Change legend display in maps export- Remove paginated query in PVDataSelect- Disable FPV Button when no building layer visible- Return in filters and data selects paginated data with id and name only- Pagination in Kanban View- Fix breadcrumb and sidebar on report instancies- Fix public reports on private maps- Pagination in all missing entities- refactor: remove all .scss files and fix styles erros in reports frequency form- fix(xr): delay FirstPersonView init and reload geo data- Fix validateTimeNotInPast function- Remove toggleFilter button- Fix flaky test and remove console.warn- fix(deps): update dependencies- Revert "fix(backend, frontend): fix tokens management"- fix tokens management- fix: error loading maps- feat: add character counter for description field- Server side pagination on municipalities- fix inconsistency wirh required field suffix *- refactor: remove css styles and implement max length for SideBar content- feat: implement edit functionality in Maps- Map Summary Details- fix: lists handle error- feat: dataSources attribution- fix layers colors issues- add api/assets allowed roles- Translate maplibre errors- fix(): Resolved problem in Demo- Sort list records by date desc- fix(frontend): fix Request Header Or Cookie Too Large- fix(infra): add namespace to ingress definitions- Change error status to BAD_REQUEST on token refresh failure- Fix environment inconsistency- Reduce the size of the main bundle on frontend- fix some security and other issues and update ajv- Add error details to logs- Fix One Time reports- fix: breadcrumb navigation- Reports end date is not required- fix(manifests): correct placeholder naming convention in sed substitution- Remove check for outputs.name on UCS experiments- Remove i18next banner from browser console- fix: Deletion flow erros due to transactions and non-updated id- fix: prevent duplicate Datalayers- fix: Deletion Flow
+
+- fix: update report issues- Show validation error when a field losses focus- refactor: update API to use layerId instead of layerKey for layer dependency- fix: Change backend and frontend docker file location in build-images.sh scri...- Prevent redundant SSE client updates- Fix API problems- Fix accesibility issues in Cookies dialog- fix: Id validations in create/update map- Chore: Resolved Problem in Sbom- Update import path in some schemas- Update backend schemas- Return JSON string in exportMapData response- Fix export map as data when a datasource is null- Fix some swagger examples- Fix duplicated SSE API calls- Fix access to private reports on private maps- chore: Add changelog and update sbom file- fix: suppress console error logs in various components and tests- Fix Lot 5 performance issue breaks application- fix: API name conflict- Fix search error and remove act messages on tests- fix more LOT5 issues- fix(schemas): Attribute Validation- Fix some lot5 issues- fix: Disable save button in all forms until fill all required inputs- fix: validate ratio on ExportPlots and disable export button on errors- fix(schema): municipality boundaries validation- fix(frontend): show CookieBanner until user acept cookies- fix: handle inaccessible base layers in map rendering- Add security headers- Protect api/docs endpoint- Filter data used by plot to export as a data file- Manage acceptance_datetime on backend- Fix application crashing for invalid query parameter (exportData)- Change status code for expired token- Change status code for invalid filters parameter- Fix Wrong status code for invalid filters parameter at instances- Acceptance tests for filters on frontend- chore: add changelog and generate new sbom file- update setFilterWith in acceptance tests- Chore: Add image external- Hide map tracking button before map image comparison- refactor: ListAll api descriptions- show page header on list as h1 headers- fix: Recovery File Testing- Deploy: Delete Demo- Fix acceptance tests- Fix: styles issues- Correcting setup-system script issues- [ISSUE] Allow fixed numeric height in XR- Fix failing tests- Change legend display in maps export- Remove paginated query in PVDataSelect- Disable FPV Button when no building layer visible- Return in filters and data selects paginated data with id and name only- Pagination in Kanban View- Fix breadcrumb and sidebar on report instancies- Fix public reports on private maps- Pagination in all missing entities- refactor: remove all .scss files and fix styles erros in reports frequency form- fix(xr): delay FirstPersonView init and reload geo data- Fix validateTimeNotInPast function- Remove toggleFilter button- Fix flaky test and remove console.warn- fix(deps): update dependencies- Revert "fix(backend, frontend): fix tokens management"- fix tokens management- fix: error loading maps- feat: add character counter for description field- Server side pagination on municipalities- fix inconsistency wirh required field suffix \*- refactor: remove css styles and implement max length for SideBar content- feat: implement edit functionality in Maps- Map Summary Details- fix: lists handle error- feat: dataSources attribution- fix layers colors issues- add api/assets allowed roles- Translate maplibre errors- fix(): Resolved problem in Demo- Sort list records by date desc- fix(frontend): fix Request Header Or Cookie Too Large- fix(infra): add namespace to ingress definitions- Change error status to BAD_REQUEST on token refresh failure- Fix environment inconsistency- Reduce the size of the main bundle on frontend- fix some security and other issues and update ajv- Add error details to logs- Fix One Time reports- fix: breadcrumb navigation- Reports end date is not required- fix(manifests): correct placeholder naming convention in sed substitution- Remove check for outputs.name on UCS experiments- Remove i18next banner from browser console- fix: Deletion flow erros due to transactions and non-updated id- fix: prevent duplicate Datalayers- fix: Deletion Flow
 
 ## refactor
+
 - simplify report access validation and remove unused map data
 - remove map_id from report schema and related files
 - update API to use layerId instead of layerKey for layer dependency checks
@@ -367,6 +391,7 @@
 - handle controller errors
 
 ## fix
+
 - remove reValidatemode property in MapsForm
 - show validations when a field losses focus
 - update report owner field to use owner_id in PRIVATE scope test
@@ -375,7 +400,7 @@
 - manage api errors on create or update cookies
 - fix accesibility issues in Cookies dialog
 - update import path in some schemas
-- Change backend and frontend docker file location in build-images.sh script and  change Makefile when create the .env.example file
+- Change backend and frontend docker file location in build-images.sh script and change Makefile when create the .env.example file
 - fix authors in some schemas
 - return JSON string in exportMapData response
 - update backend schemas
@@ -429,7 +454,7 @@
 - update playwright version
 - update lint setup on backend
 - update cookies policy response
-- manage  acceptance_datetime on backend
+- manage acceptance_datetime on backend
 - add validation to export image params
 - change status code for expired token
 - filter data used by plot to export as a data file
@@ -484,10 +509,10 @@
 - fix nested ternary operation
 - update filters to manage paginated data
 - update attribution default value to an empty string
-- fix inconsistency wirh required field suffix *
+- fix inconsistency wirh required field suffix \*
 - fix tokens management
 - npm audit fix
-- fix json defautl  on color by category
+- fix json defautl on color by category
 - fix PVColor height
 - fix sonarq issue
 - fix api/assets allowed roles
@@ -522,18 +547,19 @@
 - update mapDataLayer attributes and enhance map deependency processing logic
 
 ## file_changes
+
 - Renamed frontendTest.yml to frontendTests.yml- Added frontendTest.yml- Deleted demo- Deleted demo- Deleted frontendTests.yml- Deleted buildAndDeploy.yml
 
-
 # Changelog from D03.04.Mar2026 to D03.04.1.Mar2026
- 
+
 ## fix
+
 - correct placeholder naming convention in sed substitution
 
-
 # Changelog from D03.04.Feb to D03.04.Mar2026
- 
+
 ## fix
+
 - fix sonarq issues
 - fix fill-extrusion layers export
 - download report instance when click in export report
@@ -571,6 +597,7 @@
 - validation and change tracking in map plots
 
 ## refactor
+
 - remove associationType from plot test data
 - remove associationType from plots
 - remove association_type from plot model and related services
@@ -580,6 +607,7 @@
 - reorder Maps menu actions and eliminate code duplication
 
 ## feat
+
 - add unit tests for getNumericProperties function
 - update forms unit tests
 - add cookie preferences button and improve cookie consent UX
@@ -601,12 +629,13 @@
 - add examples to all API endpoints
 
 ## PR Merge
+
 - Fix tests after messages update- fix fill-extrusion layers export- feat: download report in details page- Handle database errors on crud operations- fix: adjust map layout and fix overflows- refactor: remove associationType from Plots- fix: Error handling for instance downloads- fix: Allow only numeric categories for HistogramPlot- manage database lost connection- fix error messages on creation- [ISSUE-NOV18] - Missing Cookie Preferences button in UI- fix issues with failing tests- refactor: simplify JSON stringification in log entry generation- Exit compare mode- [ISSUE-JAN09] - Layers and Plots counters inconsistent between map views- [ISSUE-JAN66] - The frequency field is being sent empty, and the report is not created correctly- [ISSUE-JAN27] - Map's delete Layer confirmation modal does not match Figma design- fix: plots page layout in tablet view- fix: tables sort icon- remove OAUTH2_SERVICE_CLIENT_ID and OAUTH2_SERVICE_CLI...- Alloy port and pip modified- [ISSUE-JAN08] - Reorder and standardize action buttons in Map visualization- resolve integration issues with other tools- [ISSUE-JAN32] - Breadcrumb overflows on small screens- fix: Filled plot field in edit Map Plot view- update CPU resources for tool1-be container- increase memory limits and requests for tool1-be container- docs: Update CHANGELOG.md for February 2026 with fixes, refactors, and new fe...- [ISSUE-DEC52] - Change action order in Map Management contextual menu- [ISSUE-JAN63] - Lote 5 - Not all API endpoints have examples
 
-
 # Changelog from D03.04.Jan to D03.04.Feb
- 
+
 ## fix
+
 - eliminate code duplication in backend schema files
 - fix @uiw/react-color version
 - use visible layers on map exports
@@ -675,7 +704,7 @@
 - update model tests to include created_at and updated_at fields with correct options
 - rename query parameter for data source deletion and reorder imports in report mapper
 - update disassociation functions to include transaction parameter and adjust test cases accordingly
--  minor changes
+- minor changes
 - validate layers input in create and update report functions
 - fixed Hardcoded Non-Cryptographic Secret on tests
 - update jspdf version
@@ -692,8 +721,8 @@
 - Solved Problem Cache
 - make plots optional and layers nullable with validation in reports
 - improve time validation for recurring reports with past time
-- update  health check service
--  ensure libicu-dev is included in production dependencies
+- update health check service
+- ensure libicu-dev is included in production dependencies
 - switch to Ubuntu base for builder stage
 - add libicu-dev to dependencies for builder stage
 - downgrade Node.js version from 24.12 to 22.x for maplibre-gl-native compatibility
@@ -704,6 +733,7 @@
 - delete bracket in export plot translation
 
 ## refactor
+
 - reorder Maps menu actions and eliminate code duplication
 - redesign empty states across CRUD screens with new icon and styling
 - align dialog design with Figma specifications
@@ -736,6 +766,7 @@
 - remove deleteDataSourceService and related tests for cleanup
 
 ## feat
+
 - add examples to all API endpoints
 - add Javier Serra Campos as an author in multiple files
 - add export rejection handling test and improve mock translation
@@ -779,8 +810,8 @@
 - check plot dependencies api implementation
 - Deploy Demo new version
 - update onRemove actions in DataLayers, DataSources, Maps, and Municipalities components to use inline function
-- implement transaction handling in updateReport controller  and updateReportService
--  mock request method in Municipalities to handle dependencies
+- implement transaction handling in updateReport controller and updateReportService
+- mock request method in Municipalities to handle dependencies
 - refactor Municipalities component to handle dependencies in delete action
 - update municipality and plot includes to include created_at and updated_at attributes
 - implement check-dependencies and delete enpoints
@@ -848,12 +879,13 @@
 - function implementation analyzeDataSourcesDependencies
 
 ## PR Merge
-- [ISSUE-DEC52] - Change action order in Map Management contextual menu- [ISSUE-JAN63] - Lote 5 - Not all API endpoints have examples- Fix setup data and renaming for fields- ISSUE-DEC31 Export functionality - all layers or selected- fix: error handling in plot creation/update view- fix: Log structure- chore: add Javier Serra Campos as an author- [ISSUE-JAN11] - Create report button, when there are no reports, on the All Reports screen- [ISSUE-JAN24] - Inconsistent delete confirmation subtexts across entities (Plots, Data Layers, Municipalities)- [ISSUE-JAN26] - Category colour's modal content and actions do not match Figma- FirstPersonView implementation- fix failing tests and add Change management tests- [ISSUE-DEC11] - Fix Datasource creation view- Dependencies Deletion & Fixes- [ISSUE-JAN30] and [ISSUE-JAN59] - Dropdown option text is truncated in Spanish language- [ISSUE-JAN31] - Logout confirmation modal shows unnecessary scrollbar in Deutsch language- fix(backend): update calculateNextRun- [ISSUE-DEC56] - Change filters and columns P&V sections- fix calculate next run on map reports- fix: update and fix alloy pip- [ISSUE-JAN38] - Fix error caused by a " , "in setup.json- redirect to login when session is closed- [ISSUE- DEC07] - Toolbar not working- add header for refresh_token and id_token- [ISSUE-OCT12] - No permission user response with cookies returns 401 instead 403 status code- [ISSUE-JAN29] - Unwanted vertical black line visible between sidebar and main content- [ISSUE-JAN21] - Resolve dialog language issue- [ISSUE-JAN15] - Review map and report management and fix the Create title- Chore: Deploy Demo new version- fix(SBOM): Solved Problem Cache- fix(frontend): remove refresh token expiration check- Manage refresh tokens with session storage- fix(backend): add tokenExchange- Fix: getCookies endpoint- [ISSUE-DEC14] - Fix alter message- add layers color by color type- DataSource deletion with dependencies- [ISSUE-NOV06] - Export button should be disabled while in Edit mode to avoid missing unsaved layers.- Map View- Update tests for Pipeline- [ISSUE-DEC19] - Navbar buttons misaligned and not matching design- Add layer color by type on backend- [ISSUE-JAN06] - Standardize �ǣCreate��� button across all creation flows- [ISSUE-DEC44] - Missing * if fields wich are required in Data Sources- [ISSUE-JAN12] - Fix non-nullable fields for layers and plots in reports- fix(backend): update jspdf version- fix(ci): try to fix sonarq issue- [ISSUE-DEC58] - Fix tablet view in Report details- [ISSUE-DEC39] - Time validation on reports- fix(backend): update  health check service- fix(deps): try to fix maplibre-gl-native errors on azure- Update and add tests for reports- [ISSUE-DEC49] - Delete Report confirmation modal does not match Figma- [ISSUE-DEC55] - Missing creation date filter in report instances list- [ISSUE-DEC48] - Missing * in fields wich are required in Reports- Remove DataSources from Municipalities- [ISSUE-DEC51] and  [ISSUE-DEC41] Fix inconsistent breadcrumbs and missing Map link in Reports- [ISSUE-DEC29] - Rotation in maps does not works- [ISSUE-DEC50] - Export report action bypasses confirmation modal
 
+- [ISSUE-DEC52] - Change action order in Map Management contextual menu- [ISSUE-JAN63] - Lote 5 - Not all API endpoints have examples- Fix setup data and renaming for fields- ISSUE-DEC31 Export functionality - all layers or selected- fix: error handling in plot creation/update view- fix: Log structure- chore: add Javier Serra Campos as an author- [ISSUE-JAN11] - Create report button, when there are no reports, on the All Reports screen- [ISSUE-JAN24] - Inconsistent delete confirmation subtexts across entities (Plots, Data Layers, Municipalities)- [ISSUE-JAN26] - Category colour's modal content and actions do not match Figma- FirstPersonView implementation- fix failing tests and add Change management tests- [ISSUE-DEC11] - Fix Datasource creation view- Dependencies Deletion & Fixes- [ISSUE-JAN30] and [ISSUE-JAN59] - Dropdown option text is truncated in Spanish language- [ISSUE-JAN31] - Logout confirmation modal shows unnecessary scrollbar in Deutsch language- fix(backend): update calculateNextRun- [ISSUE-DEC56] - Change filters and columns P&V sections- fix calculate next run on map reports- fix: update and fix alloy pip- [ISSUE-JAN38] - Fix error caused by a " , "in setup.json- redirect to login when session is closed- [ISSUE- DEC07] - Toolbar not working- add header for refresh*token and id_token- [ISSUE-OCT12] - No permission user response with cookies returns 401 instead 403 status code- [ISSUE-JAN29] - Unwanted vertical black line visible between sidebar and main content- [ISSUE-JAN21] - Resolve dialog language issue- [ISSUE-JAN15] - Review map and report management and fix the Create title- Chore: Deploy Demo new version- fix(SBOM): Solved Problem Cache- fix(frontend): remove refresh token expiration check- Manage refresh tokens with session storage- fix(backend): add tokenExchange- Fix: getCookies endpoint- [ISSUE-DEC14] - Fix alter message- add layers color by color type- DataSource deletion with dependencies- [ISSUE-NOV06] - Export button should be disabled while in Edit mode to avoid missing unsaved layers.- Map View- Update tests for Pipeline- [ISSUE-DEC19] - Navbar buttons misaligned and not matching design- Add layer color by type on backend- [ISSUE-JAN06] - Standardize �ǣCreate��� button across all creation flows- [ISSUE-DEC44] - Missing * if fields wich are required in Data Sources- [ISSUE-JAN12] - Fix non-nullable fields for layers and plots in reports- fix(backend): update jspdf version- fix(ci): try to fix sonarq issue- [ISSUE-DEC58] - Fix tablet view in Report details- [ISSUE-DEC39] - Time validation on reports- fix(backend): update health check service- fix(deps): try to fix maplibre-gl-native errors on azure- Update and add tests for reports- [ISSUE-DEC49] - Delete Report confirmation modal does not match Figma- [ISSUE-DEC55] - Missing creation date filter in report instances list- [ISSUE-DEC48] - Missing \_ in fields wich are required in Reports- Remove DataSources from Municipalities- [ISSUE-DEC51] and [ISSUE-DEC41] Fix inconsistent breadcrumbs and missing Map link in Reports- [ISSUE-DEC29] - Rotation in maps does not works- [ISSUE-DEC50] - Export report action bypasses confirmation modal
 
 # Changelog from D03.04.Dec to D03.04.Jan
- 
+
 ## fix
+
 - fix open redirect in Reports component
 - sanitize mapId in handleInstanceHistory to ensure safe usage
 - sanitize mapId to prevent open redirect vulnerabilities and add related tests
@@ -902,6 +934,7 @@
 - doble quotes missing in ingress yaml
 
 ## refactor
+
 - eliminate duplications, improve coverage and fix Snyk Open Redirect vulnerability
 - reorganize module structure and remove unused FormViewButtons
 - fix SonarQube issues and eliminate code duplications in Reports module
@@ -926,6 +959,7 @@
 - replace alert with PVSnackbar to show error notifications
 
 ## feat
+
 - add data-testid attribute to DetailsPanel for improved testing
 - implement parseDateSearch function with comprehensive tests for date formats
 - add date range filtering and search functionality in Instances component
@@ -956,7 +990,7 @@
 - enhance report schema with map_id and timestamps for better tracking
 - add timestamps and map_id to report schema and response
 - move instance/file endpoint to map
--  new values
+- new values
 - Add storage
 - New values
 - update mapSummary dialog dimensions for improved responsiveness
@@ -1001,14 +1035,15 @@
 - add header and footer to pdf report
 
 ## PR Merge
+
 - Feat: add details view, instances filtering, export, and cross-map reports- Fix tests after Label updates and auto-tracking- Add Map Summary tests- fix padding in FormHeader and change translations- chore: deploy fluentbit agent container and configmap- Change buttons position on forms- MapSummary add data testId and enhance dialog dimensions- Fix minor Issues- fix(backend): find reports before currentTime- Map Summary Implementation- fix calculateNextRun on report generation- Add tests for Reports- Generate report instances on backend- Change Type disk- fix(backend): get best role at BaseAuthProvider.getUserInfo # 19803- add next_run field on report- Feat: Add validation to prevent special characters in entity names- Feat Reports frontend implementation- Update tests for export- Export a report as a file on backend- Fix - Issue Nov17- Fix error messages when retrieving location information- chore(ci): update eslint
 
-
 # Changelog from D03.04.Nov to D03.04.Dec
- 
+
 ## fix
+
 - fix npm run dev error
-- update file header license  in useSseResources.ts
+- update file header license in useSseResources.ts
 - correct formatting of import statements in exportPlots test file
 - sanitize format
 - include file extension for consistency
@@ -1022,7 +1057,7 @@
 - fix sonarQube errors in exportFormatters
 - fix plotController test to use sanitizeResponse
 - minor fix
-- correct typos and  wording in translations and other minor fixes
+- correct typos and wording in translations and other minor fixes
 - fix hight severity vulnerabilities # 19526
 - fix sonar issue and docker build
 - minor changes
@@ -1068,6 +1103,7 @@
 - table space adjustment in plotsForm
 
 ## refactor
+
 - refactor export plot component
 - eliminate code duplication with validateReportAccessWithAuth helper and achieve 100% test coverage
 - move security validations to controller layer and achieve 100% test coverage
@@ -1081,6 +1117,7 @@
 - refactor fetchDataLayerData
 
 ## feat
+
 - Add authors
 - add chart.js to render Plots
 - move map view to GPS position
@@ -1146,12 +1183,13 @@
 - add SSE ping # 19028
 
 ## PR Merge
-- Add chart.js to render Plots- Add Auto tracking On / Off- fix(backend): fix npm run dev error- Export plot as image API implementation- update SSE resource management in useMapData hook- feat(backend): set ping interval for long-lived SSE using env vars- try to fix SSE request errors on Azure- Add tests to export map data to file- fix(frontend): correct typos and  wording in translations and other minor fixes- chore(backend): add a sse poc endpoint- Add tests for MAP07- fix(backend): fix high severity vulnerabilities- PR: [P&V-REP03] Delete a report (backend part)- Tool1 minikube setup- add network access setup- Fix SSE errors managment- fix(frontend): try to fix map visualization with LT error on int environment- SonarQube projecy key as a variable- fix(int): remove configuration-snippet from ingress.yml- fix(int): remove configuration-snippet from ingress.yml- Merge develop branch on main- Fix issue with snyk- Update Values- Make pipeline fail on Snyk issues- Adjust table columns- Fix auth (refresh-token)- fix(backend): fix nested properties to geojson- merge exp02 to main- feat(deploy): add SERVICE_CLIENT env vars- feat(backend): add SSE ping # 19028- Fix PVDataGrid pagination to allow 20-50 rows- fix: Fix Lint error with Author
 
+- Add chart.js to render Plots- Add Auto tracking On / Off- fix(backend): fix npm run dev error- Export plot as image API implementation- update SSE resource management in useMapData hook- feat(backend): set ping interval for long-lived SSE using env vars- try to fix SSE request errors on Azure- Add tests to export map data to file- fix(frontend): correct typos and wording in translations and other minor fixes- chore(backend): add a sse poc endpoint- Add tests for MAP07- fix(backend): fix high severity vulnerabilities- PR: [P&V-REP03] Delete a report (backend part)- Tool1 minikube setup- add network access setup- Fix SSE errors managment- fix(frontend): try to fix map visualization with LT error on int environment- SonarQube projecy key as a variable- fix(int): remove configuration-snippet from ingress.yml- fix(int): remove configuration-snippet from ingress.yml- Merge develop branch on main- Fix issue with snyk- Update Values- Make pipeline fail on Snyk issues- Adjust table columns- Fix auth (refresh-token)- fix(backend): fix nested properties to geojson- merge exp02 to main- feat(deploy): add SERVICE_CLIENT env vars- feat(backend): add SSE ping # 19028- Fix PVDataGrid pagination to allow 20-50 rows- fix: Fix Lint error with Author
 
 # Changelog from D03.04.Oct to D03.04.Nov
- 
+
 ## feat
+
 - Add authors to the code
 - (frontend) update mapsformgeneral tests
 - npm audit fix
@@ -1163,7 +1201,7 @@
 - delete unused old file Mapsbar.tsx
 - adjust breadcrumb to plots requirements
 - implement unit tests for Plots main components
-- show a message at  create realtime datalayers
+- show a message at create realtime datalayers
 - unit tests implementation
 - update DataLayersForm
 - handle null payload in createNotification method
@@ -1224,9 +1262,11 @@
 - plots structure
 
 ## PR Merge
+
 - Update tests for P&V (Work In Progress)- Fix Plots Bugs in edit mode- merge ISSUE-OCT31 to main- fix(backend): Fix DataSource headers sent to data providers #19016- Updated qualityCheckSBOM.yml- Updated qualityCheckSBOM.yml- SeparateSBOM Pipeline- merge issue-oct30 to main- Add token refresh time based on the expiration date- Plots implementation- Merge VIZ03 to main- merge EXP01 to main- add LAY04 features- TOOLS_LIST_API variable added- Add scripts to execute performance tests- Add test for interactive item in map- PVDialog && fix some style issues- MUI theme general part && custom buttons && datagrid implementation- Solve use language selected on login form- fix(backend): clear old pv-int cookie for logout until all users are migrated- Enable multilingual user interface- TOOL1 - changes related to docker images and keycloak- delete pipeline create automatily- Creates new repositorys- new change- create repository- Add Id value- Separate QA and SBOM- Set up CI with Azure Pipelines- Update CHANGELOG.md with recent feature enhancements, refactoring, and fixes- generate SBOM
 
 ## refactor
+
 - rename variables to reduce sonarqube duplications
 - (backend) filter legend with visibility
 - (frontend) change forof to foreach
@@ -1254,6 +1294,7 @@
 - update styles and remove use of variables scss
 
 ## fix
+
 - plots breadcrumb navigation errors
 - fix plots, load correct data in edit mode
 - fix plots, load correct data in edit mode
@@ -1280,7 +1321,7 @@
 - fix sonarq issue Prefer `String#replaceAll()` over `String#replace()`
 - fix some SonarQ issues
 - prefer top-level await over an async IIFE
-- generate a safe  pseudorandom number
+- generate a safe pseudorandom number
 - Fix snyk issue on unit test
 - fix type of plot configuration to accept all types
 - fix Toolbar styles
@@ -1298,12 +1339,13 @@
 - show translated no options message at PVSelect
 
 ## file_changes
+
 - Renamed SBOM.yml to qualityCheckSBOM.yml- Added SBOM.yml- Deleted SBOM.yml
 
-
 # Changelog from D03.04.Sep to D03.04.Oct
- 
+
 ## feat
+
 - update for case-insensitive matching in buildQueryFilter
 - add handleValidateFields prop to MapsFormToolbar tests
 - update PVDataSelect to set background color for input field
@@ -1342,7 +1384,7 @@
 - add bounds to getDataLayerData response
 - show same buttons on map compare
 - hide Cancel and Save buttons on compare mode
-- add a Retry button to map view  errors
+- add a Retry button to map view errors
 - (backend) add image map reduce
 - combine error messages from maplibre
 - implement sidebar toggle functionality
@@ -1404,9 +1446,11 @@
 - Implement local keycloak
 
 ## PR Merge
+
 - generate SBOM- Fix Snyc- Fix tests that fail in CI- P&V-INT04 add test to integrate with tool2- Fix design issues- Update tests for DEMO- Add DEMO details- fix: (backend) fix error 500 on login- chore(ci/cd): add TOOLS_LIST_API to configMap.yml- DEMO October- fix(CI(CD): fix azure 502 error- Deleted Hola.txt- Disabled Trigger- P&V Demonstration- Disabled Main- Update tests for Maps- Test- Activate Push to main- Launch Txt2- Create File Test- Resolve V2- Resolved Task- Updated buildAndDeploy-INT.yml- Debug V3- Resolve incident- Debug V2- Debug 1- Renamed azure-pipelines.yml to azure-pipelines.yml.old- Set up CI with Azure Pipelines- Update tests execution and data preparation
 
 ## refactor
+
 - simplify MunicipalitiesForm by removing unused state and confirmation dialog
 - (frontend) change edit-delete icon
 - (frontend) municipalities not required
@@ -1429,6 +1473,7 @@
 - Improve styling and layout in various form components
 
 ## fix
+
 - fix desing implementation in MapComapre
 - fix design issues
 - fix design issues
@@ -1476,12 +1521,13 @@
 - Update realm-management roles and user configurations
 
 ## file_changes
-- Deleted Hola.txt- Renamed azure-pipelines.yml to azure-pipelines.yml.old
 
+- Deleted Hola.txt- Renamed azure-pipelines.yml to azure-pipelines.yml.old
 
 # Changelog from D03.04.Aug to D03.04.Sep
 
 ## feat
+
 - remove base layers from datalayers select at map layers
 - add base layers from dataLayers
 - add isReadOnly prop to MapsFormItem and MapsFormListItem components
@@ -1504,13 +1550,14 @@
 - add error handling callback to MapController and MapsFormItem
 - add hook for fetching new layers sources
 - add message for no additional data layers available on Maps
-- add new  sources fetching in map components
+- add new sources fetching in map components
 - check duplicated layers name on a map
 - add layers on maps
 - update maps
 - new component for data of maps
 
 ## fix
+
 - show errors on layer
 - update maxWidth for sidebar to be responsive
 - makefile
@@ -1539,17 +1586,19 @@
 - (frontend, backend): fix sonarq new major issues
 - some new sonar issues
 - (backend): handle transaction in updateDataLayer
-- update max length validation in  MapsFormMap #16548
+- update max length validation in MapsFormMap #16548
 - add max length validation messages #16548
 - add maxLength to description input in MapsFormMap #16548
 - (backend): update dataLayerData and model associations
 
 ## refactor
+
 - update map components
 - update map service and tests to include configuration attributes for DataLayers and Plots
 - update map service and mapper to include configuration attributes for layers and plots
 
 ## chore
+
 - move shared interfaces to commonGeoJsonUtils
 - update package-lock.json
 - remove public class fields for attributes on models
@@ -1568,6 +1617,7 @@
 - update map image capture
 
 ## test
+
 - fix frontend build errors
 - add more tests to maps
 - add some tests to maps
@@ -1579,6 +1629,7 @@
 - add unit tests for Maps and MapsForm components
 
 ## PR Merge
+
 - 1328: Add tests to MAP06
 - 1282: update tests
 - 1269: Update Maps tests
@@ -1590,8 +1641,9 @@
 - 1055: Review Lot5
 
 # Changelog from D03.04.Jul to D03.04.Aug
- 
+
 ## fix
+
 - fix a11y errors
 - don't show filter icon on forms
 - (frontend) store latest form data in a ref for mutation handling
@@ -1644,6 +1696,7 @@
 - update Swagger UI route prefix to '/api/docs'
 
 ## refactor
+
 - (backend) change type name to text in asset fields
 - (frontend) add default map on kanban
 - (frontend) change dato for map_image
@@ -1661,6 +1714,7 @@
 - (backend): add enum for roles
 
 ## feat
+
 - update data layer controller tests
 - merge main
 - add keyboard pan behavior tests for MapView component
@@ -1695,13 +1749,13 @@
 - find Plot by name unit test implementation
 - implement find plot by name API
 - implement List Plot and Get Plot API with unit tests
-- remove JWT_SECRET, COOKIE_SECRET and  SESSION_SECRET
+- remove JWT_SECRET, COOKIE_SECRET and SESSION_SECRET
 - (backend) add map tests
 - implement list plots endpoint
 - (backend) fix test datalayerscope model
 - Update API documentation for getTools endpoint
 - implement create plot endpoint
--  Tool0 integration
+- Tool0 integration
 - (backend) add crud map
 - increase timeout for Municipalities component tests
 - add package-lock.json
@@ -1734,12 +1788,13 @@
 - Started DataLayers in frontend
 
 ## PR Merge
+
 - Add Maps- Add tests for DAT04- Fx cookies acceptance- ErrorPage 403- Fix APIs security & error responses- Add tests for Data Layers- [P&V-DAT04] Configure source configuration & security configuration- Plot backend- Add tests P&V-MUN04 Add a data source to a municipality- Integration with EU LDT Integrated Environment- Add DataLayers- Update testing pipeline to run 1 machine for 1 browser- Update pipeline to fail after test fail- Add pipeline with Acceptance tests- Assets Configuration- Update tests for P&V-MUN03- Update framework and makefile- Change swagger URL
 
-
 # Changelog from D03.04.Jun to D03.04.Jul
- 
+
 ## fix
+
 - update mountPath for fe-config-volume to correct location
 - add task to apply Frontend ConfigMap for Tool1 deployment
 - add OAUTH2_BASE_URL, OAUTH2_CALLBACK_URL, and FRONTEND_URL for configuration consistency
@@ -1795,6 +1850,7 @@
 - update volume path in docker-compose and add to .gitignore #13146
 
 ## refactor
+
 - refactor updateDatalayerService to reduce cognitive complexity
 - streamline tokens replacement process and remove unused parameters
 - split migration
@@ -1803,6 +1859,7 @@
 - add CRUD_ACTION_TYPE in crudReducer
 
 ## feat
+
 - update installation instructions to use make for generating .env file
 - update updateMunicipality to clear dataSources when an empty array is provided
 - update MunicipalitiesForm with confirmation dialog for data source changes
@@ -1881,7 +1938,7 @@
 - int environment - deploy parametrization
 - add env configuration on .env.example file
 - clear unused script on package.json
-- add  ApiServiceContext
+- add ApiServiceContext
 - add i18n sync check and pre-commit hook
 - update package.json and remove duplicate docker-compose file
 - Add token replacement script and configuration values
@@ -1921,12 +1978,13 @@
 - add Docker support with Dockerfiles and docker-compose #13148
 
 ## PR Merge
+
 - feat(docs): update installation instructions to use make for generating .env...- Datalayer backend- P&V Deploy- Add Municipalities- fix: update import paths to include file js extensions for consistency- fix: add types in devdependencies- merge SEC03 into main- Add Municipalities tests and update documentation in Readme- fix: remove json files types from lint-staged configuration- Merge main into MUN02- Add Municipalities in frontend- Fix linter/eslint erros & tsconfig files- Add and update tests for Data Source- P&V Add DataSources- Dockerized Build & Azure Infra Updates- PVDataSelect (generic component with data access)- merge MUN02 to main- fix(locales): add delete success message to locale files- Fix the readme.md file- merger Filter-data into main- Add Data Source Automated tests- fix (CI): fix sonarqube issues- docs(global): :memo: add changelog
 
-
 # Changelog from D03.04.May to D03.04.Jun
- 
+
 ## fix
+
 - fix backend build
 - enhance error handling for response body in FetchApiService
 - :bug: fix sbom generation from all the project
@@ -1940,6 +1998,7 @@
 - update log message for uuid-ossp extension creation to English
 
 ## refactor
+
 - remove unused authentication service functions
 - change timestamps table municipality_datasource
 - change timestamps table municipality_datasource
@@ -1955,7 +2014,7 @@
 - replace getLoginUrl with redirectToLogin for improved login handling and avoid open redirect vulnerability
 - remove test for UnauthorizedError handling
 - remove unused UnauthorizedError import and related error handling
-- remove commented-out code and unused attributes  from CookiePolicy
+- remove commented-out code and unused attributes from CookiePolicy
 - refactor auth service test to pass coverage
 - refactor auth service test to pass coverage
 - modifying auth service test to pass sonar specifications
@@ -1966,8 +2025,9 @@
 - support multiple identity providers and streamline OAuth2 configuration
 
 ## feat
+
 - update Formbutton save style
-- add  breadcrumb for create/edit DataSources
+- add breadcrumb for create/edit DataSources
 - update page title
 - generic Snackbar alert
 - :bug: correct coverage report generation for backend and frontend in SonarQube
@@ -2021,12 +2081,13 @@
 - Rest api implementation for cookie policy
 
 ## PR Merge
-- Datasources: Create, List, ListAll and Delete- ci(backend): :bug: correct coverage report generation for backend and fronten...- Add contract test for Login- Create tests for Login and Logout- fix(global): :bug: fix sbom generation from all the project- Split migrations into individual files- Create, gets and delete municipalities- refactor(dialogs): use generic dialog PVDialog- Initialise Test Automation- Generate cookies automatically- Login- add pv front end dependencias- Add the failOnQualityGate to the Qualitycheck pipeline- Cookies Policy- feat: add uuid-ossp extension creation in database setup- CI(QA): lot5 repo sync pipeline- Fix snyk code report  errors- Modifying Frontend Structure- Add changelog
 
+- Datasources: Create, List, ListAll and Delete- ci(backend): :bug: correct coverage report generation for backend and fronten...- Add contract test for Login- Create tests for Login and Logout- fix(global): :bug: fix sbom generation from all the project- Split migrations into individual files- Create, gets and delete municipalities- refactor(dialogs): use generic dialog PVDialog- Initialise Test Automation- Generate cookies automatically- Login- add pv front end dependencias- Add the failOnQualityGate to the Qualitycheck pipeline- Cookies Policy- feat: add uuid-ossp extension creation in database setup- CI(QA): lot5 repo sync pipeline- Fix snyk code report errors- Modifying Frontend Structure- Add changelog
 
 # Changelog from D03.04.Apr to D03.04.May
- 
+
 ## feat
+
 - add migration for new database schema and update cookie models
 - SessionExpiredDialog test implementation
 - tests components implementation
@@ -2119,15 +2180,18 @@
 - add Playwright testing framework and initial tests
 
 ## PR Merge
+
 - Database creation- coverage- Manage active session- Logout- feat(backend): Logger implementation- Playwright and Locust configuration- Add coverage to Sonarqube- Change test folder name- Login with oauth2- Health check- Add changelog- ci(qa): fix pipeline installation problem- ci(qa): refactor pipelines
 
 ## refactor
+
 - improve database setup logging and clean up imports
 - remove unnecessary models in this branch and clean up configuration
 - simplify config function and improve schema descriptions #10453
 - create schemas and controllers and clear routes
 
 ## fix
+
 - update database existence messages to English
 - update import path for initializeModels in db configuration
 - sonar issue
@@ -2143,17 +2207,19 @@
 - update targetKey for associations to use user_id
 
 ## file_changes
+
 - added properties to sonar config
 
-
 # Changelog from Initial Commit to D03.04.Mar (2025-03-05)
- 
+
 ## refactor
+
 - :truck: Move styles from public to src
 - :art: Comply with the standard project structure
 - :art: Comply with the standard project structure
 
 ## ci
+
 - add SBOM generation
 - publish SBOM file #8628
 - publish SBOM file #8628
@@ -2177,6 +2243,7 @@
 - :construction_worker: Add build job to the CI pipeline
 
 ## build
+
 - :green_heart: Remove unused variable
 - Insert an unused variable to test the linter in the CI pipeline
 - :green_heart: Fix typo in tests script
@@ -2198,6 +2265,7 @@
 - :technologist: Configure frontend project #10438
 
 ## PR Merge
+
 - CI(build): add SBOM and SQ
 - CI(build): add SBOM generation
 - CI(build): publish SBOM file
@@ -2217,12 +2285,15 @@
 - Initializate project documentation
 
 ## test
+
 - :white_check_mark: Add Jest for unit tests
 
 ## file_changes
+
 - Added README.md, .gitignore (Node) files
 
 ## feat
+
 - :art: Fix prettier format
 - :art: Clean up comments and formatting in migration and plugin files
 - :package: Delete lint fix command, modify lint command to fix by default
@@ -2267,25 +2338,3 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -1,13 +1,14 @@
-| NAME                      | EMAIL                         |
-|---------------------------|-------------------------------|
-| Adriel García Díaz        | adriel.garcia@nunsys.com      |
-| Alonso Gragera Aguaza     | alonso.gragera@nunsys.com     |
-| Diego Urseira Alvarez     | a2508@inycom.es               |
-| Elena Mengual Mesa        | elena.menugal@nunsys.com      |
-| Fernando Navarro Paez     | fernando.navarro@nunsys.com   |
-| Jennifer Denise Cherini   | jennifer.denise@nunsys.com    |
-| Laura Podkoritnik         | laura.podkoritnik@nunsys.com  |
-| Luís Avilés Carrión       | luis.aviles@nunsys.com        |
-| Ruben Ascaso Laliena      | ruben.ascaso@inycom.es        |
-| Sara Granados Rojas       | sara.granados@nunsys.com      |
-| Victor Ruiperez Oya       | victor.ruiperez@nunsys.com    |
+| NAME                    | EMAIL                        | ACTIVE  |
+| ----------------------- | ---------------------------- | ------- |
+| Adriel García Díaz      | adriel.garcia@nunsys.com     | &check; |
+| Alonso Gragera Aguaza   |                              | &cross; |
+| Diego Urseira Alvarez   |                              | &cross; |
+| Elena Mengual Mesa      |                              | &cross; |
+| Fernando Navarro Paez   | fernando.navarro@nunsys.com  | &check; |
+| Jennifer Denise Cherini | jennifer.denise@nunsys.com   | &check; |
+| Laura Podkoritnik       | laura.podkoritnik@nunsys.com | &check; |
+| Luís Avilés Carrión     | luis.aviles@nunsys.com       | &check; |
+| Ruben Ascaso Laliena    |                              | &cross; |
+| Sara Granados Rojas     | sara.granados@nunsys.com     | &check; |
+| Victor Ruiperez Oya     |                              | &cross; |
+| Piotr Gajownik          |                              | &cross; |

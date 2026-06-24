@@ -9,8 +9,8 @@ metadata:
     app.kubernetes.io/name: ingress-nginx
     app.kubernetes.io/part-of: ingress-nginx
 data:
-  client-header-buffer-size: "16k"
-  large-client-header-buffers: "4 16k"
+  client-header-buffer-size: "64k"
+  large-client-header-buffers: "4 64k"
   proxy-buffer-size: "16k"
  
   http-snippet: |

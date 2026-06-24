@@ -128,6 +128,7 @@ app:
   apiBaseUrl: "$(escape_yaml_value "${TOOL1_API_BASE_URL:-}")"
   environmentName: local
   frontendPort: ${FRONTEND_PORT:-8080}
+  privateMasterKey: "$(escape_yaml_value "${PRIVATE_MASTER_KEY:-}")"
 
 logging:
   alloyExternalIp: "$(escape_yaml_value "${TOOL0_ALLOY_PIP:-}")"

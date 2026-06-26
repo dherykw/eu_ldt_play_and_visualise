@@ -100,7 +100,7 @@ do_up() {
     if [ "${USE_LOCAL_IMAGES:-false}" = "true" ]; then
         echo "  Images    : local"
     else
-        echo "  Images    : ACR (${REGISTRY:-?})"
+        echo "  Images    : Registry (${REGISTRY:-?})"
     fi
 
     echo ""
@@ -172,7 +172,7 @@ show_menu() {
     if [ "${USE_LOCAL_IMAGES:-false}" = "true" ]; then
         echo "  Images    : local"
     else
-        echo "  Images    : ACR (${REGISTRY:-?})"
+        echo "  Images    : Registry (${REGISTRY:-?})"
     fi
 
     echo ""

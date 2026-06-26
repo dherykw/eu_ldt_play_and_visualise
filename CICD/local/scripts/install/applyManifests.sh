@@ -81,7 +81,7 @@ echo "  Namespace  : $NAMESPACE"
 if [ "$USE_LOCAL" = "true" ]; then
     echo "  Images     : local"
 else
-    echo "  Images     : ACR (${REGISTRY:-?})"
+    echo "  Images     : Registry (${REGISTRY:-?})"
 fi
 
 echo "  PullPolicy : $PULL_POLICY"
@@ -143,10 +143,10 @@ images:
     image: "$(escape_yaml_value "${FRONTEND_IMAGE:-}")"
     tag: "$(escape_yaml_value "${CONTAINER_IMAGE_TOOL_FE_TAG}")"
 
-acr:
-  registry: "$(escape_yaml_value "${REGISTRY:-}")"
-  username: "$(escape_yaml_value "${ACR_USERNAME:-}")"
-  password: "$(escape_yaml_value "${ACR_PASSWORD:-}")"
+registry:
+  host: "$(escape_yaml_value "${REGISTRY:-}")"
+  username: "$(escape_yaml_value "${REGISTRY_USERNAME:-}")"
+  password: "$(escape_yaml_value "${REGISTRY_PASSWORD:-}")"
   repoBackend: "$(escape_yaml_value "${REPO_BACKEND:-}")"
   repoFrontend: "$(escape_yaml_value "${REPO_FRONTEND:-}")"
 EOF

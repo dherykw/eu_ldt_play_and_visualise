@@ -11,7 +11,7 @@
 #              the local Minikube cluster.
 #
 #   USE_LOCAL_IMAGES=true   → load images from the local Docker daemon
-#   USE_LOCAL_IMAGES=false  → login to ACR, docker pull, then load into Minikube
+#   USE_LOCAL_IMAGES=false  → (optionally) login to the registry, docker pull, then load into Minikube
 #
 # Reads configuration from CICD/local/.env
 # ==============================================================================
@@ -59,10 +59,10 @@ echo ""
 USE_LOCAL_IMAGES="${USE_LOCAL_IMAGES:-false}"
 CONTAINER_IMAGE_TOOL_BE_TAG="${CONTAINER_IMAGE_TOOL_BE_TAG:-be-47054}"
 CONTAINER_IMAGE_TOOL_FE_TAG="${CONTAINER_IMAGE_TOOL_FE_TAG:-fe-47054}"
-REGISTRY="${REGISTRY:-euldtshared.azurecr.io}"
-REPO_BACKEND="${REPO_BACKEND:-eu-ldt-pv-int}"
-REPO_FRONTEND="${REPO_FRONTEND:-eu-ldt-pv-int}"
-ACR_USERNAME="${ACR_USERNAME:-euldtshared}"
+REGISTRY="${REGISTRY:-code.europa.eu:4567}"
+REPO_BACKEND="${REPO_BACKEND:-ldt-toolbox/eu_ldt_play_and_visualise}"
+REPO_FRONTEND="${REPO_FRONTEND:-ldt-toolbox/eu_ldt_play_and_visualise}"
+REGISTRY_USERNAME="${REGISTRY_USERNAME:-}"
 
 # Load a Docker image into the Minikube cluster.
 # Minikube runs its own Docker daemon, so images from the host must be loaded explicitly.
@@ -105,11 +105,12 @@ if [ "$USE_LOCAL_IMAGES" = "true" ]; then
     load_image_into_minikube "$FRONTEND_IMAGE"
 
 # ==============================================================================
-# ACR mode: pull images from Azure Container Registry
+# Registry mode: pull images from the configured container registry
+# (login is optional — skipped if the repository is public)
 # ==============================================================================
 
 else
-    echo "  Mode: ACR"
+    echo "  Mode: Registry"
     echo ""
 
     if [ -z "${REPO_BACKEND:-}" ]; then
@@ -117,12 +118,6 @@ else
     fi
     if [ -z "${REPO_FRONTEND:-}" ]; then
         err "REPO_FRONTEND must be set in .env"
-    fi
-    if [ -z "${ACR_USERNAME:-}" ]; then
-        err "ACR_USERNAME must be set in .env"
-    fi
-    if [ -z "${ACR_PASSWORD:-}" ]; then
-        err "ACR_PASSWORD must be set in .env"
     fi
 
     BE_IMAGE="${REGISTRY}/${REPO_BACKEND}:${CONTAINER_IMAGE_TOOL_BE_TAG}"
@@ -133,10 +128,14 @@ else
     echo "  Frontend: $FE_IMAGE"
     echo ""
 
-    echo "  Logging in to $REGISTRY..."
-    echo "$ACR_PASSWORD" | docker login "$REGISTRY" \
-        --username "$ACR_USERNAME" --password-stdin
-    ok "Logged in to registry"
+    if [ -n "${REGISTRY_USERNAME:-}" ] && [ -n "${REGISTRY_PASSWORD:-}" ]; then
+        echo "  Logging in to $REGISTRY..."
+        echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" \
+            --username "$REGISTRY_USERNAME" --password-stdin
+        ok "Logged in to registry"
+    else
+        warn "No registry credentials set — attempting anonymous pull"
+    fi
     echo ""
 
     echo "  Pulling $BE_IMAGE..."

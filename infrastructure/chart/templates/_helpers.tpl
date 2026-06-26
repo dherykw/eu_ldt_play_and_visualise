@@ -2,7 +2,7 @@
 {{- if .Values.images.useLocal -}}
 {{ .Values.images.backend.image }}
 {{- else -}}
-{{ .Values.acr.registry }}/{{ .Values.acr.repoBackend }}:{{ .Values.images.backend.tag }}
+{{ .Values.registry.host }}/{{ .Values.registry.repoBackend }}:{{ .Values.images.backend.tag }}
 {{- end -}}
 {{- end }}
 
@@ -10,6 +10,6 @@
 {{- if .Values.images.useLocal -}}
 {{ .Values.images.frontend.image }}
 {{- else -}}
-{{ .Values.acr.registry }}/{{ .Values.acr.repoFrontend }}:{{ .Values.images.frontend.tag }}
+{{ .Values.registry.host }}/{{ .Values.registry.repoFrontend }}:{{ .Values.images.frontend.tag }}
 {{- end -}}
 {{- end }}

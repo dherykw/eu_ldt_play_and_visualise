@@ -41,9 +41,9 @@ images:
 logging:
   alloyExternalIp: ""
 
-acr:
-  registry: euldtshared.azurecr.io
+registry:
+  host: code.europa.eu:4567
   username: ""
   password: ""
-  repoBackend: eu-ldt-pv-int
-  repoFrontend: eu-ldt-pv-int
+  repoBackend: ldt-toolbox/eu_ldt_play_and_visualise
+  repoFrontend: ldt-toolbox/eu_ldt_play_and_visualise

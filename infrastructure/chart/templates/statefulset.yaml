@@ -19,7 +19,7 @@ spec:
       hostname: tool1
       {{- if not .Values.images.useLocal }}
       imagePullSecrets:
-        - name: acr-secret
+        - name: registry-secret
       {{- end }}
       initContainers:
         - name: init-pgdata

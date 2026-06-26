@@ -1,6 +1,0 @@
-# Namespace definitions for tool1
-namespaces:
-  - name: playvisualise
-    labels:
-      app: tool1
-      managed-by: eu-ldt-toolbox

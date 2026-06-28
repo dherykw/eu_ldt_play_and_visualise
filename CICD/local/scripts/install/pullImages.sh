@@ -57,8 +57,6 @@ echo -e "==============================================${NC}"
 echo ""
 
 USE_LOCAL_IMAGES="${USE_LOCAL_IMAGES:-false}"
-CONTAINER_IMAGE_TOOL_BE_TAG="${CONTAINER_IMAGE_TOOL_BE_TAG:-be-53216}"
-CONTAINER_IMAGE_TOOL_FE_TAG="${CONTAINER_IMAGE_TOOL_FE_TAG:-fe-53216}"
 REGISTRY="${REGISTRY:-code.europa.eu:4567}"
 REPO_BACKEND="${REPO_BACKEND:-ldt-toolbox/eu_ldt_play_and_visualise}"
 REPO_FRONTEND="${REPO_FRONTEND:-ldt-toolbox/eu_ldt_play_and_visualise}"
@@ -118,6 +116,12 @@ else
     fi
     if [ -z "${REPO_FRONTEND:-}" ]; then
         err "REPO_FRONTEND must be set in .env"
+    fi
+    if [ -z "${CONTAINER_IMAGE_TOOL_BE_TAG:-}" ]; then
+        err "CONTAINER_IMAGE_TOOL_BE_TAG must be set in .env"
+    fi
+    if [ -z "${CONTAINER_IMAGE_TOOL_FE_TAG:-}" ]; then
+        err "CONTAINER_IMAGE_TOOL_FE_TAG must be set in .env"
     fi
 
     BE_IMAGE="${REGISTRY}/${REPO_BACKEND}:${CONTAINER_IMAGE_TOOL_BE_TAG}"

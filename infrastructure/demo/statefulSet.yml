@@ -14,14 +14,6 @@ spec:
       labels:
         app: tool1 # has to match .spec.selector.matchLabels
     spec:
-#      updateStrategy:
-#        type: RollingUpdate
-#        rollingUpdate:
-#          # The default value is 25%.
-#          # maxUnavailable is an optional field that specifies the maximum number of Pods that can be unavailable during the update process.
-#          maxUnavailable: 0 # The value can be an absolute number (for example, 5) or a percentage of desired Pods (for example, 10%). 
-#          # maxSurge is an optional field that specifies the maximum number of Pods that can be created over the desired number of Pods.
-#          maxSurge: 1 # The value can be an absolute number (for example, 5) or a percentage of desired Pods (for example, 10%). 
       terminationGracePeriodSeconds: 10
       hostname: tool1
       imagePullSecrets:

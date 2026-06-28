@@ -66,8 +66,12 @@ command -v helm &>/dev/null || err "helm is not installed — https://helm.sh/do
 USE_LOCAL="${USE_LOCAL_IMAGES:-false}"
 USE_LOCAL="${USE_LOCAL//\'/}"   # strip any surrounding quotes that may come from .env
 
-CONTAINER_IMAGE_TOOL_BE_TAG="${CONTAINER_IMAGE_TOOL_BE_TAG:-latest}"
-CONTAINER_IMAGE_TOOL_FE_TAG="${CONTAINER_IMAGE_TOOL_FE_TAG:-latest}"
+if [ "$USE_LOCAL" != "true" ]; then
+    [ -n "${CONTAINER_IMAGE_TOOL_BE_TAG:-}" ] || err "CONTAINER_IMAGE_TOOL_BE_TAG must be set in .env"
+    [ -n "${CONTAINER_IMAGE_TOOL_FE_TAG:-}" ] || err "CONTAINER_IMAGE_TOOL_FE_TAG must be set in .env"
+fi
+CONTAINER_IMAGE_TOOL_BE_TAG="${CONTAINER_IMAGE_TOOL_BE_TAG:-}"
+CONTAINER_IMAGE_TOOL_FE_TAG="${CONTAINER_IMAGE_TOOL_FE_TAG:-}"
 NAMESPACE="${NAMESPACE:-playvisualise}"
 
 if [ "$USE_LOCAL" = "true" ]; then

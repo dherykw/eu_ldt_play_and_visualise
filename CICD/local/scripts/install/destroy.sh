@@ -49,7 +49,7 @@ warn() {
 
 echo ""
 echo -e "${BLUE}=============================================="
-echo -e "  DESTROY - TOOL 1 LOCAL ENVIRONMENT"
+echo -e "  DESTROY - EU LDT PLAY AND VISUALISE LOCAL ENVIRONMENT"
 echo -e "==============================================${NC}"
 echo ""
 echo -e "${YELLOW}  This will permanently delete:${NC}"

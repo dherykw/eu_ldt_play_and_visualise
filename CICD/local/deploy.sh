@@ -93,7 +93,7 @@ print_header() {
 # ==============================================================================
 
 do_up() {
-    print_header "TOOL 1 - FULL DEPLOYMENT"
+    print_header "EU LDT PLAY AND VISUALISE - FULL DEPLOYMENT"
 
     echo "  Namespace : ${NAMESPACE:-playvisualise}"
 
@@ -114,12 +114,12 @@ do_up() {
 }
 
 do_down() {
-    print_header "TOOL 1 - DESTROY"
+    print_header "EU LDT PLAY AND VISUALISE - DESTROY"
     run_step "04-destroy.sh"
 }
 
 do_status() {
-    print_header "TOOL 1 - STATUS"
+    print_header "EU LDT PLAY AND VISUALISE - STATUS"
 
     NS="${NAMESPACE:-playvisualise}"
     HOSTNAME="${TOOL1_HOSTNAME:-tool1.server.example}"
@@ -165,7 +165,7 @@ do_status() {
 }
 
 show_menu() {
-    print_header "TOOL 1 - LOCAL ENVIRONMENT"
+    print_header "EU LDT PLAY AND VISUALISE - LOCAL ENVIRONMENT"
 
     echo "  Namespace : ${NAMESPACE:-playvisualise}"
 

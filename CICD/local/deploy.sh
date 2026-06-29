@@ -8,7 +8,7 @@
 # - Pablo García
 
 # ==============================================================================
-# Tool 1 (EU LDT Play and Visualise) - Local Deployment Script (Minikube)
+# EU LDT Play and Visualise - Local Deployment Script (Minikube)
 # ==============================================================================
 # Usage:
 #   ./deploy.sh            Interactive menu

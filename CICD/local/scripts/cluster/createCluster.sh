@@ -8,7 +8,7 @@
 
 # ==============================================================================
 # Script: 01-init-minikube.sh
-# Description: Initialize a local Minikube cluster for Tool 1 deployment.
+# Description: Initialize a local Minikube cluster for EU LDT Play and Visualise deployment.
 #              Reads configuration from CICD/local/.env
 # ==============================================================================
 

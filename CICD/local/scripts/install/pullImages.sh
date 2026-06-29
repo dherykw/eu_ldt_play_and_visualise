@@ -58,8 +58,7 @@ echo ""
 
 USE_LOCAL_IMAGES="${USE_LOCAL_IMAGES:-false}"
 REGISTRY="${REGISTRY:-code.europa.eu:4567}"
-REPO_BACKEND="${REPO_BACKEND:-ldt-toolbox/eu_ldt_play_and_visualise}"
-REPO_FRONTEND="${REPO_FRONTEND:-ldt-toolbox/eu_ldt_play_and_visualise}"
+REPO="${REPO:-ldt-toolbox/eu_ldt_play_and_visualise}"
 REGISTRY_USERNAME="${REGISTRY_USERNAME:-}"
 
 # Load a Docker image into the Minikube cluster.
@@ -111,21 +110,24 @@ else
     echo "  Mode: Registry"
     echo ""
 
-    if [ -z "${REPO_BACKEND:-}" ]; then
-        err "REPO_BACKEND must be set in .env"
+    if [ -z "${REPO:-}" ]; then
+        err "REPO must be set in .env"
     fi
-    if [ -z "${REPO_FRONTEND:-}" ]; then
-        err "REPO_FRONTEND must be set in .env"
+    if [ -z "${PV_BE_IMG_NAME:-}" ]; then
+        err "PV_BE_IMG_NAME must be set in .env"
     fi
-    if [ -z "${CONTAINER_IMAGE_TOOL_BE_TAG:-}" ]; then
-        err "CONTAINER_IMAGE_TOOL_BE_TAG must be set in .env"
+    if [ -z "${PV_BE_IMG_TAG:-}" ]; then
+        err "PV_BE_IMG_TAG must be set in .env"
     fi
-    if [ -z "${CONTAINER_IMAGE_TOOL_FE_TAG:-}" ]; then
-        err "CONTAINER_IMAGE_TOOL_FE_TAG must be set in .env"
+    if [ -z "${PV_FE_IMG_NAME:-}" ]; then
+        err "PV_FE_IMG_NAME must be set in .env"
+    fi
+    if [ -z "${PV_FE_IMG_TAG:-}" ]; then
+        err "PV_FE_IMG_TAG must be set in .env"
     fi
 
-    BE_IMAGE="${REGISTRY}/${REPO_BACKEND}:${CONTAINER_IMAGE_TOOL_BE_TAG}"
-    FE_IMAGE="${REGISTRY}/${REPO_FRONTEND}:${CONTAINER_IMAGE_TOOL_FE_TAG}"
+    BE_IMAGE="${REGISTRY}/${REPO}/${PV_BE_IMG_NAME}:${PV_BE_IMG_TAG}"
+    FE_IMAGE="${REGISTRY}/${REPO}/${PV_FE_IMG_NAME}:${PV_FE_IMG_TAG}"
 
     echo "  Registry: $REGISTRY"
     echo "  Backend:  $BE_IMAGE"

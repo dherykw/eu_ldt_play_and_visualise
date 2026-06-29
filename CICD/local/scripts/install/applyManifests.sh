@@ -67,11 +67,15 @@ USE_LOCAL="${USE_LOCAL_IMAGES:-false}"
 USE_LOCAL="${USE_LOCAL//\'/}"   # strip any surrounding quotes that may come from .env
 
 if [ "$USE_LOCAL" != "true" ]; then
-    [ -n "${CONTAINER_IMAGE_TOOL_BE_TAG:-}" ] || err "CONTAINER_IMAGE_TOOL_BE_TAG must be set in .env"
-    [ -n "${CONTAINER_IMAGE_TOOL_FE_TAG:-}" ] || err "CONTAINER_IMAGE_TOOL_FE_TAG must be set in .env"
+    [ -n "${PV_BE_IMG_NAME:-}" ] || err "PV_BE_IMG_NAME must be set in .env"
+    [ -n "${PV_BE_IMG_TAG:-}" ] || err "PV_BE_IMG_TAG must be set in .env"
+    [ -n "${PV_FE_IMG_NAME:-}" ] || err "PV_FE_IMG_NAME must be set in .env"
+    [ -n "${PV_FE_IMG_TAG:-}" ] || err "PV_FE_IMG_TAG must be set in .env"
 fi
-CONTAINER_IMAGE_TOOL_BE_TAG="${CONTAINER_IMAGE_TOOL_BE_TAG:-}"
-CONTAINER_IMAGE_TOOL_FE_TAG="${CONTAINER_IMAGE_TOOL_FE_TAG:-}"
+PV_BE_IMG_NAME="${PV_BE_IMG_NAME:-}"
+PV_BE_IMG_TAG="${PV_BE_IMG_TAG:-}"
+PV_FE_IMG_NAME="${PV_FE_IMG_NAME:-}"
+PV_FE_IMG_TAG="${PV_FE_IMG_TAG:-}"
 NAMESPACE="${NAMESPACE:-playvisualise}"
 
 if [ "$USE_LOCAL" = "true" ]; then
@@ -142,17 +146,18 @@ images:
   pullPolicy: "${PULL_POLICY}"
   backend:
     image: "$(escape_yaml_value "${BACKEND_IMAGE:-}")"
-    tag: "$(escape_yaml_value "${CONTAINER_IMAGE_TOOL_BE_TAG}")"
+    name: "$(escape_yaml_value "${PV_BE_IMG_NAME}")"
+    tag: "$(escape_yaml_value "${PV_BE_IMG_TAG}")"
   frontend:
     image: "$(escape_yaml_value "${FRONTEND_IMAGE:-}")"
-    tag: "$(escape_yaml_value "${CONTAINER_IMAGE_TOOL_FE_TAG}")"
+    name: "$(escape_yaml_value "${PV_FE_IMG_NAME}")"
+    tag: "$(escape_yaml_value "${PV_FE_IMG_TAG}")"
 
 registry:
   host: "$(escape_yaml_value "${REGISTRY:-}")"
   username: "$(escape_yaml_value "${REGISTRY_USERNAME:-}")"
   password: "$(escape_yaml_value "${REGISTRY_PASSWORD:-}")"
-  repoBackend: "$(escape_yaml_value "${REPO_BACKEND:-}")"
-  repoFrontend: "$(escape_yaml_value "${REPO_FRONTEND:-}")"
+  repo: "$(escape_yaml_value "${REPO:-}")"
 EOF
 
 ok "values-local.yaml generated"

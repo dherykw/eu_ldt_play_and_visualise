@@ -1,142 +1,5 @@
 # Changelog from Alpha-PV-1.0.0 to PV-1.0.0
 
-## refactor
-
-- update savedBatchExecutionId to savedBatchExecutionIds across map component and slider state between map and mapCompare
-- update marketplace categories endpoint
-- add RestrictedScope component
-- rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
-- rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
-- simplify error messages for data layer retrieval and update related tests
-- remove unused errorUtils mocks from various controller tests
-- remove some duplicarions
-- refactor error handling and improve error messages across controllers and service and update related tests
-- refactor useCrudPages
-- reports clean up in frontend
-- enhance error handling by adding missing field error message and updating existing messages
-- replace manual error handling with centralized error management in dataLayer and datasource controllers
-- refactor handle errors in municipalities controller
-- centralize error handling in map controller and service
-- uipdate useCrudPage
-- remove duplicated code from Maps component
-- remove duplicated code from some Pages components
-- move plots generators to shared
-- move mapLayerConfigToLayerProps to shared
-- use getFeatureColor from shared library
-- add a shared library
-- remove default values for frequency type and histogram style in HistogramForm
-
-## feat
-
-- add final sbom in code
-- add more tests cases for batch execution handling in MapsForm
-- add batch handling tests
-- save plot batchExecutionId and update related components
-- batch plot implementation
-- add hasBatch configuration to plot schemas and update related components
-- add ucs batch acceptance tests
-- add publish to marketplace acceptance tests
-- add publish to marketplace acceptance tests
-- public maps can be embedded
-- enhance MapLayersDropdown tests with batch data handling and auto-restore behavior
-- update mapRender to use batchExecutionId fron onlyLayers
-- update useMapData unit tests
-- add batchId to sources and layers
-- add batchId to mapRender
-- add batchId to mapsLayers
-- update visibility icons in MapLayersDropdown
-- batch implementation in mapCompare
-- save batch selection
-- update unknownId api tests
-- add publish to marketplace button on report instances
-- publish report instances to marketplace
-- add more batch functionality and update slider styles
-- minor changes
-- publish plot on marketplace
-- implement batch UI
-- enhance map componentes with batch execution context
-- add publish button on map plots
-- update sseResourceManager to use batchId
-- add optional bid to updateLayer
-- implement PVBatch and PVBatchGeneral components with slider functionality and tests
-- add publish to marketplace button on maps
-- add publish map to marketplace
-- implement batch data handling in map components and related interfaces
-- add marketplace setup
-- add updateLayer api test
-- add ucs batch data to updateLayer response
-- update auth controller tests
-- Create Automatic Deploy FluentBit
-- save traces on api tests fails
-- add data-testid to MapCompare
-- update useAuth unit tests
-- updated chips in restrictedScope form and permissions
-- refactor restricted maps tests
-- add restricted fields to reports
-- auto-login when exists cookie
-- npm audit fix
-- add read and write permissions field on restricted maps
-- update Content Security Policy to use dynamic frame ancestors
-- restricted lists on maps and reports
-- add restricted fields to maps and reports
-- update hasAccessToRecord
-- refactor duplicated code at report controller
-- add permissions entry to getUser
-- add UserLanguageMenu component and integrate language selection in Toolbar
-- update schemas responses
-- enhance user experience by updating empty state handling for anonymous users across components
-- update mapSummary and related components to handle user login
-- enhance report access control wit anonymous user
-- allow non users access to public reports
-- add allowReports prop to manage report action visibility across components
-- allow non users to export plots in public maps
-- add user authentication handling to map components and forms
-- allow non users to export data from public maps
-- enhance authentication flow with session evidence and redirect handling
-- fetch optional in useMunicipalityBoundaries
-- allow non users access to plots on a public map
-- enhance read-only functionality and update style_url references in Maps component
-- remove 401 response from public schemas
-- allow non users to download file instance of public reports
-- allow non uers to list instances of public reports
-- add actions.readOnly to list in reports
-- allow non users to list public reports
-- add style_url_name in map responses
-- allow to export public maps as image
-- update MapsFilter and MapsList components to conditionally render filters based on user session and simplify data handling in tests
-- add actions to map responses
-- enhance useCrudPage with user role checks for create permissions
-- integrate CookiePreferencesButton with user session handling
-- allow public map view and handle login/logout
-- updatescopes in updateLayer
-- add hasAccessToRecord to map controller
-- update list response in map controller
-- remove auth check in map routes
-- use global react-i18next mock in frontend
-- update deps and ts config in frontend
-- Update TypeScript setup to 6/7
-- add UnsavedChangesGuard component and integrate it into forms
-- change the order of frequency and layer/plots in reports form
-- change hierarchy of +Add buttons in mapForm
-- remove data_id column from assets table
-- task-24279 allow open map on list view
-- remove unused deps
-- use azure mirror for backend docker image while ubuntu is down
-- update ExportPlot component
-- add uuid package to dependencies
-- update pages/Maps component
-- implement handleController error for centralized error management and avoid duplications
-- refactor useCrudPage in frontend
-- update typescript to 6
-- update mapsform unit tests
-- add MapsForm dialogs unit tests
-- add MapsForm/hooks unit tests
-- extract components and hooks from MapsForm
-- enhance HistogramForm tests with interval, minValue, and maxValue validations
-- add interval validation for histogram configuration
-- enhance date handling for epoch millisecond timestamps in time series processing
-- add PVNumberField component
-
 ## fix
 
 - fix ts error
@@ -302,9 +165,148 @@
 - update package-lock.json
 - fix sonarq issues
 
+## feat
+
+- update CONTRIBUTORS.md to include activity status
+- add changelog
+- add final sbom in code
+- add more tests cases for batch execution handling in MapsForm
+- add batch handling tests
+- save plot batchExecutionId and update related components
+- batch plot implementation
+- add hasBatch configuration to plot schemas and update related components
+- add ucs batch acceptance tests
+- add publish to marketplace acceptance tests
+- add publish to marketplace acceptance tests
+- public maps can be embedded
+- enhance MapLayersDropdown tests with batch data handling and auto-restore behavior
+- update mapRender to use batchExecutionId fron onlyLayers
+- update useMapData unit tests
+- add batchId to sources and layers
+- add batchId to mapRender
+- add batchId to mapsLayers
+- update visibility icons in MapLayersDropdown
+- batch implementation in mapCompare
+- save batch selection
+- update unknownId api tests
+- add publish to marketplace button on report instances
+- publish report instances to marketplace
+- add more batch functionality and update slider styles
+- minor changes
+- publish plot on marketplace
+- implement batch UI
+- enhance map componentes with batch execution context
+- add publish button on map plots
+- update sseResourceManager to use batchId
+- add optional bid to updateLayer
+- implement PVBatch and PVBatchGeneral components with slider functionality and tests
+- add publish to marketplace button on maps
+- add publish map to marketplace
+- implement batch data handling in map components and related interfaces
+- add marketplace setup
+- add updateLayer api test
+- add ucs batch data to updateLayer response
+- update auth controller tests
+- Create Automatic Deploy FluentBit
+- save traces on api tests fails
+- add data-testid to MapCompare
+- update useAuth unit tests
+- updated chips in restrictedScope form and permissions
+- refactor restricted maps tests
+- add restricted fields to reports
+- auto-login when exists cookie
+- npm audit fix
+- add read and write permissions field on restricted maps
+- update Content Security Policy to use dynamic frame ancestors
+- restricted lists on maps and reports
+- add restricted fields to maps and reports
+- update hasAccessToRecord
+- refactor duplicated code at report controller
+- add permissions entry to getUser
+- add UserLanguageMenu component and integrate language selection in Toolbar
+- update schemas responses
+- enhance user experience by updating empty state handling for anonymous users across components
+- update mapSummary and related components to handle user login
+- enhance report access control wit anonymous user
+- allow non users access to public reports
+- add allowReports prop to manage report action visibility across components
+- allow non users to export plots in public maps
+- add user authentication handling to map components and forms
+- allow non users to export data from public maps
+- enhance authentication flow with session evidence and redirect handling
+- fetch optional in useMunicipalityBoundaries
+- allow non users access to plots on a public map
+- enhance read-only functionality and update style_url references in Maps component
+- remove 401 response from public schemas
+- allow non users to download file instance of public reports
+- allow non uers to list instances of public reports
+- add actions.readOnly to list in reports
+- allow non users to list public reports
+- add style_url_name in map responses
+- allow to export public maps as image
+- update MapsFilter and MapsList components to conditionally render filters based on user session and simplify data handling in tests
+- add actions to map responses
+- enhance useCrudPage with user role checks for create permissions
+- integrate CookiePreferencesButton with user session handling
+- allow public map view and handle login/logout
+- updatescopes in updateLayer
+- add hasAccessToRecord to map controller
+- update list response in map controller
+- remove auth check in map routes
+- use global react-i18next mock in frontend
+- update deps and ts config in frontend
+- Update TypeScript setup to 6/7
+- add UnsavedChangesGuard component and integrate it into forms
+- change the order of frequency and layer/plots in reports form
+- change hierarchy of +Add buttons in mapForm
+- remove data_id column from assets table
+- task-24279 allow open map on list view
+- remove unused deps
+- use azure mirror for backend docker image while ubuntu is down
+- update ExportPlot component
+- add uuid package to dependencies
+- update pages/Maps component
+- implement handleController error for centralized error management and avoid duplications
+- refactor useCrudPage in frontend
+- update typescript to 6
+- update mapsform unit tests
+- add MapsForm dialogs unit tests
+- add MapsForm/hooks unit tests
+- extract components and hooks from MapsForm
+- enhance HistogramForm tests with interval, minValue, and maxValue validations
+- add interval validation for histogram configuration
+- enhance date handling for epoch millisecond timestamps in time series processing
+- add PVNumberField component
+
 ## PR Merge
 
-- feat: plots batch implementation- fix: improve error handling for category display- Add ucs batch acceptance tests- fix: maintain slider state between map/mapCompare and update loading state- Check public maps can be embedded and publish to marketplace- chore(): Add changelog- fix lock file for playwright- Revert 'Fix UI tests'- chore(): Add changelog- Fix UI tests- fix: batch loading error and allow multiple request- chore(): Add changelog- fix: batch details in compare mode- Use batchId on map export and publish- Generate map images with batch data- feat: batch implementation in mapCompare- Publish Plots and Report instances on Marketplace- feat: Batch implementation v1- Publish a map on marketplace- Chore: Automatic Deploy FluentBit- fix: role chips on reports form- Update refresh token behavior- Update Add maps to visual testing examples in acceptance tests- Fix some acceptance tests- fix: error routes- fix: map summary and fonts- Fix backend logout steps- Fix variable not found: PRIVATE_MASTER_KEY- Update Restricted Scope in maps and reports- fix: MapSummary base layers and scrollbar in tables- Fix embeded map layout- Update Content Security Policy to use dynamic frame ancestors- First iteration to allow to include public maps inside iframes- Add current branch to TruffleHog check- fix: last api responses- fix(backend): fix more api responses- fix(backend): api examples- Update frontend dependencies and setup- Update TypeScript setup to 6/7 in backend- Save external oauth2 client secret encrypted- feat: Prevent accidental data loss when leaving edit/create forms- Fix client secret on datasources- fix(backend): Fix histogram values- Fix some UI issues- Remove data_id column from assets table- Fix assets- Fix swagger versions- refactor: unify error handling in controllers- Remove duplicated code in frontend- Remove duplicated code from Pages components- fix: plot configuration on edit mode and add default preview- Move some duplicated code to shared- Add a shared library- Fix numeric category color- Fix acceptance tests- Refactor MapsForm- Fix nested JSON data for plots- fix(schema): update histogram configuration patterns to allow empty values- fix: auth when JWT is too big to set in cookies- fix: form validations and plot schema- interval validation for histogram configuration- Update error message when map export fails- Add a11y check to delete dialog with dependencies- Add validation to auth/callback code parameter- Fix some issues
+- merge to main- docs: update CONTRIBUTORS.md to include activity status- Add changelog- feat: plots batch implementation- fix: improve error handling for category display- Add ucs batch acceptance tests- fix: maintain slider state between map/mapCompare and update loading state- Check public maps can be embedded and publish to marketplace- chore(): Add changelog- fix lock file for playwright- Revert 'Fix UI tests'- chore(): Add changelog- Fix UI tests- fix: batch loading error and allow multiple request- chore(): Add changelog- fix: batch details in compare mode- Use batchId on map export and publish- Generate map images with batch data- feat: batch implementation in mapCompare- Publish Plots and Report instances on Marketplace- feat: Batch implementation v1- Publish a map on marketplace- Chore: Automatic Deploy FluentBit- fix: role chips on reports form- Update refresh token behavior- Update Add maps to visual testing examples in acceptance tests- Fix some acceptance tests- fix: error routes- fix: map summary and fonts- Fix backend logout steps- Fix variable not found: PRIVATE_MASTER_KEY- Update Restricted Scope in maps and reports- fix: MapSummary base layers and scrollbar in tables- Fix embeded map layout- Update Content Security Policy to use dynamic frame ancestors- First iteration to allow to include public maps inside iframes- Add current branch to TruffleHog check- fix: last api responses- fix(backend): fix more api responses- fix(backend): api examples- Update frontend dependencies and setup- Update TypeScript setup to 6/7 in backend- Save external oauth2 client secret encrypted- feat: Prevent accidental data loss when leaving edit/create forms- Fix client secret on datasources- fix(backend): Fix histogram values- Fix some UI issues- Remove data_id column from assets table- Fix assets- Fix swagger versions- refactor: unify error handling in controllers- Remove duplicated code in frontend- Remove duplicated code from Pages components- fix: plot configuration on edit mode and add default preview- Move some duplicated code to shared- Add a shared library- Fix numeric category color- Fix acceptance tests- Refactor MapsForm- Fix nested JSON data for plots- fix(schema): update histogram configuration patterns to allow empty values- fix: auth when JWT is too big to set in cookies- fix: form validations and plot schema- interval validation for histogram configuration- Update error message when map export fails- Add a11y check to delete dialog with dependencies- Add validation to auth/callback code parameter- Fix some issues
+
+## refactor
+
+- update savedBatchExecutionId to savedBatchExecutionIds across map component and slider state between map and mapCompare
+- update marketplace categories endpoint
+- add RestrictedScope component
+- rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
+- rename mapStyle to mapStyleId and mapStyleName in MapSummary and related components
+- simplify error messages for data layer retrieval and update related tests
+- remove unused errorUtils mocks from various controller tests
+- remove some duplicarions
+- refactor error handling and improve error messages across controllers and service and update related tests
+- refactor useCrudPages
+- reports clean up in frontend
+- enhance error handling by adding missing field error message and updating existing messages
+- replace manual error handling with centralized error management in dataLayer and datasource controllers
+- refactor handle errors in municipalities controller
+- centralize error handling in map controller and service
+- uipdate useCrudPage
+- remove duplicated code from Maps component
+- remove duplicated code from some Pages components
+- move plots generators to shared
+- move mapLayerConfigToLayerProps to shared
+- use getFeatureColor from shared library
+- add a shared library
+- remove default values for frequency type and histogram style in HistogramForm
 
 # Changelog from D03.04.1.Mar2026 to Alpha-PV-1.0.0
 

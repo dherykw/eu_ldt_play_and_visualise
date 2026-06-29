@@ -33,10 +33,12 @@ images:
   pullPolicy: Always
   backend:
     image: "eu-ldt-pv-local:latest"
-    tag: latest
+    name: backend-custom-pv
+    tag: "1.0.0"
   frontend:
     image: "eu-ldt-pv-local-fe:latest"
-    tag: latest
+    name: frontend-custom-pv
+    tag: "1.0.0"
 
 logging:
   alloyExternalIp: ""
@@ -45,5 +47,4 @@ registry:
   host: code.europa.eu:4567
   username: ""
   password: ""
-  repoBackend: ldt-toolbox/eu_ldt_play_and_visualise
-  repoFrontend: ldt-toolbox/eu_ldt_play_and_visualise
+  repo: ldt-toolbox/eu_ldt_play_and_visualise

@@ -1,0 +1,49 @@
+# Default values — overridden at deploy time by values-local.yaml (generated from .env)
+
+postgres:
+  user: postgres
+  password: ""
+  appUser: app_user
+  appPassword: ""
+  serviceHost: localhost
+
+oauth2:
+  baseUrl: ""
+  callbackUrl: ""
+  clientSecret: ""
+  clientId: tool1
+  realm: LDT
+
+app:
+  hostname: tool1.server.example
+  frontendUrl: ""
+  cookieDomain: .server.example
+  toolsListApi: ""
+  marketplaceUrl: ""
+  apiBaseUrl: ""
+  environmentName: local
+  # 8080 for production nginx image, 5173 for dev/int Vite image
+  frontendPort: 8080
+  # AES-256 key used by the backend to encrypt/decrypt stored data-source credentials.
+  # Generate with: openssl rand -hex 32
+  privateMasterKey: ""
+
+images:
+  useLocal: false
+  pullPolicy: Always
+  backend:
+    image: "eu-ldt-pv-local:latest"
+    tag: latest
+  frontend:
+    image: "eu-ldt-pv-local-fe:latest"
+    tag: latest
+
+logging:
+  alloyExternalIp: ""
+
+registry:
+  host: code.europa.eu:4567
+  username: ""
+  password: ""
+  repoBackend: ldt-toolbox/eu_ldt_play_and_visualise
+  repoFrontend: ldt-toolbox/eu_ldt_play_and_visualise

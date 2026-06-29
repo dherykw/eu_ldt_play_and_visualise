@@ -1,0 +1,173 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: tool1
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    matchLabels:
+      app: tool1
+  serviceName: tool1
+  replicas: 1
+  minReadySeconds: 10
+  template:
+    metadata:
+      labels:
+        app: tool1
+    spec:
+      terminationGracePeriodSeconds: 10
+      hostname: tool1
+      {{- if not .Values.images.useLocal }}
+      imagePullSecrets:
+        - name: registry-secret
+      {{- end }}
+      initContainers:
+        - name: init-pgdata
+          image: busybox
+          command: ["sh", "-c", "mkdir -p /var/lib/postgresql/data/pgdata && chown -R 999:999 /var/lib/postgresql/data"]
+          volumeMounts:
+            - name: tool1pgstorage
+              mountPath: /var/lib/postgresql/data
+      containers:
+        - name: tool1-be
+          image: {{ include "tool1.backendImage" . }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          resources:
+            limits:
+              cpu: 400m
+              memory: 1536M
+            requests:
+              cpu: 200m
+              memory: 1536M
+          ports:
+            - containerPort: 3000
+              name: http-api
+          envFrom:
+            - configMapRef:
+                name: tool1-config
+            - secretRef:
+                name: tool1-secrets
+          env:
+            - name: DB_DIALECT
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: DB_DIALECT
+            - name: ENVIRONMENT_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: ENVIRONMENT_NAME
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: ENVIRONMENT_NAME
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: ENVIRONMENT_NAME
+          volumeMounts:
+            - name: fluentbit-buffer
+              mountPath: /app/dist/plugins/logging/logs
+        - name: fluent-bit
+          image: cr.fluentbit.io/fluent/fluent-bit:2.2-debug
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 100Mi
+            limits:
+              cpu: 200m
+              memory: 200Mi
+          volumeMounts:
+            - name: fluentbit-buffer
+              mountPath: /var/log
+            - name: fluent-config
+              mountPath: /fluent-bit/etc/
+          env:
+            - name: TAG
+              value: tool1-be
+            - name: DB_PATH
+              value: /var/log/tool1-be.db
+        - name: tool1-fe
+          image: {{ include "tool1.frontendImage" . }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          resources:
+            limits:
+              cpu: 400m
+              memory: 1536M
+            requests:
+              cpu: 200m
+              memory: 1536M
+          ports:
+            - containerPort: 8080
+              name: http-front
+          env:
+            - name: ENVIRONMENT_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: ENVIRONMENT_NAME
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: ENVIRONMENT_NAME
+          volumeMounts:
+            - name: fe-config-volume
+              mountPath: /usr/share/nginx/html/setup.json
+              subPath: setup.json
+        - name: tool1-pg
+          image: docker.io/library/postgres:17.3
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: postgres_user
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: tool1-secrets
+                  key: postgres_password
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: tool1pgstorage
+              mountPath: /var/lib/postgresql/data
+            - name: pg-init-volume
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: tool1pgstorage
+          persistentVolumeClaim:
+            claimName: postgres-pvc
+        - name: fe-config-volume
+          configMap:
+            name: tool1-fe-config
+            items:
+              - key: setup.json
+                path: setup.json
+        - name: pg-init-volume
+          configMap:
+            name: tool1-pg-init
+        - name: fluentbit-buffer
+          emptyDir: {}
+        - name: fluent-config
+          configMap:
+            name: fluent-configmap

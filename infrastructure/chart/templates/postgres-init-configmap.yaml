@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tool1-pg-init
+  namespace: {{ .Release.Namespace }}
+data:
+  init.sql: |
+    CREATE USER {{ .Values.postgres.appUser }} WITH PASSWORD '{{ .Values.postgres.appPassword }}';
+    CREATE DATABASE {{ .Release.Namespace }} OWNER {{ .Values.postgres.user }};
+    GRANT ALL PRIVILEGES ON DATABASE {{ .Release.Namespace }} TO {{ .Values.postgres.appUser }};
+    \c {{ .Release.Namespace }}
+    GRANT ALL ON SCHEMA public TO {{ .Values.postgres.appUser }};

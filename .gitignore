@@ -77,6 +77,10 @@ development/haproxy/certs/
 
 #### Technologies ####
 ### Deployment ###
+## Deploy script runtime files ##
+deploy/.terraform-outputs
+deploy/.env
+
 ## Terraform/OpenTofu ##
 # Local .terraform directories
 **/.terraform/*
@@ -460,3 +464,8 @@ development/haproxy/certs/
 /.idea/
 /.vscode/
 .auth
+
+## Local deployment — generated files (contain secrets) ##
+CICD/local/.env
+CICD/local/values-local.yaml
+CICD/local/rendered/

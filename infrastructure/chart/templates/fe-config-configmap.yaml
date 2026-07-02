@@ -6,5 +6,7 @@ metadata:
 data:
   setup.json: |
     {
-      "apiBaseUrl": "{{ .Values.app.apiBaseUrl }}/api"
+      "apiBaseUrl": "{{ .Values.app.apiBaseUrl }}/api",
+      "helperUrl": "{{ .Values.app.helperUrl }}",
+      "supportUrl": "{{ .Values.app.supportUrl }}"
     }

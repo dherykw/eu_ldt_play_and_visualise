@@ -137,6 +137,8 @@ app:
   environmentName: local
   frontendPort: ${FRONTEND_PORT:-8080}
   privateMasterKey: "$(escape_yaml_value "${PRIVATE_MASTER_KEY:-}")"
+  helperUrl: "$(escape_yaml_value "${TOOL1_HELPER_URL:-}")"
+  supportUrl: "$(escape_yaml_value "${TOOL1_SUPPORT_URL:-}")"
 
 logging:
   alloyExternalIp: "$(escape_yaml_value "${TOOL0_ALLOY_PIP:-}")"

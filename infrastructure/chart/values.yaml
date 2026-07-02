@@ -27,6 +27,9 @@ app:
   # AES-256 key used by the backend to encrypt/decrypt stored data-source credentials.
   # Generate with: openssl rand -hex 32
   privateMasterKey: ""
+  # Optional help/support links shown in the frontend toolbar and error page.
+  helperUrl: ""
+  supportUrl: ""
 
 images:
   useLocal: false

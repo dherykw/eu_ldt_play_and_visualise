@@ -13,6 +13,7 @@ import MapGrid, { type MapGridItem } from '../../components/KanbanView/MapGrid';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useReadOnly } from '../../context/ReadOnlyContext';
+import { useHasExtension } from '../../extensions/DeploymentExtensions';
 import { createCrudPageConfig } from '../../crud/createCrudPageConfig';
 import { CrudPageManager } from '../../crud/CrudPageManager';
 import type { ListActions, ListProps } from '../../crud/CrudView';
@@ -65,6 +66,7 @@ const Maps = function MapsComponent(): ReactElement {
   const { id } = useParams();
   const navigate = useNavigate();
   const apiService = useApiService();
+  const reporting = useHasExtension('reporting');
   const { setIsReadOnly } = useReadOnly();
 
   const recordLoader = useMemo(
@@ -101,12 +103,10 @@ const Maps = function MapsComponent(): ReactElement {
           onOpen: (record: MPModel) => {
             navigate(`${APP_ROUTES.MAPS_VISUALISATION}/${record.id}`);
           },
-          onReports: (record: MPModel) => {
-            navigate(`/maps_visualisation/${record.id}/reports`);
-          },
+          ...(reporting && { onReports: (record: MPModel) => navigate(`/maps_visualisation/${record.id}/reports`) }),
         },
       }),
-    [recordLoader, navigate],
+    [recordLoader, navigate, reporting],
   );
 
   return (

@@ -4,6 +4,9 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import { literal } from 'sequelize';
+import { validate } from 'uuid';
+import { municipalityMembershipEnabled } from '../services/municipality-membership.service.js';
 import { Op, Transaction } from 'sequelize';
 import { sequelize } from '@config/db.js';
 import { Report } from '../models/report.model.js';
@@ -19,10 +22,22 @@ import { MapResponse } from './maps.mapper.js';
 export const MAX_TASK_INTERVAL_SECONDS = 30;
 
 export async function findReportsDueForExecution(
-  currentTime: Date
+  currentTime: Date,
+  municipalities?: string[],
 ): Promise<Report[]> {
+  const allowed = municipalities?.filter(validate).map((id) => `'${id}'::uuid`).join(', ');
   const query = {
     where: {
+      ...(municipalityMembershipEnabled() && {
+        id: { [Op.in]: literal(`(SELECT r.id FROM report r WHERE
+          ${municipalities ? `NOT EXISTS (SELECT 1 FROM municipality_map mm WHERE mm.map_id = r.map_id
+            AND mm.municipality_id NOT IN (${allowed || 'NULL::uuid'}))
+            AND EXISTS (SELECT 1 FROM municipality_map mm WHERE mm.map_id = r.map_id AND mm.municipality_id IN (${allowed || 'NULL::uuid'})) AND` : ''}
+          EXISTS (SELECT 1 FROM municipality_map mm WHERE mm.map_id = r.map_id)
+          AND NOT EXISTS (SELECT 1 FROM municipality_map mm WHERE mm.map_id = r.map_id
+            AND NOT EXISTS (SELECT 1 FROM user_municipality um
+              WHERE um.user_id = r.owner_id AND um.municipality_id = mm.municipality_id)))`) },
+      }),
       next_run: {
         [Op.lte]: currentTime,
         [Op.ne]: null,
@@ -166,13 +181,14 @@ export async function processReportInstanceGeneration(
 
 export async function processScheduledReports(
   logger: ILogger,
-  currentTime: Date
+  currentTime: Date,
+  municipalities?: string[],
 ): Promise<{ found: number; processed: number }> {
   let reports: Report[] = [];
   let processedCount = 0;
 
   try {
-    reports = await findReportsDueForExecution(currentTime);
+    reports = await findReportsDueForExecution(currentTime, municipalities);
   } catch (error) {
     logger.error(`Failed to find reports due for execution: ${String(error)}`);
     return {
@@ -215,14 +231,16 @@ export async function getNextScheduledRun(): Promise<Date | null> {
 }
 
 export async function executeScheduledInstanceGeneration(
-  logger: ILogger
+  logger: ILogger,
+  municipalities?: string[],
 ): Promise<{ nextIntervalSeconds: number; error: string | null }> {
   try {
     const processingTime = new Date();
 
     const { found, processed } = await processScheduledReports(
       logger,
-      processingTime
+      processingTime,
+      municipalities,
     );
 
     if (found > 0) {

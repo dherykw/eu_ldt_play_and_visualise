@@ -9,57 +9,49 @@
  */
 import { Box, CircularProgress, CssBaseline, ThemeProvider } from '@mui/material';
 import { useMemo, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import AppScaffold from './components/AppScaffold/AppScaffold';
 import CookieBanner from './components/CookieBanner/CookieBanner';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
-import { BatchExecutionsProvider } from './components/PVBatchGeneral/BatchExecutionsContext';
-import { BatchPlotProvider } from './components/PVBatchGeneral/BatchPlotContext';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { APP_ROUTES } from './config/routes.const';
 import { useActiveSession } from './context/ActiveSessionContext';
 import { ApiServiceContext } from './context/ApiServiceContext';
 import { AppConfigProvider, useAppConfigContext } from './context/AppConfigContext';
-import { ReadOnlyProvider } from './context/ReadOnlyContext';
-import AuthGuard from './guards/AuthGuard';
-import Assets from './pages/Assets/Assets';
-import DataLayers from './pages/DataLayers/DataLayers';
-import DataSources from './pages/DataSources/DataSources';
+import { MunicipalContextProvider, useMunicipalContext } from './context/MunicipalContext';
+import { canNavigate, DeploymentExtensions, ExtensionRoute, useDeploymentExtensions } from './extensions/DeploymentExtensions';
+import { legacyEmbedRoute, legacyRoutes } from './extensions/legacyRoutes';
 import ErrorPage from './pages/ErrorPage/ErrorPage';
-import Instances from './pages/Instances/Instances';
-import LogRevision from './pages/LogRevision/LogRevision';
-import MapsVisualisation from './pages/Maps/Maps';
-import Municipalities from './pages/Municipalities/Municipalities';
-import Plots from './pages/Plots/Plots';
-import Reports from './pages/Report/Reports';
 import FetchApiService from './services/api/FetchApiService';
 import theme from './theme/theme';
 
-function ReadOnlyMapsVisualisation({ isEmbedded }: { readonly isEmbedded: boolean }) {
-  return (
-    <ReadOnlyProvider isEmbedded={isEmbedded}>
-      <BatchExecutionsProvider>
-        <BatchPlotProvider>
-          <MapsVisualisation />
-        </BatchPlotProvider>
-      </BatchExecutionsProvider>
-    </ReadOnlyProvider>
-  );
+function HomeRoute() {
+  const { user } = useActiveSession();
+  const { modules, configured } = useDeploymentExtensions();
+  const { search } = useLocation();
+  const accessible = modules.flatMap(({ routes }) => routes).filter((route) => canNavigate(route, user));
+  const destination = configured
+    ? (accessible.find((route) => route.navigation?.home) ?? accessible[0])?.path
+    : APP_ROUTES.MAPS_VISUALISATION;
+  if (!destination) return <p role="status">No hay secciones disponibles.</p>;
+  return <Navigate to={{ pathname: destination, search }} replace />;
 }
 
 function AppContent() {
+  const { selected } = useMunicipalContext();
   const { expiredActiveSession } = useActiveSession();
+  const { modules, configured, loading: extensionsLoading } = useDeploymentExtensions();
   const { config, loading, error } = useAppConfigContext();
   const [showCookiePreferences, setShowCookiePreferences] = useState(false);
 
   const apiService = useMemo(() => {
     if (config) {
-      return new FetchApiService(config.apiBaseUrl);
+      return new FetchApiService(config.apiBaseUrl, selected);
     }
     return null;
-  }, [config]);
+  }, [config, selected]);
 
-  if (loading) {
+  if (loading || extensionsLoading) {
     return (
       <Box
         sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}
@@ -83,41 +75,23 @@ function AppContent() {
     return <div>Initializing application...</div>;
   }
 
+  const contributedRoutes = (layout: 'shell' | 'embedded') =>
+    modules.flatMap((artifact) => artifact.routes.filter((route) => (route.layout ?? 'shell') === layout)
+      .map((route) => (
+        <Route key={route.path} path={route.path} element={<ExtensionRoute artifact={artifact} route={route} />} />
+      )));
+
   return (
     <ApiServiceContext.Provider value={apiService}>
       <ErrorBoundary>
-        <Routes>
+        <Routes key={selected ?? 'unscoped'}>
           <Route
             element={<AppScaffold onOpenCookiePreferences={() => setShowCookiePreferences(true)} />}
           >
-            {/* Public routes - no auth required */}
-            <Route path="/" element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />} />
-            <Route
-              path={APP_ROUTES.MAPS}
-              element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />}
-            />
-            <Route
-              path={APP_ROUTES.MAPS_VISUALISATION}
-              element={<ReadOnlyMapsVisualisation isEmbedded={false} />}
-            />
-            <Route
-              path={`${APP_ROUTES.MAPS_VISUALISATION}/:id`}
-              element={<ReadOnlyMapsVisualisation isEmbedded={false} />}
-            />
-            <Route path={APP_ROUTES.REPORTS} element={<Reports />} />
-            <Route path={APP_ROUTES.ALL_REPORTS} element={<Reports />} />
-            <Route path={APP_ROUTES.INSTANCES} element={<Instances />} />
-            <Route path={APP_ROUTES.INSTANCES_ALL} element={<Instances />} />
-
-            {/* Protected routes - auth required */}
-            <Route element={<AuthGuard />}>
-              <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
-              <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
-              <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
-              <Route path="/dataLayers/:dataLayerId/plots" element={<Plots />} />
-              <Route path="/assets" element={<Assets />} />
-              <Route path="/log-revision" element={<LogRevision />} />
-            </Route>
+            <Route path="/" element={<HomeRoute />} />
+            {!configured && legacyRoutes()}
+            {contributedRoutes('shell')}
+            <Route path="*" element={<Navigate to="/not-found" replace />} />
           </Route>
 
           <Route path="/400" element={<ErrorPage code={400} apiBaseUrl={config.apiBaseUrl} />} />
@@ -133,10 +107,8 @@ function AppContent() {
             path="/internal-server-error"
             element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />}
           />
-          <Route
-            path={`${APP_ROUTES.EMBED_MAPS_VISUALISATION}/:id`}
-            element={<ReadOnlyMapsVisualisation isEmbedded={true} />}
-          />
+          {!configured && legacyEmbedRoute()}
+          {contributedRoutes('embedded')}
         </Routes>
       </ErrorBoundary>
       <SessionExpiredDialog open={expiredActiveSession} />
@@ -154,7 +126,9 @@ function App() {
     <AppConfigProvider>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <AppContent />
+        <MunicipalContextProvider>
+          <DeploymentExtensions><AppContent /></DeploymentExtensions>
+        </MunicipalContextProvider>
       </ThemeProvider>
     </AppConfigProvider>
   );

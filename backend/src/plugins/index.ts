@@ -22,6 +22,7 @@ import { reassembleAccessToken } from '../services/auth-back.service.js';
 import { Roles } from '../types/roles.enum.js';
 import authPlugin from './auth.js';
 import cookiePlugin from './cookie.js';
+import { registerMunicipalAuthorization } from '../tenancy/authorization.js';
 import { setupMorganLogger } from './logging/logger.js';
 
 async function authenticateSwaggerAccess(
@@ -100,4 +101,5 @@ export async function registerPlugins(server: FastifyInstance) {
 
   setupMorganLogger(server);
   await server.register(ssePlugin);
+  registerMunicipalAuthorization(server);
 }

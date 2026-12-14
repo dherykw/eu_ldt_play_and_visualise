@@ -42,6 +42,11 @@ import { MapParams, MapRoute } from '../types/map.types.js';
 import { Roles } from '../types/roles.enum.js';
 
 export async function mapRoutes(server: FastifyInstance) {
+  await mapResourceRoutes(server);
+  await mapInstanceFileRoutes(server);
+}
+
+export async function mapResourceRoutes(server: FastifyInstance) {
   server.post<MapRoute>(
     '/maps',
     {
@@ -106,14 +111,6 @@ export async function mapRoutes(server: FastifyInstance) {
     exportMapData
   );
 
-  server.get<{
-    Params: { mapId: string; reportId: string; instanceId: string };
-  }>(
-    '/maps/:mapId/reports/:reportId/instances/:instanceId/file',
-    { schema: getInstanceFileSchema },
-    getInstanceFile
-  );
-
   server.get<MapRoute>(
     '/maps/:mapId/check-dependencies',
     {
@@ -152,5 +149,15 @@ export async function mapRoutes(server: FastifyInstance) {
       schema: publishMapSchema,
     },
     publishMap
+  );
+}
+
+export async function mapInstanceFileRoutes(server: FastifyInstance) {
+  server.get<{
+    Params: { mapId: string; reportId: string; instanceId: string };
+  }>(
+    '/maps/:mapId/reports/:reportId/instances/:instanceId/file',
+    { schema: getInstanceFileSchema },
+    getInstanceFile
   );
 }

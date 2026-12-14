@@ -8,6 +8,7 @@
  */
 import { ReactElement, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useHasExtension } from '../../extensions/DeploymentExtensions';
 import { BREADCRUMBS } from '../../config/routes.const';
 import { CrudPageManager } from '../../crud/CrudPageManager';
 import { DataLayersFormData, DataLayerModel as DLModel } from '../../models/dataLayers.model';
@@ -19,6 +20,7 @@ const DOMAIN = 'dataLayers';
 
 const DataLayers = function DataLayersComponent(): ReactElement {
   const navigate = useNavigate();
+  const charts = useHasExtension('charts');
 
   const handlePlots = useCallback(
     (record: DLModel): void => {
@@ -28,10 +30,8 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   );
 
   const customHandlers = useMemo(
-    () => ({
-      onPlots: handlePlots,
-    }),
-    [handlePlots],
+    () => (charts ? { onPlots: handlePlots } : undefined),
+    [charts, handlePlots],
   );
 
   return (

@@ -1,0 +1,14 @@
+{
+  "name": "@ldt-pv/module-visualization",
+  "version": "1.0.0",
+  "private": true,
+  "license": "EUPL-1.2",
+  "type": "module",
+  "dependencies": {
+    "maplibre-gl": "5.21.1",
+    "react-map-gl": "8.1.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

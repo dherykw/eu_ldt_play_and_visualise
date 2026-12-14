@@ -6,6 +6,7 @@
  *   Fernando Navarro Páez
  *   Diego Urseira
  */
+import { withMunicipalScope } from '../tenancy/predicates.js';
 import { DataLayer } from '@models/dataLayer.model.js';
 import { DataSource } from '@models/dataSource.model.js';
 import { col, fn, Op, where } from 'sequelize';
@@ -40,9 +41,9 @@ export async function getDataLayerByNameService(name: string) {
   }
 
   const dataLayer = await DataLayer.findOne({
-    where: where(fn('unaccent', col('name')), {
+    where: withMunicipalScope('layer', where(fn('unaccent', col('name')), {
       [Op.iLike]: fn('unaccent', name),
-    }),
+    })),
   });
 
   if (!dataLayer) {
@@ -160,7 +161,7 @@ export async function listDataLayersService(
   const isPaginated = page !== undefined && pageSize !== undefined;
 
   const queryOptions = {
-    where: whereClause,
+    where: withMunicipalScope('layer', whereClause),
     attributes,
     include: includes,
     order: [['updated_at', 'DESC']] as [string, string][],

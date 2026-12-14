@@ -1,0 +1,12 @@
+{
+  "extends": "../../frontend/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "../../frontend/src",
+    "types": ["node"]
+  },
+  "include": ["../../frontend/src/extensions/host.ts", "../../frontend/src/vite-env.d.ts", "../../frontend/src/theme/mui.d.ts"],
+  "exclude": []
+}

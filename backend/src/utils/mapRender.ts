@@ -6,10 +6,7 @@
  *   Luis Aviles
  *   Diego Urseira
  */
-import mbgl, {
-  RequestResponse,
-  ResourceKind,
-} from '@maplibre/maplibre-gl-native';
+import type { RequestResponse, ResourceKind } from '@maplibre/maplibre-gl-native';
 import { IncomingMessage } from 'node:http';
 import https from 'node:https';
 import { sortLayers, mapLayerConfigToLayerProps, getSourceKey } from '@ldt-pv/shared';
@@ -134,6 +131,8 @@ export async function renderMap(
     ratio: 1,
   };
 
+  // Native rendering is only needed by the server's image operations.
+  const { default: mbgl } = await import('@maplibre/maplibre-gl-native');
   const map = new mbgl.Map(options);
 
   try {

@@ -1,0 +1,32 @@
+{
+  "id": "reporting",
+  "version": "1.0.0",
+  "sdk": 1,
+  "requires": [
+    "maps"
+  ],
+  "uses": [],
+  "routes": [
+    {
+      "path": "/reports",
+      "access": "public",
+      "navigation": {
+        "label": "sidebar.reports",
+        "testId": "reports_sidebar_link",
+        "icon": "reports"
+      }
+    },
+    {
+      "path": "/maps_visualisation/:mapId/reports",
+      "access": "public"
+    },
+    {
+      "path": "/reports/:reportId/instances",
+      "access": "public"
+    },
+    {
+      "path": "/maps_visualisation/:mapId/reports/:reportId/instances",
+      "access": "public"
+    }
+  ]
+}

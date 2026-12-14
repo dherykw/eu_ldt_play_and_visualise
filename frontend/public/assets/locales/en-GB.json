@@ -1,4 +1,8 @@
 {
+  "municipalContext": {
+    "label": "Municipality",
+    "all": "All my municipalities"
+  },
   "sidebar": {
     "dashboard": "Dashboard",
     "datasources": "Data Sources",

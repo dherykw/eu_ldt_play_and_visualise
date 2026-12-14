@@ -6,6 +6,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
+import { canWriteMunicipalMap } from '../tenancy/context.js';
 import { MapLayersPlots, MapScope } from '../types/map.types';
 import { AccessTypeEnum, hasAccessToRecord } from './access.utils.js';
 
@@ -153,7 +154,7 @@ export function toMapListResponse(
     { id: userId, roles: userRoles, permissions }
   );
 
-  response.actions.readOnly = !hasWriteAccess;
+  response.actions.readOnly = !hasWriteAccess || !canWriteMunicipalMap(response.municipalities);
   response.actions.reports = reportAction;
 
   const { owner, restricted_read, restricted_write, ...responseWithoutOwner } =

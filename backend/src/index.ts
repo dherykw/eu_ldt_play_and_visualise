@@ -114,7 +114,7 @@ try {
   const gracefulShutdown = async (): Promise<void> => {
     logger.info('Shutdown signal received.');
 
-    stopScheduledTasks();
+    await stopScheduledTasks();
     await stopLeaderElection();
     await stopNotificationService();
     await server.close();

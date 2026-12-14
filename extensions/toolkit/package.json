@@ -1,0 +1,10 @@
+{
+  "name": "@ldt-pv/extension-toolkit",
+  "version": "0.1.0",
+  "license": "EUPL-1.2",
+  "type": "module",
+  "bin": { "pv-build-extension": "./build.mjs" },
+  "files": ["build.mjs", "artifact.mjs", "peers.mjs", "native-peers.mjs", "LICENSE"],
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "vite": "6.4.3" }
+}

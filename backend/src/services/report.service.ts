@@ -6,6 +6,7 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
+import { withMunicipalScope } from '../tenancy/predicates.js';
 import { Instance } from '@models/instance.model.js';
 import { Map } from '@models/map.model.js';
 import {
@@ -336,14 +337,14 @@ export async function getReportByNameService(name: string, mapId: string) {
   }
 
   const report = await Report.findOne({
-    where: {
+    where: withMunicipalScope('report', {
       [Op.and]: [
         where(fn('unaccent', col('name')), {
           [Op.iLike]: fn('unaccent', name),
         }),
         { map_id: mapId },
       ],
-    },
+    }),
   });
 
   if (!report) {
@@ -460,7 +461,7 @@ export async function listReportsService(
   const isPaginated = page !== undefined && pageSize !== undefined;
 
   const queryOptions = {
-    where: combinedFilter,
+    where: withMunicipalScope('report', combinedFilter),
     attributes,
     include: includes,
     order: [['updated_at', 'DESC']] as [string, string][],
@@ -531,9 +532,9 @@ export async function getReportsService(
   const permissionFilter = buildScopedFilters(Report, [], userId, userRoles ?? [], [], 'scope');
 
   const filteredReports = await Report.findAll({
-    where: {
+    where: withMunicipalScope('report', {
       [Op.and]: [{ map_id: mapId }, permissionFilter],
-    },
+    }),
     order: [['created_at', 'DESC']],
   });
 

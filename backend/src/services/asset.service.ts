@@ -6,6 +6,9 @@
  *   Luis Aviles
  *   Diego Urseira
  */
+import { Op, literal } from 'sequelize';
+import { currentMunicipalScope } from '../tenancy/context.js';
+import { municipalIdsQuery, withMunicipalScope } from '../tenancy/predicates.js';
 import { Asset } from '@models/asset.model.js';
 import { AssetChange } from '@models/assetChange.model.js';
 import { AssetField } from '@models/assetField.model.js';
@@ -30,6 +33,9 @@ export async function insertAsset(
       name: body.name,
       type: body.type,
       owner: body.owner,
+      ...(['DataSource', 'DataLayer'].includes(body.type) && {
+        municipality_id: currentMunicipalScope()?.municipalityIds[0] ?? null,
+      }),
     },
     {
       transaction,
@@ -191,11 +197,20 @@ export async function removeParentLineage(
   }
 }
 
+function visibleLineage() {
+  const scope = currentMunicipalScope();
+  return scope ? {
+    model: AssetLineage,
+    required: false,
+    where: { asset_id: { [Op.in]: literal(`(${municipalIdsQuery('asset', scope)})`) } },
+  } : { model: AssetLineage };
+}
+
 export async function listAssetsService(params: any) {
   const filter = buildQuery(params, Asset);
   const assets = await Asset.findAll({
-    where: filter,
-    include: [{ model: AssetChange }, { model: AssetLineage }],
+    where: withMunicipalScope('asset', filter),
+    include: [{ model: AssetChange }, visibleLineage()],
     order: [['last_modified', 'DESC']],
   });
   return toAssetsListResponse(assets);
@@ -212,7 +227,7 @@ export async function getAssetByIdService(id: string): Promise<Asset | null> {
           },
         ],
       },
-      { model: AssetLineage },
+      visibleLineage(),
     ],
     order: [[AssetChange, 'created_at', 'ASC']],
   });

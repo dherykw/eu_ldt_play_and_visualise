@@ -5,6 +5,7 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
+import { currentMunicipalScope } from '../tenancy/context.js';
 import { DataLayer } from '@models/dataLayer.model.js';
 import {
   checkDataLayerDependenciesService,
@@ -380,7 +381,7 @@ export const getDataLayerData = async (
     if (isSSE) {
       res.raw.writeHead(HTTP_CONSTANTS.HTTP_STATUS_OK, {
         'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache,no-transform',
+        'Cache-Control': currentMunicipalScope() ? 'private, no-store, no-transform' : 'no-cache,no-transform',
         Connection: 'keep-alive',
         'Access-Control-Allow-Origin': process.env.FRONTEND_URL!,
         'Access-Control-Allow-Credentials': 'true',

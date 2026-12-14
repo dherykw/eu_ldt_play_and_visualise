@@ -1,0 +1,38 @@
+{
+  "id": "catalog",
+  "version": "1.0.0",
+  "sdk": 1,
+  "requires": [],
+  "uses": [],
+  "routes": [
+    {
+      "path": "/datasources",
+      "access": "authenticated",
+      "roles": [
+        "Admin",
+        "Technician"
+      ],
+      "navigation": {
+        "label": "sidebar.datasources",
+        "testId": "datasources_sidebar_link",
+        "icon": "sources",
+        "roles": [
+          "Admin"
+        ]
+      }
+    },
+    {
+      "path": "/dataLayers",
+      "access": "authenticated",
+      "roles": [
+        "Admin",
+        "Technician"
+      ],
+      "navigation": {
+        "label": "maps.datalayers",
+        "testId": "datalayers_mapsbar_link",
+        "icon": "layers"
+      }
+    }
+  ]
+}

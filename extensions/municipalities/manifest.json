@@ -1,0 +1,11 @@
+{
+  "id": "municipalities",
+  "version": "1.0.0",
+  "sdk": 1,
+  "routes": [{
+    "path": "/municipalities",
+    "access": "authenticated",
+    "roles": ["Admin"],
+    "navigation": { "label": "sidebar.municipalities", "testId": "municipalities_sidebar_link" }
+  }]
+}

@@ -6,6 +6,7 @@
  *   Diego Urseira
  *   Luis Aviles
  */
+import { withMunicipalScope } from '../tenancy/predicates.js';
 import { DataLayer } from '@models/dataLayer.model.js';
 import { Map } from '@models/map.model.js';
 import { MapDatalayer, MapDatalayerAttributes } from '@models/mapDatalayer.model.js';
@@ -76,9 +77,9 @@ export async function getMapByNameService(name: string) {
   }
 
   const map = await Map.findOne({
-    where: where(fn('unaccent', col('name')), {
+    where: withMunicipalScope('map', where(fn('unaccent', col('name')), {
       [Op.iLike]: fn('unaccent', name),
-    }),
+    })),
   });
 
   if (!map) {
@@ -444,7 +445,7 @@ export async function listMapsService(
   const isPaginated = page !== undefined && pageSize !== undefined;
 
   const queryOptions = {
-    where: combinedFilter,
+    where: withMunicipalScope('map', combinedFilter),
     order: [['updated_at', 'DESC']] as [string, string][],
     attributes,
     include: includes,

@@ -6,9 +6,16 @@
  *   Diego Urseira
  *   Pablo Bruixola
  */
-import { Theme } from '@mui/material/styles';
+import type { Theme } from '@mui/material/styles';
+import type { SystemStyleObject } from '@mui/system';
 
-export default function PVDialogTheme(theme: Theme) {
+interface DialogStyles {
+  base: SystemStyleObject<Theme>;
+  variants: Record<string, SystemStyleObject<Theme>>;
+  modifiers: Record<string, SystemStyleObject<Theme>>;
+}
+
+export default function PVDialogTheme(theme: Theme): { PVDialog: DialogStyles } {
   return {
     PVDialog: {
       base: {

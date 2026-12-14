@@ -1,4 +1,8 @@
 {
+  "municipalContext": {
+    "label": "Commune",
+    "all": "Toutes mes communes"
+  },
   "sidebar": {
     "dashboard": "Tableau de bord",
     "datasources": "Sources de données",

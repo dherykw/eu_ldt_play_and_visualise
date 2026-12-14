@@ -1,4 +1,8 @@
 {
+  "municipalContext": {
+    "label": "Municipio",
+    "all": "Todos mis municipios"
+  },
   "sidebar": {
     "dashboard": "Tablero",
     "datasources": "Fuentes de datos",

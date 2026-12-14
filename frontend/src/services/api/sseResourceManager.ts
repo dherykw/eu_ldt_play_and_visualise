@@ -36,6 +36,15 @@ export class SseResourceManager {
 
   private readonly pendingConnections: Map<string, EventSource>;
 
+  private readonly retries = new Map<EventSource, ReturnType<typeof setTimeout>>();
+
+  private stop(source: EventSource | undefined): void {
+    if (!source) return;
+    clearTimeout(this.retries.get(source));
+    this.retries.delete(source);
+    source.close();
+  }
+
   constructor(apiService: IApiService) {
     this.apiService = apiService;
     this.activeConnections = new Map();
@@ -56,20 +65,22 @@ export class SseResourceManager {
 
   public close(resourceId: string): void {
     if (this.activeConnections.has(resourceId)) {
-      this.activeConnections.get(resourceId)?.close();
+      this.stop(this.activeConnections.get(resourceId));
       this.activeConnections.delete(resourceId);
     }
     if (this.pendingConnections.has(resourceId)) {
-      this.pendingConnections.get(resourceId)?.close();
+      this.stop(this.pendingConnections.get(resourceId));
       this.pendingConnections.delete(resourceId);
     }
   }
 
   public abort(): void {
-    this.activeConnections.forEach((conn) => conn.close());
+    this.activeConnections.forEach((conn) => this.stop(conn));
     this.activeConnections.clear();
-    this.pendingConnections.forEach((conn) => conn.close());
+    this.pendingConnections.forEach((conn) => this.stop(conn));
     this.pendingConnections.clear();
+    this.retries.forEach(clearTimeout);
+    this.retries.clear();
     this.activeBids.clear();
     this.activeCallbacks.clear();
   }
@@ -127,7 +138,7 @@ export class SseResourceManager {
           if (responseData.message === 'done') {
             if (this.pendingConnections.has(resourceId)) {
               const oldConnection = this.activeConnections.get(resourceId);
-              oldConnection?.close();
+              this.stop(oldConnection);
               const newConnection = this.pendingConnections.get(resourceId);
               if (newConnection) {
                 this.activeConnections.set(resourceId, newConnection);
@@ -177,7 +188,15 @@ export class SseResourceManager {
           return;
         }
         const delay = Math.min(30000, baseRetryDelay * 2 ** retryCount);
-        setTimeout(connect, delay);
+        const source = eventSource;
+        clearTimeout(this.retries.get(source));
+        this.retries.set(source, setTimeout(() => {
+          this.retries.delete(source);
+          if (this.activeConnections.get(resourceId) === source
+              || this.pendingConnections.get(resourceId) === source) {
+            connect();
+          }
+        }, delay));
       };
 
       eventSource = this.apiService.subscribeToSse(resourceName, handleMessage, handleError);

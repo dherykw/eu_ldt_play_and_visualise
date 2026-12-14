@@ -129,6 +129,31 @@ describe('MapController', () => {
     jest.useRealTimers();
   });
 
+  test('closes the pending base-style stream when the module view is removed', async () => {
+    const close = jest.fn();
+    const onErrors = jest.fn();
+    (mockApiService.subscribeToSse as jest.Mock).mockReturnValue({ close });
+
+    const { unmount } = render(
+      <MapController
+        {...defaultProps}
+        mapRef={mockMapRef}
+        layers={[]}
+        onErrors={onErrors}
+        onMapStyleData={jest.fn()}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        on3DStatusChange={jest.fn()}
+        onFirstPersonViewStatusChange={jest.fn()}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+
+    expect(close).not.toHaveBeenCalled();
+    await act(async () => unmount());
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(onErrors).toHaveBeenLastCalledWith([]);
+  });
+
   test('should call apiService.request and render MapViewComponent with fetched data when id is provided', async () => {
     jest.spyOn(useMapData, 'default').mockReturnValue({
       mapSources: [
@@ -681,9 +706,8 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('map-mode-controller-mock')).toBeInTheDocument();
+      expect(on3DStatusChangeMock).toHaveBeenCalledWith(false);
     });
-
-    expect(on3DStatusChangeMock).toHaveBeenCalledWith(false);
     expect(on3DStatusChangeMock).not.toHaveBeenCalledWith(true);
   });
 

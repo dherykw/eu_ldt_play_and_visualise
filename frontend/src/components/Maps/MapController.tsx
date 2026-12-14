@@ -51,29 +51,43 @@ interface MapControllerProps {
 const fetchMapStyleSSE = (
   apiService: IApiService,
   mapStyleId: string,
+  signal: AbortSignal,
 ): Promise<StyleSpecification> => {
   const resourceName = `dataLayers/${mapStyleId}/updateLayer?type=base`;
+  let connection: EventSource | undefined;
+  let abort: (() => void) | undefined;
 
-  return new Promise<StyleSpecification>((resolve, reject) => {
+  const pending = new Promise<StyleSpecification>((resolve, reject) => {
+    abort = () => reject(new DOMException('Map style subscription cancelled', 'AbortError'));
+    if (signal.aborted) {
+      abort();
+      return;
+    }
+    signal.addEventListener('abort', abort, { once: true });
+
     const handleMessage = (event: MessageEvent) => {
       try {
         const responseData = JSON.parse(event.data);
         if (responseData.errors && responseData.errors.length > 0) {
           reject(new CustomError(responseData.errors.join(', '), 'API_RESPONSE_ERROR'));
-        } else {
+        } else if (responseData.data) {
           resolve(responseData.data);
+        } else if (responseData.message === 'done') {
+          reject(new CustomError('Map style stream ended without a style', 'API_RESPONSE_ERROR'));
         }
       } catch {
         reject(new CustomError('Failed to parse SSE data', 'PARSE_ERROR'));
       }
     };
 
-    const handleError = () => {
+    const handleError = () =>
       reject(new CustomError('SSE connection error occurred', 'CONNECTION_ERROR'));
-      eventSource.close();
-    };
+    connection = apiService.subscribeToSse(resourceName, handleMessage, handleError);
+  });
 
-    const eventSource = apiService.subscribeToSse(resourceName, handleMessage, handleError);
+  return pending.finally(() => {
+    if (abort) signal.removeEventListener('abort', abort);
+    connection?.close();
   });
 };
 
@@ -187,9 +201,10 @@ function MapController({
     }
   }, [layers]);
 
-  const loadMapStyle = useCallback(async () => {
+  const loadMapStyle = useCallback(async (signal: AbortSignal) => {
     if (typeof mapStyle !== 'string' || mapStyle.trim() === '') {
       setResolvedMapStyleData(undefined);
+      setIsMapStyleLoading(false);
       return;
     }
 
@@ -197,7 +212,8 @@ function MapController({
     setMapStyleError(undefined);
 
     try {
-      const styleData = await fetchMapStyleSSE(apiService, mapStyle);
+      const styleData = await fetchMapStyleSSE(apiService, mapStyle, signal);
+      if (signal.aborted) return;
       const enable3D = styleData.layers?.some((l) => l.type === 'fill-extrusion') ?? false;
       const layer3D = layers.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
       setIs3DEnabled(enable3D || layer3D);
@@ -205,6 +221,7 @@ function MapController({
       setResolvedMapStyleData(styleData);
       setMapStyleError(undefined);
     } catch (error: unknown) {
+      if (signal.aborted) return;
       let customError: CustomError;
       if (error instanceof CustomError) {
         customError = error;
@@ -218,12 +235,14 @@ function MapController({
       });
       setResolvedMapStyleData(undefined);
     } finally {
-      setIsMapStyleLoading(false);
+      if (!signal.aborted) setIsMapStyleLoading(false);
     }
-  }, [mapStyle]);
+  }, [apiService, mapStyle]);
 
   useEffect(() => {
-    loadMapStyle();
+    const controller = new AbortController();
+    void loadMapStyle(controller.signal);
+    return () => controller.abort();
   }, [loadMapStyle, retryKey]);
 
   useEffect(() => {

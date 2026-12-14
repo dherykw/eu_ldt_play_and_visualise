@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import euLdtToolboxImage from '../../assets/images/eu-ldt-toolbox.svg';
 import { useActiveSession } from '../../context/ActiveSessionContext';
 import { useApiService } from '../../context/ApiServiceContext';
+import { useMunicipalContext } from '../../context/MunicipalContext';
 import { useAppConfigContext } from '../../context/AppConfigContext';
 import useApiCall from '../../hooks/useApiCall';
 import { FetchApiService } from '../../services/api';
@@ -41,6 +42,7 @@ function Toolbar() {
 
   const { config } = useAppConfigContext();
   const { user } = useActiveSession();
+  const { municipalities, selected, select } = useMunicipalContext();
   const isUserLoggedIn = !!user;
   const apiService = useApiService();
   const { data: toolsData, makeCall } = useApiCall<ToolsApiResponse | boolean>(
@@ -115,6 +117,21 @@ function Toolbar() {
         }}
       />
 
+      {municipalities.length > 0 && (
+        <Box component="label" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {t('municipalContext.label', 'Municipality')}
+          <Box
+            component="select"
+            data-testid="municipality-context-select"
+            value={selected ?? ''}
+            onChange={(event) => select((event.target as HTMLSelectElement).value)}
+            sx={{ maxWidth: { xs: '120px', sm: '240px' }, padding: '4px' }}
+          >
+            <option value="">{t('municipalContext.all', 'All my municipalities')}</option>
+            {municipalities.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          </Box>
+        </Box>
+      )}
       <Box
         sx={{
           display: 'flex',

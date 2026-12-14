@@ -28,6 +28,7 @@ import { useBatchPlot } from '../../../components/PVBatchGeneral/BatchPlotContex
 import PVSnackbar from '../../../components/PVSnackbar/PVSnackbar';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
+import { useHasExtension } from '../../../extensions/DeploymentExtensions';
 import { useActiveSession } from '../../../context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
@@ -127,6 +128,7 @@ function MapsForm({
   const [batchDataFromController, setBatchDataFromController] = useState<MapBatchData[]>([]);
 
   const { isReadOnly, setIsReadOnly, isEmbedded } = useReadOnly();
+  const reporting = useHasExtension('reporting');
   const { user } = useActiveSession();
   const isUserLoggedIn = !!user;
   const isUserLoggedInAndHasRole = !!(
@@ -472,6 +474,7 @@ function MapsForm({
       onPublish={handleOpenPublishModal}
       onEdit={handleSwitchToEdit}
       onSummaryClick={openSummaryDialog}
+      showReports={reporting}
       onReports={() => handleSetMapMode(MAP_MODES.REPORT)}
       disableExportButton={disableExportButton}
       isTablet={isTablet}
@@ -513,7 +516,7 @@ function MapsForm({
       mapId={initialData?.id}
       onSummaryClick={openSummaryDialog}
       isTablet={isTablet}
-      allowReports={initialData?.actions?.reports}
+      allowReports={reporting && initialData?.actions?.reports}
     />
   );
 

@@ -68,6 +68,16 @@ describe('municipalityService', () => {
     );
   });
 
+  test('filters municipal collections in the database even for an empty membership set', async () => {
+    vi.mocked(Municipality.findAll).mockResolvedValue([]);
+    await listMunicipalities([], undefined, undefined, false, []);
+    expect(Municipality.findAll).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({
+        [Op.and]: expect.arrayContaining([{ id: { [Op.in]: [] } }]),
+      }) })
+    );
+  });
+
   describe('insertMunicipalityBBDD', () => {
     test('should create municipality and link datasources with asset creation', async () => {
       const mockRequest = {

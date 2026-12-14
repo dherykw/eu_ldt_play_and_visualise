@@ -469,3 +469,10 @@ deploy/.env
 CICD/local/.env
 CICD/local/values-local.yaml
 CICD/local/rendered/
+
+# Local extension builds
+/.artifacts/
+
+# Local development services and credentials
+/.pv-local/
+/.pv-local.backup-*/

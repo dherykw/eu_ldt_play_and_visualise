@@ -4,6 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import { withMunicipalScope } from '../tenancy/predicates.js';
 import { sequelize } from '@config/db.js';
 import { Order, Transaction } from 'sequelize';
 import { Instance } from '../models/instance.model.js';
@@ -108,6 +109,7 @@ export async function listInstancesService(
     }
 > {
   const instanceFilter = buildQuery(filters || [], Instance);
+  const scopedInstances = withMunicipalScope('instance', instanceFilter);
   const reportScopeFilter = buildScopedFilters(
     Report,
     [],
@@ -118,7 +120,7 @@ export async function listInstancesService(
   );
 
   const queryConfig = {
-    where: Object.keys(instanceFilter).length > 0 ? instanceFilter : undefined,
+    where: Reflect.ownKeys(scopedInstances).length > 0 ? scopedInstances : undefined,
     include: [
       {
         association: 'report',

@@ -28,16 +28,24 @@ class FetchApiService implements IApiService {
 
   private readonly errorMessage: string = 'An error occurred';
 
-  constructor(baseURL: string) {
+  constructor(baseURL: string, private readonly municipality: string | null = null) {
     this.baseURL = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL;
+  }
+
+  private urlFor(resourceName: string) {
+    const resource = resourceName.replace(/^\//, '');
+    const address = `${this.baseURL}/${resource}`;
+    if (!this.municipality || !/^(?:maps|dataSources|dataLayers|plots|reports|instances|assets|municipalities|marketplace)(?:[/?]|$)/i.test(resource)) return address;
+    const url = new URL(address);
+    url.searchParams.set('municipality', this.municipality);
+    return url.toString();
   }
 
   async getAll<T>(
     resourceName: string,
     params?: GetAllParams,
   ): Promise<T[] | PaginatedResponse<T>> {
-    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
-    const url = new URL(`${this.baseURL}/${cleanedResourceName}`);
+    const url = new URL(this.urlFor(resourceName));
     if (params) {
       if (params.filters) {
         url.searchParams.append('filters', JSON.stringify(params.filters));
@@ -69,8 +77,7 @@ class FetchApiService implements IApiService {
   }
 
   async create<T, R>(resourceName: string, data: T): Promise<R> {
-    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
-    const url = `${this.baseURL}/${cleanedResourceName}`;
+    const url = this.urlFor(resourceName);
 
     let response: Response;
     try {
@@ -94,8 +101,7 @@ class FetchApiService implements IApiService {
   }
 
   async update<T, R>(resourceName: string, id: string, data: T): Promise<R> {
-    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
-    const url = `${this.baseURL}/${cleanedResourceName}/${id}`;
+    const url = this.urlFor(`${resourceName}/${id}`);
 
     let response: Response;
     try {
@@ -119,8 +125,7 @@ class FetchApiService implements IApiService {
   }
 
   async delete(resourceName: string, id: string): Promise<void> {
-    const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
-    const url = `${this.baseURL}/${cleanedResourceName}/${id}`;
+    const url = this.urlFor(`${resourceName}/${id}`);
 
     let response: Response;
     try {
@@ -137,7 +142,7 @@ class FetchApiService implements IApiService {
 
   async request<T>(resourceName: string, method: HttpMethod, options?: RequestOptions): Promise<T> {
     const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
-    const url = `${this.baseURL}/${cleanedResourceName}`;
+    const url = this.urlFor(cleanedResourceName);
 
     const { headers: initialHeaders, ...fetchOptions } = options ?? {};
 
@@ -234,7 +239,7 @@ class FetchApiService implements IApiService {
     onOpen?: (event: Event) => void,
   ): EventSource {
     const eventSource = new EventSource(
-      `${this.baseURL}/${resourceName.startsWith('/') ? resourceName.slice(1) : resourceName}`,
+      this.urlFor(resourceName),
       {
         withCredentials: true,
       },

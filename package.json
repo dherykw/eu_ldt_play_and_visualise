@@ -9,6 +9,8 @@
   "license": "EUPL-1.2",
   "type": "module",
   "scripts": {
+    "local": "node extensions/local/cli.mjs",
+    "local:sdk": "node extensions/sdk/pack.mjs",
     "sensitive": "docker run --rm -v $(pwd):/tmp ghcr.io/trufflesecurity/trufflehog:latest --only-verified --fail --no-update git file:///tmp/",
     "build": "npm run build --workspaces",
     "start": "npm run  start --workspaces",

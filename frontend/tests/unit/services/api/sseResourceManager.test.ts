@@ -75,6 +75,15 @@ describe('SseResourceManager', () => {
     expect(mockEventSource.close).toHaveBeenCalledTimes(2);
   });
 
+  it('does not reconnect after the map is unmounted during a scheduled retry', () => {
+    manager.startFetching(['layer1'], { onData: jest.fn(), onError: jest.fn(), onComplete: jest.fn() });
+    const [[, , handleError]] = mockApiService.subscribeToSse.mock.calls;
+    handleError(new Event('error'));
+    manager.abort();
+    jest.runAllTimers();
+    expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
+  });
+
   it('should call onData when receiving data', () => {
     const onData = jest.fn();
     const onError = jest.fn();

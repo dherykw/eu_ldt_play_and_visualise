@@ -1,0 +1,17 @@
+{
+  "id": "asset-compat",
+  "version": "1.0.0",
+  "sdk": 1,
+  "requires": [],
+  "uses": [],
+  "routes": [
+    {
+      "path": "/assets",
+      "access": "authenticated"
+    },
+    {
+      "path": "/log-revision",
+      "access": "authenticated"
+    }
+  ]
+}

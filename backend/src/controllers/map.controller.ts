@@ -6,6 +6,7 @@
  *   Diego Urseira
  *   Luis Aviles
  */
+import { canWriteMunicipalMap } from '../tenancy/context.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { validate as isValidUUID } from 'uuid';
@@ -58,13 +59,14 @@ const getMapData = async (mapId: string, accessToken: string | undefined) => {
     await getUserInfoSummary(accessToken);
   const mapDataRaw = await getMapByIdService(mapId, userRoles);
 
-  const { hasReadAccess, hasWriteAccess } = getReadWriteAccess(
+  const { hasReadAccess, hasWriteAccess: recordWrite } = getReadWriteAccess(
     mapDataRaw,
     userId,
     userRoles,
     permissions
   );
 
+  const hasWriteAccess = recordWrite && canWriteMunicipalMap(mapDataRaw.municipalities);
   mapDataRaw.actions.readOnly = !hasWriteAccess;
   mapDataRaw.actions.reports = await hasReportsActions(mapId, userRoles);
   

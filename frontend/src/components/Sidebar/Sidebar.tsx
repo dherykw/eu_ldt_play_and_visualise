@@ -25,6 +25,8 @@ import {
   sidebarNavSx,
 } from './SidebarStyles';
 
+import { canNavigate, useDeploymentExtensions } from '../../extensions/DeploymentExtensions';
+
 interface SidebarItem {
   to: string;
   translationKey: string;
@@ -71,10 +73,19 @@ export const sidebarItems: SidebarItem[] = [
   },
 ];
 
+const icons = {
+  map: MapOutlinedIcon,
+  municipality: MyLocationIcon,
+  reports: AssignmentOutlinedIcon,
+  sources: FormatListBulletedIcon,
+  layers: LayersOutlinedIcon,
+};
+
 const Sidebar = function Sidebar() {
   const { t } = useTranslation();
   const { user } = useActiveSession();
   const location = useLocation();
+  const { modules, configured, municipality } = useDeploymentExtensions();
 
   const userHasRequiredRole = (requiredRoles: string[]) => {
     if (!user?.roles) {
@@ -90,10 +101,23 @@ const Sidebar = function Sidebar() {
     return userHasRequiredRole(item.requiredRoles);
   };
 
+  const extensionLinks: SidebarItem[] = modules.flatMap(({ routes }) => routes.flatMap((route) =>
+    route.navigation && canNavigate(route, user) ? [{
+      to: route.path,
+      translationKey: route.navigation.label,
+      icon: icons[route.navigation.icon ?? 'municipality'],
+      testId: route.navigation.testId,
+      requiredRoles: [],
+    }] : [],
+  ));
+  const links = configured
+    ? extensionLinks
+    : sidebarItems;
+
   return (
     <Box component="nav" sx={sidebarNavSx}>
-      {sidebarItems.map((item) => {
-        if (isItemVisible(item)) {
+      {links.map((item) => {
+        if (extensionLinks.includes(item) || isItemVisible(item)) {
           const isMapsParent =
             item.to === APP_ROUTES.MAPS_VISUALISATION &&
             location.pathname.startsWith('/maps_visualisation/');
@@ -104,7 +128,7 @@ const Sidebar = function Sidebar() {
           return (
             <NavLink
               key={item.to}
-              to={item.to}
+              to={municipality ? { pathname: item.to, search: new URLSearchParams({ municipality }).toString() } : item.to}
               style={{ textDecoration: 'none', color: 'inherit' }}
             >
               {({ isActive }) => {

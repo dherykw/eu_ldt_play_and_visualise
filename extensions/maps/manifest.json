@@ -1,0 +1,39 @@
+{
+  "id": "maps",
+  "version": "1.0.0",
+  "sdk": 1,
+  "requires": [
+    "visualization",
+    "catalog",
+    "charts",
+    "municipalities"
+  ],
+  "uses": [
+    "visualization"
+  ],
+  "routes": [
+    {
+      "path": "/maps_visualisation",
+      "access": "public",
+      "navigation": {
+        "label": "sidebar.maps",
+        "testId": "maps_sidebar_link",
+        "icon": "map",
+        "home": true
+      }
+    },
+    {
+      "path": "/maps_visualisation/:id",
+      "access": "public"
+    },
+    {
+      "path": "/maps",
+      "access": "public"
+    },
+    {
+      "path": "/embed/maps_visualisation/:id",
+      "access": "public",
+      "layout": "embedded"
+    }
+  ]
+}

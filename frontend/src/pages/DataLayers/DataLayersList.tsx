@@ -65,7 +65,7 @@ function DataLayersList({
         },
       };
 
-      return [defaultActions[0], plotsAction, defaultActions[1]];
+      return actions?.onPlots ? [defaultActions[0], plotsAction, defaultActions[1]] : defaultActions;
     },
     [t, actions],
   );

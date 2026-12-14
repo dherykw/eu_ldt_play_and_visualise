@@ -11,7 +11,12 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { validate as isValidUUID } from 'uuid';
 import { Municipality } from '../models/municipality.model.js';
-import { authProvider } from '../providers/provider-resolver.js';
+import {
+  assertMunicipalityMember,
+  municipalityActor,
+  municipalityIdsFor,
+  municipalityMembershipEnabled,
+} from '../services/municipality-membership.service.js';
 import {
   checkMunicipalityDependenciesService,
   deleteMunicipality,
@@ -72,13 +77,11 @@ export const insertMunicipality = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      request.cookies.access_token
-    );
+    const subject = await municipalityActor(request);
 
     const municipality = await insertMunicipalityBBDD(
       request.body,
-      userInfo.sub
+      subject
     );
 
     const response = toMunicipalityResponse(municipality);
@@ -107,13 +110,11 @@ export const getAllMunicipalities = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      request.cookies.access_token
-    );
+    const subject = await municipalityActor(request);
 
-    if (!userInfo.sub) {
+    if (!subject) {
       request.raw.context!.errorMessage =
-        'Authorization failed: userInfo.sub is missing from token';
+        'Authorization failed: subject is missing from token';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
         error: 'Error fetching municipalities',
         details: 'UserId is required',
@@ -129,7 +130,9 @@ export const getAllMunicipalities = async (
 
     const select = request.query.select === 'true';
 
-    const result = await listMunicipalities(filters, page, pageSize, select);
+    const result = municipalityMembershipEnabled()
+      ? await listMunicipalities(filters, page, pageSize, select, await municipalityIdsFor(subject))
+      : await listMunicipalities(filters, page, pageSize, select);
 
     const municipalities = Array.isArray(result)
       ? result
@@ -176,6 +179,9 @@ export const getMunicipalityById = async (
       });
     }
 
+    if (municipalityMembershipEnabled()) {
+      await assertMunicipalityMember(await municipalityActor(request), id);
+    }
     const municipality = await findMunicipalityById(id);
 
     const response = toMunicipalityResponse(municipality);
@@ -206,14 +212,15 @@ export const deleteMunicipalityById = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      request.cookies.access_token
-    );
+    const subject = await municipalityActor(request);
 
-    await deleteMunicipality(id, userInfo.sub);
+    await deleteMunicipality(id, subject);
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
+    if (error instanceof Error && error.message === 'Municipality has linked maps') {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({ error: 'Municipality has linked maps' });
+    }
     handleControllerError(request, reply, error, 'deleting municipality', 'municipality');
   }
 };
@@ -248,14 +255,12 @@ export const updateMunicipalityById = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      request.cookies.access_token
-    );
+    const subject = await municipalityActor(request);
 
     const municipality = await updateMunicipality(
       id,
       request.body,
-      userInfo.sub
+      subject
     );
 
     const response = toMunicipalityResponse(municipality);
@@ -284,7 +289,9 @@ export const getMunicipalityByName = async (
       });
     }
 
-    const municipality = await findMunicipalityByNameService(name);
+    const municipality = municipalityMembershipEnabled()
+      ? await findMunicipalityByNameService(name, await municipalityIdsFor(await municipalityActor(request)))
+      : await findMunicipalityByNameService(name);
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
@@ -312,12 +319,14 @@ export const checkMunicipalityDependencies = async (
       });
     }
 
+    const scoped = municipalityMembershipEnabled();
+    if (scoped) await assertMunicipalityMember(await municipalityActor(req), id);
     const dependencies = await checkMunicipalityDependenciesService(id);
     const hasDependencies = (dependencies?.Municipality?.Maps?.length ?? 0) > 0;
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
       hasDependencies,
-      dependencies: hasDependencies ? dependencies : null,
+      dependencies: hasDependencies && !scoped ? dependencies : null,
     });
   } catch (error: unknown) {
     handleControllerError(req, res, error, 'checking municipality dependencies', 'municipality');

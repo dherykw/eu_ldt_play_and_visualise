@@ -7,8 +7,11 @@
  *   Diego Urseira
  *   Victor J. Ruiperez
  */
+import { currentMunicipalScope } from '../tenancy/context.js';
 import { Municipality } from '@models/municipality.model.js';
 import { col, fn, Op, where } from 'sequelize';
+import type { Transaction } from 'sequelize';
+import { assertMunicipalityMember, grantMunicipality, municipalityMembershipEnabled } from './municipality-membership.service.js';
 import { AssetsType, RelationConfig } from '../types/asset.type.js';
 import { SelectResponse } from '../types/filter.type.js';
 import { MunicipalityBody } from '../types/municipality.types.js';
@@ -26,16 +29,19 @@ import {
 } from './deleteDependencies/deleteMunicipality.service.js';
 
 export async function findMunicipalityByNameService(
-  name: string
+  name: string,
+  municipalityIds?: string[],
 ): Promise<Municipality | null> {
   if (!name) {
     throw new Error('Name is required');
   }
 
+  municipalityIds = municipalityIds && (currentMunicipalScope()?.municipalityIds ?? municipalityIds);
+  const nameFilter = where(fn('unaccent', col('name')), { [Op.iLike]: fn('unaccent', name) });
   const municipality = await Municipality.findOne({
-    where: where(fn('unaccent', col('name')), {
-      [Op.iLike]: fn('unaccent', name),
-    }),
+    where: municipalityIds
+      ? { [Op.and]: [nameFilter, { id: { [Op.in]: municipalityIds } }] }
+      : nameFilter,
   });
 
   return municipality;
@@ -81,6 +87,9 @@ export async function insertMunicipalityBBDD(
     );
 
     await insertAsset(assetBody, transaction);
+    if (municipalityMembershipEnabled()) {
+      await grantMunicipality(userId, municipality.dataValues.id, transaction);
+    }
 
     await transaction.commit();
 
@@ -99,7 +108,8 @@ export async function listMunicipalities(
   params: any,
   page?: number,
   pageSize?: number,
-  select?: boolean
+  select?: boolean,
+  municipalityIds?: string[],
 ): Promise<
   | Municipality[]
   | SelectResponse[]
@@ -110,12 +120,13 @@ export async function listMunicipalities(
       pageSize: number;
     }
 > {
+  municipalityIds = municipalityIds && (currentMunicipalScope()?.municipalityIds ?? municipalityIds);
   const filters = buildMunicipalityFilters(params);
   const attributes = select ? ['id', 'name'] : undefined;
   const isPaginated = page !== undefined && pageSize !== undefined;
 
   const queryOptions = {
-    where: filters,
+    where: municipalityIds ? { [Op.and]: [filters, { id: { [Op.in]: municipalityIds } }] } : filters,
     attributes,
     order: [['updated_at', 'DESC']] as [string, string][],
   };
@@ -148,9 +159,12 @@ export async function listMunicipalities(
 }
 
 export async function findMunicipalityById(
-  id: string
+  id: string,
+  transaction?: Transaction,
 ): Promise<Municipality> {
-  const municipality = await Municipality.findByPk(id);
+  const municipality = transaction
+    ? await Municipality.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE })
+    : await Municipality.findByPk(id);
   if (!municipality) {
     throw new Error('Municipality not found');
   }
@@ -164,7 +178,11 @@ export async function deleteMunicipality(
   const transaction = await Municipality.sequelize!.transaction();
 
   try {
-    const municipality = await Municipality.findByPk(id);
+    const scoped = municipalityMembershipEnabled();
+    if (scoped) await assertMunicipalityMember(userId, id, transaction);
+    const municipality = scoped
+      ? await findMunicipalityById(id, transaction)
+      : await Municipality.findByPk(id);
 
     if (!municipality) {
       throw new Error('municipality not found');
@@ -177,6 +195,7 @@ export async function deleteMunicipality(
       municipalitiesWithDependencies &&
       (municipalitiesWithDependencies.Municipality.Maps?.length ?? 0) > 0
     ) {
+      if (scoped) throw new Error('Municipality has linked maps');
       await cascadeDeleteMunicipality(
         municipalitiesWithDependencies,
         userId,
@@ -219,7 +238,11 @@ export async function updateMunicipality(
   const transaction = await Municipality.sequelize!.transaction();
 
   try {
-    const municipality = await findMunicipalityById(municipalityId);
+    const scoped = municipalityMembershipEnabled();
+    if (scoped) await assertMunicipalityMember(userId, municipalityId, transaction);
+    const municipality = scoped
+      ? await findMunicipalityById(municipalityId, transaction)
+      : await findMunicipalityById(municipalityId);
 
     if (body.name && body.name !== municipality?.name) {
       const findMunicipalityByName = await findMunicipalityByNameService(

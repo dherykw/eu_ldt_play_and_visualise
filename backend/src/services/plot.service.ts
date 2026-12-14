@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
+import { withMunicipalScope } from '../tenancy/predicates.js';
 import { DataLayer } from '@models/dataLayer.model.js';
 import { Plot, PlotAttributes } from '@models/plot.model.js';
 import { Report } from '@models/report.model.js';
@@ -175,7 +176,7 @@ export async function listPlotsService(
     const isPaginated = page !== undefined && pageSize !== undefined;
 
     const queryOptions = {
-      where: whereClause,
+      where: withMunicipalScope('plot', whereClause),
       attributes,
       order: [['updated_at', 'DESC']] as [string, string][],
     };

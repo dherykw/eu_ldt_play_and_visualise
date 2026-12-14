@@ -1,4 +1,8 @@
 {
+  "municipalContext": {
+    "label": "Gemeinde",
+    "all": "Alle meine Gemeinden"
+  },
   "sidebar": {
     "dashboard": "Instrumententafel",
     "datasources": "Datenquellen",

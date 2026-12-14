@@ -36,6 +36,7 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly onEdit?: () => void;
   readonly onSummaryClick?: () => void;
   readonly onReports?: () => void;
+  readonly showReports?: boolean;
   readonly disableExportButton: boolean;
   readonly isTablet: boolean;
   readonly readOnlyMunicipalityNames?: string[];
@@ -75,6 +76,7 @@ function MapsFormGeneral({
   onEdit,
   onSummaryClick,
   onReports,
+  showReports = true,
   disableExportButton,
   onEditPlot,
   onDeletePlot,
@@ -134,11 +136,11 @@ function MapsFormGeneral({
               <PVActionsMenu<{ id: string }>
                 record={{ id: 'map-actions' }}
                 actions={[
-                  {
+                  ...(showReports ? [{
                     label: t('domains.maps.buttons.reports'),
                     icon: AssignmentOutlinedIcon,
                     onClick: () => onReports?.(),
-                  },
+                  }] : []),
                   {
                     label: t(`domains.maps.buttons.summary`),
                     icon: InfoOutlineIcon,

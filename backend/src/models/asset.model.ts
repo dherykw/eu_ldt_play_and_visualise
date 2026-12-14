@@ -18,6 +18,7 @@ interface AssetAttributes {
   name: string;
   type: string;
   owner: string;
+  municipality_id?: string | null;
   created_at: Date;
   last_modified: Date;
   deleted: boolean;
@@ -52,6 +53,7 @@ export class Asset extends BaseModel<AssetAttributes, AssetCreationAttributes> {
           type: DataTypes.STRING,
           allowNull: false,
         },
+        municipality_id: { type: DataTypes.UUID, allowNull: true },
         ...commonAsset,
       },
       {

@@ -7,6 +7,7 @@
  *   Diego Urseira
  *   Pablo Bruixola
  */
+import { withMunicipalScope } from '../tenancy/predicates.js';
 import { col, fn, Op, where } from 'sequelize';
 import { DataLayer } from '../models/dataLayer.model.js';
 import { DataSource } from '../models/dataSource.model.js';
@@ -78,9 +79,9 @@ export async function getDataSourceByNameService(name: string) {
   }
 
   const dataSource = await DataSource.findOne({
-    where: where(fn('unaccent', col('name')), {
+    where: withMunicipalScope('source', where(fn('unaccent', col('name')), {
       [Op.iLike]: fn('unaccent', name),
-    }),
+    })),
   });
 
   return dataSource;
@@ -302,7 +303,7 @@ export async function listDataSourcesService(
   const isPaginated = page !== undefined && pageSize !== undefined;
 
   const queryOptions = {
-    where: mainWhere,
+    where: withMunicipalScope('source', mainWhere),
     attributes,
     include: includes,
     order: [['updated_at', 'DESC']] as [string, string][],

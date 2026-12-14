@@ -11,6 +11,7 @@
 
     /* Bundler mode */
     "moduleResolution": "bundler",
+    "paths": { "@ldt-pv/extension-host": ["./src/extensions/host.ts"], "@pv-upstream/*": ["./src/*"] },
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "moduleDetection": "force",
@@ -24,6 +25,6 @@
     "noFallthroughCasesInSwitch": true,
     "esModuleInterop": true
   },
-  "include": ["src/**/*", "tests/**/*", "vite.config.ts", "jest.setup.ts", "playwright.config.ts"],
+  "include": ["src/**/*", "../extensions/**/*.ts", "../extensions/**/*.tsx", "tests/**/*", "vite.config.ts", "jest.setup.ts", "playwright.config.ts"],
   "exclude": ["node_modules"]
 }

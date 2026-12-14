@@ -18,22 +18,27 @@ export const INITIAL_TASK_INTERVAL_SECONDS = 10;
 export const MAX_TASK_INTERVAL_SECONDS = 30;
 
 let taskTimeout: NodeJS.Timeout | null = null;
+let running: Promise<void> | null = null;
+let started = false;
 
-const getScheduledTasks = (logger: ILogger): ScheduledTaskConfig => ({
+const getScheduledTasks = (logger: ILogger, municipalities?: string[]): ScheduledTaskConfig => ({
   taskIntervalSeconds: INITIAL_TASK_INTERVAL_SECONDS,
   task: async () => {
-    return executeScheduledInstanceGeneration(logger);
+    return executeScheduledInstanceGeneration(logger, municipalities);
   },
 });
 
-export const startScheduledTasks = (logger: ILogger): void => {
-  const { taskIntervalSeconds, task } = getScheduledTasks(logger);
+export const startScheduledTasks = (logger: ILogger, municipalities?: string[]): void => {
+  if (started) return;
+  started = true;
+  const { taskIntervalSeconds, task } = getScheduledTasks(logger, municipalities);
   let currentIntervalMs = taskIntervalSeconds * 1000;
 
   const scheduleNextTask = (): void => {
     // Recursively schedule timers
     taskTimeout = setTimeout(() => {
-      (async () => {
+      taskTimeout = null;
+      running = (async () => {
         const elector = getLeaderElector();
         const role = elector.getRole();
 
@@ -46,7 +51,8 @@ export const startScheduledTasks = (logger: ILogger): void => {
           logger.error('Unhandled error in scheduled task', error);
         })
         .finally(() => {
-          scheduleNextTask();
+          running = null;
+          if (started) scheduleNextTask();
         });
     }, currentIntervalMs);
   };
@@ -54,9 +60,11 @@ export const startScheduledTasks = (logger: ILogger): void => {
   scheduleNextTask();
 };
 
-export const stopScheduledTasks = (): void => {
+export const stopScheduledTasks = async (): Promise<void> => {
+  started = false;
   if (taskTimeout) {
     clearTimeout(taskTimeout);
     taskTimeout = null;
   }
+  await running;
 };

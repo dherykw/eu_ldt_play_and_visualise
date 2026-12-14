@@ -1,0 +1,19 @@
+{
+  "id": "charts",
+  "version": "1.0.0",
+  "sdk": 1,
+  "requires": [
+    "catalog"
+  ],
+  "uses": [],
+  "routes": [
+    {
+      "path": "/dataLayers/:dataLayerId/plots",
+      "access": "authenticated",
+      "roles": [
+        "Admin",
+        "Technician"
+      ]
+    }
+  ]
+}

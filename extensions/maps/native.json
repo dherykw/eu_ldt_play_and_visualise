@@ -1,0 +1,5 @@
+{
+  "replacements": {
+    "components/Maps/MapView.tsx": "VisualizationMapView.tsx"
+  }
+}
